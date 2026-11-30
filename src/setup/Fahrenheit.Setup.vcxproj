@@ -55,7 +55,7 @@
     -->
     <PublishableProject>false</PublishableProject>
     <IntDir>$(_FhBaseIntermediateOutputPath)</IntDir>
-    <OutDir>$(_FhOutDirBin)</OutDir>
+    <OutDir>$(_FhOutDir)</OutDir>
     <TargetName>fhsetup</TargetName>
   </PropertyGroup>
   <PropertyGroup Label="Vcpkg" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -71,14 +71,15 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <AdditionalIncludeDirectories>inc;inc\nethost</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>inc\nethost</AdditionalLibraryDirectories>
-      <AdditionalDependencies>shlwapi.lib;msi.lib;winmm.lib;setupapi.lib;version.lib;opengl32.lib;pathcch.lib;nethost.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>advapi32.lib;msi.lib;winmm.lib;setupapi.lib;version.lib;opengl32.lib;pathcch.lib;libnethost.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalOptions>/VERBOSE %(AdditionalOptions)</AdditionalOptions>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
@@ -100,7 +101,8 @@
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>inc\nethost</AdditionalLibraryDirectories>
-      <AdditionalDependencies>shlwapi.lib;msi.lib;winmm.lib;setupapi.lib;version.lib;opengl32.lib;pathcch.lib;nethost.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>advapi32.lib;msi.lib;winmm.lib;setupapi.lib;version.lib;opengl32.lib;pathcch.lib;libnethost.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalOptions>/VERBOSE %(AdditionalOptions)</AdditionalOptions>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>

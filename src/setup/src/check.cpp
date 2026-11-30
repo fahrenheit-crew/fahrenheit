@@ -13,6 +13,8 @@
 // (U)CRT
 #include <stdio.h>
 
+#define NETHOST_USE_AS_STATIC // We statically compile `nethost` for the right architecture.
+
 // .NET hosting API
 #include <nethost.h>
 #include <coreclr_delegates.h>
@@ -230,6 +232,7 @@ FH_CHECK_RESULT setup_check_nethost(
     }
 
     if (FAILED(StringCchCatW(path_runtimeconfig, MAX_PATH, path_fh_dir)) ||
+        FAILED(StringCchCatW(path_runtimeconfig, MAX_PATH, L"\\bin"))    ||
         FAILED(StringCchCatW(path_runtimeconfig, MAX_PATH, rtcfg_name))
     ) {
         fwprintf_s(stderr, L"[!] StringCchCatW() failed.\n");

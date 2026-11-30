@@ -33,6 +33,7 @@ Do not modify or unload it. See `src/stage0/inc/dbgshim/README.md`, `src/stage1/
         <PropertyGroup>
             <NetHostDir>$(NetCoreTargetingPackRoot)/Microsoft.NETCore.App.Host.$(RuntimeIdentifier)/$(BundledNETCoreAppPackageVersion)/runtimes/$(RuntimeIdentifier)/native</NetHostDir>
             <NetHostInc>$(NetHostDir)/nethost.h;$(NetHostDir)/coreclr_delegates.h;$(NetHostDir)/hostfxr.h</NetHostInc>
+            <NetHostLibStatic>$(NetHostDir)/libnethost.lib;$(NetHostDir)/libnethost.pdb</NetHostLibStatic>
             <NetHostLib>$(NetHostDir)/nethost.lib</NetHostLib>
             <NetHostDll>$(NetHostDir)/nethost.dll</NetHostDll>
 
@@ -43,7 +44,7 @@ Do not modify or unload it. See `src/stage0/inc/dbgshim/README.md`, `src/stage1/
         <MakeDir Directories="$(DestDir)" />
 
         <Copy SourceFiles="$(NetHostInc);$(NetHostLib)" DestinationFolder="$(DestDirStage1)" />
-        <Copy SourceFiles="$(NetHostInc);$(NetHostLib)" DestinationFolder="$(DestDirSetup)" />
+        <Copy SourceFiles="$(NetHostInc);$(NetHostLibStatic)" DestinationFolder="$(DestDirSetup)" />
         <Copy SourceFiles="$(NetHostDll)" DestinationFolder="$(_FhOutDirBin)" />
     </Target>
 </Project>

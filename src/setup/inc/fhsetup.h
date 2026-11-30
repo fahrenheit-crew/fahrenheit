@@ -56,4 +56,3 @@ inline FH_CHECK_RESULT g_check_game;    // The result of the game directory chec
 inline SDL_Window*   g_sdl_window_ptr;
 inline SDL_WindowID  g_sdl_window_id;
 inline SDL_GLContext g_sdl_context;
-

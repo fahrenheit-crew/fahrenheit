@@ -5,7 +5,7 @@ These are:
 - `coreclr_delegates.h`
 - `nethost.h`
 
-and `nethost.dll`, with import library `nethost.lib`.
+and import library `libnethost.lib`, to statically link `nethost`.
 
 However, _locating_ these headers and libraries programmatically is difficult to impossible from a `.vcxproj`. The MSBuild
 properties required to locate it are only available through the .NET SDK props/targets.

@@ -21,8 +21,9 @@
 #include <coreclr_delegates.h>
 #include <hostfxr.h>
 
-hostfxr_initialize_for_runtime_config_fn g_fnptr_hostfxr_init;
-hostfxr_close_fn                         g_fnptr_hostfxr_close;
+hostfxr_resolve_frameworks_for_runtime_config_fn g_fnptr_hostfxr_resolve;
+
+FH_CHECK_RESULT g_nethost_pending_check_result;
 
 /* [fkelava 13/11/26 13:40]
  * This is adapted from Stage 1. It should be kept in sync with `s1_load_hostfxr`.
@@ -31,7 +32,7 @@ hostfxr_close_fn                         g_fnptr_hostfxr_close;
 // Uses the `nethost` library to discover the location of the .NET hosting library,
 // `hostfxr`, and obtains the necessary function pointers from it.
 static bool setup_check_hostfxr() {
-    if (g_fnptr_hostfxr_init && g_fnptr_hostfxr_close)
+    if (g_fnptr_hostfxr_resolve)
         return true;
 
     wchar_t path_hostfxr_buf[MAX_PATH];
@@ -55,10 +56,19 @@ static bool setup_check_hostfxr() {
         return false;
     }
 
-    g_fnptr_hostfxr_init  = (hostfxr_initialize_for_runtime_config_fn) GetProcAddress(lib_hostfxr, "hostfxr_initialize_for_runtime_config");
-    g_fnptr_hostfxr_close = (hostfxr_close_fn)                         GetProcAddress(lib_hostfxr, "hostfxr_close");
+    g_fnptr_hostfxr_resolve = (hostfxr_resolve_frameworks_for_runtime_config_fn) GetProcAddress(lib_hostfxr, "hostfxr_resolve_frameworks_for_runtime_config");
 
-    return g_fnptr_hostfxr_init && g_fnptr_hostfxr_close;
+    return g_fnptr_hostfxr_resolve;
+}
+
+// Receives the result of a Host FXR probe for .NET runtimes.
+static void HOSTFXR_CALLTYPE setup_hostfxr_resolve_cb(
+    const hostfxr_resolve_frameworks_result* result,
+          void*                              result_context
+) {
+    g_nethost_pending_check_result = result->resolved_count != 0
+        ? SUCCESS
+        : FAILURE;
 }
 
 // Create a shortcut to a given object.
@@ -326,16 +336,57 @@ FH_CHECK_RESULT setup_check_vcredist(
 FH_CHECK_RESULT setup_check_nethost(
     FH_CHECK_TYPE type
 ) {
+    /* [fkelava 12/11/26 17:43]
+     * `hostfxr` does reliable .NET probing, but regrettably assumes that the caller's architecture is also the
+     * -target- architecture. So our 32-bit setup cannot probe for a 64-bit runtime, and vice versa, in the ordinary way.
+     *
+     * What then? Improvisation. The install location for globally installed runtimes is stored in the registry. We only
+     * consider such runtimes valid, so we feed said location to `hostfxr` to put it on the right trail.
+     *
+     * See https://github.com/dotnet/runtime/blob/main/src/native/corehost/hostmisc/pal.windows.c.
+     */
     if (!setup_check_hostfxr())
         return FAILURE;
+
+    LPCWSTR key_name;
+    if      (type == X86) key_name = L"SOFTWARE\\dotnet\\Setup\\InstalledVersions\\x86";
+    else if (type == X64) key_name = L"SOFTWARE\\dotnet\\Setup\\InstalledVersions\\x64";
+    else return INTERNAL_ERROR;
+
+    /* [fkelava 12/11/26 17:43]
+     * For some reason `InstallLocation` is _only_ available in WOW6432Node. This is apparently intentional, v.
+     * https://github.com/dotnet/runtime/blob/10a7b5e3ee5b7c8b75c03b23dc4e2a8db6a02b0e/src/native/corehost/hostmisc/pal.windows.c#L405.
+     */
+    HKEY    key;
+    LSTATUS ret = RegOpenKeyExW(
+        HKEY_LOCAL_MACHINE,
+        key_name,
+        0,
+        KEY_READ | KEY_WOW64_32KEY,
+        &key
+    );
+
+    if (ret != ERROR_SUCCESS) {
+        fwprintf_s(stderr, L"[!] RegOpenKeyExW() failed with code 0x%X.\n", ret);
+        return INTERNAL_ERROR;
+    }
+
+    wchar_t path_dotnet_root  [MAX_PATH] = { 0 };
+    wchar_t path_fh_dir       [MAX_PATH] = { 0 };
+    wchar_t path_runtimeconfig[MAX_PATH] = { 0 };
+
+    DWORD reg_type_sz = MAX_PATH;
+    DWORD reg_flags   = RRF_RT_REG_SZ;
+
+    if (RegGetValueW(key, nullptr, L"InstallLocation", reg_flags, nullptr, &path_dotnet_root, &reg_type_sz) != ERROR_SUCCESS) {
+        fwprintf_s(stderr, L"[!] RegGetValueW() failed with code 0x%X.\n", ret);
+        return INTERNAL_ERROR;
+    }
 
     LPCWSTR rtcfg_name;
     if      (type == X86) rtcfg_name = L"\\fhr.runtimeconfig.json";      // Or anything else known to be x86 only.
     else if (type == X64) rtcfg_name = L"\\fhmodmgr.runtimeconfig.json"; // Or anything else known to be x64 only.
     else return INTERNAL_ERROR;
-
-    wchar_t path_fh_dir       [MAX_PATH] = { 0 };
-    wchar_t path_runtimeconfig[MAX_PATH] = { 0 };
 
     DWORD path_fh_dir_size = GetModuleFileNameW(
         NULL,
@@ -361,29 +412,22 @@ FH_CHECK_RESULT setup_check_nethost(
         return INTERNAL_ERROR;
     }
 
-    hostfxr_handle cxt = nullptr;
+    hostfxr_initialize_parameters hostfxr_params = { };
+    hostfxr_params.dotnet_root = path_dotnet_root;
 
-    int rc = g_fnptr_hostfxr_init(
+    int rc = g_fnptr_hostfxr_resolve(
         path_runtimeconfig,
-        nullptr,
-        &cxt
+        &hostfxr_params,
+        &setup_hostfxr_resolve_cb,
+        nullptr
     );
 
-    if (rc != 0 || cxt == nullptr) {
-        fwprintf_s(stderr, L"hostfxr: initialize_for_runtime_config() failed\n");
-
-        if (g_fnptr_hostfxr_close(cxt) != 0) {
-            fwprintf_s(stderr, L"hostfxr: failed to close.\n");
-        }
-
+    if (rc != 0) {
+        fwprintf_s(stderr, L"hostfxr: resolve_frameworks_for_runtime_config() failed\n");
         return FAILURE;
     }
 
-    if (g_fnptr_hostfxr_close(cxt) != 0) {
-        fwprintf_s(stderr, L"hostfxr: failed to close.\n");
-    }
-
-    return SUCCESS;
+    return g_nethost_pending_check_result;
 }
 
 FH_CHECK_RESULT setup_check_gamedir(

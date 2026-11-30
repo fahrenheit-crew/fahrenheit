@@ -8,9 +8,6 @@
 // Win32
 #include <msi.h>
 #include <pathcch.h>
-#include <shobjidl.h>
-#include <shlguid.h>
-#include <shlwapi.h>
 #include <strsafe.h>
 
 // (U)CRT
@@ -24,6 +21,13 @@
 hostfxr_resolve_frameworks_for_runtime_config_fn g_fnptr_hostfxr_resolve;
 
 FH_CHECK_RESULT g_nethost_pending_check_result;
+
+void setup_check_rescan() {
+    g_check_vc_x86  = setup_check_vcredist(X86);
+    g_check_vc_x64  = setup_check_vcredist(X64);
+    g_check_net_x86 = setup_check_nethost (X86);
+    g_check_net_x64 = setup_check_nethost (X64);
+}
 
 /* [fkelava 13/11/26 13:40]
  * This is adapted from Stage 1. It should be kept in sync with `s1_load_hostfxr`.
@@ -69,186 +73,6 @@ static void HOSTFXR_CALLTYPE setup_hostfxr_resolve_cb(
     g_nethost_pending_check_result = result->resolved_count != 0
         ? SUCCESS
         : FAILURE;
-}
-
-// Create a shortcut to a given object.
-static HRESULT setup_create_link(
-    LPCWSTR path_target,  // [in] The absolute path to the target.
-    LPCWSTR path_link,    // [in] The absolute path where the shortcut is to be saved.
-    LPCWSTR path_workdir, // [in] The absolute path to the working directory of the shortcut's target.
-    LPCWSTR args          // [in] The command-line arguments for the shortcut.
-) {
-    IShellLinkW*  ptr_IShellLinkW  = nullptr;
-    IPersistFile* ptr_IPersistFile = nullptr;
-
-    HRESULT hr = CoCreateInstance(
-        CLSID_ShellLink,
-        NULL,
-        CLSCTX_INPROC_SERVER,
-        IID_IShellLinkW,
-        (LPVOID*) &ptr_IShellLinkW
-    );
-
-    if (FAILED(hr))
-        return hr;
-
-    hr = ptr_IShellLinkW->SetWorkingDirectory(path_workdir);
-
-    if (FAILED(hr)) {
-        fwprintf_s(stderr, L"IShellLinkW::SetWorkingDirectory() failed with code 0x%X.\n", hr);
-
-        ptr_IShellLinkW->Release();
-        return hr;
-    }
-
-    hr = ptr_IShellLinkW->SetPath(path_target);
-
-    if (FAILED(hr)) {
-        fwprintf_s(stderr, L"IShellLinkW::SetPath() failed with code 0x%X.\n", hr);
-
-        ptr_IShellLinkW->Release();
-        return hr;
-    }
-
-    hr = ptr_IShellLinkW->SetArguments(args);
-
-    if (FAILED(hr)) {
-        fwprintf_s(stderr, L"IShellLinkW::SetArguments() failed with code 0x%X.\n", hr);
-
-        ptr_IShellLinkW->Release();
-        return hr;
-    }
-
-    hr = ptr_IShellLinkW->QueryInterface(
-        IID_IPersistFile,
-        (LPVOID*) &ptr_IPersistFile
-    );
-
-    if (FAILED(hr)) {
-        fwprintf_s(stderr, L"IShellLinkW::QI(IPersistFile) failed with code 0x%X.\n", hr);
-
-        ptr_IShellLinkW->Release();
-        return hr;
-    }
-
-    hr = ptr_IPersistFile->Save(path_link, TRUE);
-    ptr_IPersistFile->Release();
-
-    return hr;
-}
-
-// Creates shortcuts to launch the supported games using Fahrenheit.
-static bool setup_create_links(
-    wchar_t* path_ffx, // [in] The absolute path to `FFX.exe`.
-    wchar_t* path_ffx2 // [in] The absolute path to `FFX-2.exe`.
-) {
-    const wchar_t* name_link_ffx    = L"\\Final Fantasy X (Fahrenheit).lnk";
-    const wchar_t* name_link_ffx2   = L"\\Final Fantasy X-2 (Fahrenheit).lnk";
-    const wchar_t* name_link_ffx2lm = L"\\Final Fantasy X-2 LM (Fahrenheit).lnk";
-
-    wchar_t path_link_ffx   [MAX_PATH] = { 0 }; // The absolute path of the shortcut for launching FF X.
-    wchar_t path_link_ffx2  [MAX_PATH] = { 0 }; // The absolute path of the shortcut for launching FF X-2.
-    wchar_t path_link_ffx2lm[MAX_PATH] = { 0 }; // The absolute path of the shortcut for launching FF X-2 LM.
-    wchar_t args_ffx2lm     [MAX_PATH] = { 0 }; // The arguments to launch FF X-2 LM with.
-
-    wchar_t path_stage0     [MAX_PATH] = { 0 }; // The absolute path to `fhstage0.exe`.
-    wchar_t path_dir_fh_bin [MAX_PATH] = { 0 }; // The absolute path to the 'fahrenheit\bin'.
-    wchar_t path_dir_fh     [MAX_PATH] = { 0 }; // The absolute path to the 'fahrenheit' directory.
-
-    PathQuoteSpacesW(path_ffx);
-    PathQuoteSpacesW(path_ffx2);
-
-    DWORD path_dir_fh_bin_size = GetModuleFileNameW(
-        NULL,
-        path_dir_fh_bin,
-        sizeof(path_dir_fh_bin) / sizeof(wchar_t)
-    );
-
-    if (path_dir_fh_bin_size == 0) {
-        fwprintf_s(stderr, L"[!] GetModuleFileNameW() failed with code 0x%X.\n", GetLastError());
-        return false;
-    }
-
-    HRESULT hr;
-    if ((hr = PathCchRemoveFileSpec(path_dir_fh_bin, MAX_PATH)) != S_OK) {
-        fwprintf_s(stderr, L"PathCchRemoveFileSpec() failed for path %s, error code: %X\n", path_dir_fh_bin, hr);
-        return false;
-    }
-
-    if (FAILED(StringCchCatW(path_stage0, MAX_PATH, path_dir_fh_bin)) ||
-        FAILED(StringCchCatW(path_stage0, MAX_PATH, L"\\fhstage0.exe"))
-    ) {
-        fwprintf_s(stderr, L"[!] Failed to prepare path to Stage 0.\n");
-        return false;
-    }
-
-    PathQuoteSpacesW(path_stage0);
-
-    if (FAILED(StringCchCatW(path_dir_fh, MAX_PATH, path_dir_fh_bin))) {
-        fwprintf_s(stderr, L"[!] Failed to prepare path of game working directory.\n");
-        return false;
-    }
-
-    if ((hr = PathCchRemoveFileSpec(path_dir_fh, MAX_PATH)) != S_OK) {
-        fwprintf_s(stderr, L"PathCchRemoveFileSpec() failed for path %s, error code: %X\n", path_dir_fh, hr);
-        return false;
-    }
-
-    if (FAILED(StringCchCatW(path_link_ffx,    MAX_PATH, path_dir_fh     )) ||
-        FAILED(StringCchCatW(path_link_ffx2,   MAX_PATH, path_dir_fh     )) ||
-        FAILED(StringCchCatW(path_link_ffx2lm, MAX_PATH, path_dir_fh     )) ||
-        FAILED(StringCchCatW(path_link_ffx,    MAX_PATH, name_link_ffx   )) ||
-        FAILED(StringCchCatW(path_link_ffx2,   MAX_PATH, name_link_ffx2  )) ||
-        FAILED(StringCchCatW(path_link_ffx2lm, MAX_PATH, name_link_ffx2lm))
-    ) {
-        fwprintf_s(stderr, L"[!] Failed to prepare link paths.\n");
-        return false;
-    }
-
-    // X-2 LM args prep
-    if (FAILED(StringCchCatW(args_ffx2lm, MAX_PATH, path_ffx2              )) ||
-        FAILED(StringCchCatW(args_ffx2lm, MAX_PATH, L" -- FFX2_LASTMISSION"))
-    ) {
-        fwprintf_s(stderr, L"[!] Failed to prepare target paths.\n");
-        return false;
-    }
-
-    // Link creation
-    hr = setup_create_link(
-        path_stage0,
-        path_link_ffx,
-        path_dir_fh_bin,
-        path_ffx
-    );
-
-    if (FAILED(hr))
-        return false;
-
-    hr = setup_create_link(
-        path_stage0,
-        path_link_ffx2,
-        path_dir_fh_bin,
-        path_ffx2
-    );
-
-    if (FAILED(hr))
-        return false;
-
-    hr = setup_create_link(
-        path_stage0,
-        path_link_ffx2lm,
-        path_dir_fh_bin,
-        args_ffx2lm
-    );
-
-    return SUCCEEDED(hr);
-}
-
-void setup_check_rescan() {
-    g_check_vc_x86  = setup_check_vcredist(X86);
-    g_check_vc_x64  = setup_check_vcredist(X64);
-    g_check_net_x86 = setup_check_nethost (X86);
-    g_check_net_x64 = setup_check_nethost (X64);
 }
 
 FH_CHECK_RESULT setup_check_vcredist(
@@ -500,9 +324,6 @@ FH_CHECK_RESULT setup_check_gamedir(
     ) {
         return INVALID_BIN;
     }
-
-    if (!setup_create_links(path_ffx, path_ffx2))
-        return INTERNAL_ERROR;
 
     return SUCCESS;
 }

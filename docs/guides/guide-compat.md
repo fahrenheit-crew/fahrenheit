@@ -1,9 +1,7 @@
 # Compatibility guide
-
 This page lists a number of commonly encountered issues when running Fahrenheit standalone, or with other tools.
 
 ## Game version support
-
 Fahrenheit only works with **genuine, original Steam copies** of the [Final Fantasy X/X-2 HD Remaster](https://store.steampowered.com/app/359870/).
 
 We offer **no support**, and provide **no guarantee of functionality** for any other variants of this game.
@@ -20,7 +18,6 @@ We offer **no support**, and provide **no guarantee of functionality** for any o
 > Thus, any modified binaries will naturally cause errors that we cannot and will not fix.
 
 ## Windows systems
-
 Do not run either the game or Fahrenheit as an administrator. This does not work and is **strictly unsupported**.
 
 If you see a UAC icon (little blue shield) over your game executable:
@@ -28,8 +25,9 @@ If you see a UAC icon (little blue shield) over your game executable:
 - Ensure `Run this program as an administrator` is **not checked**.
 
 ## Linux systems
-
 `PROTON_USE_WINED3D=1` is not supported. Use DXVK instead.
+
+`WINEDLLOVERRIDES="dbghelp=n,b"` is required for proper operation of the Stage 0 launcher.
 
 ## Other tools
 

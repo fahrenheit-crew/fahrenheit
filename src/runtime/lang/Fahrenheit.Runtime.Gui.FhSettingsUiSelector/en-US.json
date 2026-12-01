@@ -6,8 +6,8 @@
     "settings.selected_ui.desc": "Select which UI to use for the settings menu",
 
     "settings.selected_ui.values.Fahrenheit.Runtime.Gui.FhSettingsUiX.name": "FFX",
-    "settings.selected_ui.values.Fahrenheit.Runtime.Gui.FhSettingsUiX.desc": "The default UI for FFX",
+    "settings.selected_ui.values.Fahrenheit.Runtime.Gui.FhSettingsUiX.desc": "Fahrenheit's default UI for FFX",
 
     "settings.selected_ui.values.Fahrenheit.Runtime.Gui.FhSettingsUiX2.name": "FFX-2",
-    "settings.selected_ui.values.Fahrenheit.Runtime.Gui.FhSettingsUiX2.desc": "The default UI for FFX-2"
+    "settings.selected_ui.values.Fahrenheit.Runtime.Gui.FhSettingsUiX2.desc": "Fahrenheit's default UI for FFX-2"
 }

@@ -3,10 +3,7 @@
 // This file is part of Fahrenheit, © 2023-2026 The Fahrenheit contributors.
 // It is licensed to you under the GNU Lesser General Public License, version 3.0 or later. See COPYING, COPYING.LESSER.
 
-#ifndef HAVE_FHSETUP_H
-#define HAVE_FHSETUP_H
-
-#define WIN32_LEAN_AND_MEAN // Exclude rarely-used stuff from Windows headers
+#pragma once
 
 #ifdef __cplusplus
 extern "C"
@@ -14,13 +11,13 @@ extern "C"
 #endif
 
 // The possible types of redistributable checks.
-typedef enum _FH_CHECK_TYPE {
+typedef enum {
     X86 = 1,
     X64 = 2,
 } FH_CHECK_TYPE;
 
 // The possible results of a system check function.
-typedef enum _FH_CHECK_RESULT {
+typedef enum {
     SUCCESS        =  1, // The check was successful.
     FAILURE        =  2, // The check failed. The requisite object is not present.
     MISSING_BIN    =  3, // Either game binary is missing.
@@ -53,5 +50,3 @@ FH_CHECK_RESULT setup_check_gamedir (
 #ifdef __cplusplus
 }
 #endif // __cplusplus
-
-#endif // HAVE_FHSETUP_H

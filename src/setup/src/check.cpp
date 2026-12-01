@@ -6,6 +6,8 @@
 #include <fhsetup.h>
 
 // Win32
+#define WIN32_LEAN_AND_MEAN // Exclude rarely-used stuff from Windows headers
+
 #include <windows.h>
 #include <msi.h>
 #include <pathcch.h>
@@ -159,10 +161,10 @@ FH_CHECK_RESULT setup_check_nethost(
 ) {
     /* [fkelava 12/11/26 17:43]
      * `hostfxr` does reliable .NET probing, but regrettably assumes that the caller's architecture is also the
-     * -target- architecture. So our 32-bit setup cannot probe for a 64-bit runtime, and vice versa, in the ordinary way.
+     * -target- architecture. So our 64-bit setup cannot probe for a 32-bit runtime, and vice versa, in the ordinary way.
      *
-     * What then? Improvisation. The install location for globally installed runtimes is stored in the registry. We only
-     * consider such runtimes valid, so we feed said location to `hostfxr` to put it on the right trail.
+     * What then? Improvisation. The install location for globally installed runtimes is stored in the registry. We
+     * consider only global runtimes valid, so we feed said location to `hostfxr` to put it on the right trail.
      *
      * See https://github.com/dotnet/runtime/blob/main/src/native/corehost/hostmisc/pal.windows.c.
      */

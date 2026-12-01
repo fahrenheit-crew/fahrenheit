@@ -6,6 +6,8 @@
 #include <fhsetup.h>
 
 // SDL3
+#define WIN32_LEAN_AND_MEAN // SDL3 includes <windows.h>, suppress the unnecessary bits
+
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_opengl.h>
 

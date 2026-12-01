@@ -13,10 +13,21 @@
 
 #include <fhstage0.h>
 
+// STL
+#include <vector>
+
+// (U)CRT
+#include <stdio.h>
+
+// Win32
+#include <pathcch.h>
+
 // .NET debugging
 #include <cor.h>
 #include <cordebug.h>
 #include <dbgshim.h>
+
+inline std::vector<S0_FRAME_DATA> g_frames; // The frames on the stack at the time of exception.
 
 static wchar_t g_path_coreclr     [MAX_PATH] = { 0 };   // The full path to the loaded CoreCLR.
 static wchar_t g_path_mscordbi    [MAX_PATH] = { 0 };   // The full path to the `mscordbi` module for the given CoreCLR.
@@ -202,10 +213,9 @@ public:
 
 };
 
-// Prepares the necessary DLL paths for CLR debugging.
-BOOL s0_dbg_cor_init(
-    LPVOID ptr_coreclr, // The pointer to the image base of the `coreclr.dll` for this session.
-    LPWSTR path_coreclr // The full path to `coreclr.dll` for this session.
+bool s0_dbg_cor_init(
+    LPVOID ptr_coreclr,
+    LPWSTR path_coreclr
 ) {
     /* [fkelava 20/09/26 23:06]
      * If we were using the CLR debugging function CreateVersionStringFromModule,
@@ -216,7 +226,7 @@ BOOL s0_dbg_cor_init(
     HRESULT hr = PathCchAppendEx(g_path_coreclr, MAX_PATH, path_coreclr, PATHCCH_NONE);
     if (hr != S_OK) {
         fwprintf_s(stderr, L"[!] PathCchAppendEx(%s) failed with code 0x%X.\n", path_coreclr, hr);
-        return FALSE;
+        return false;
     }
 
     wchar_t folder_coreclr[MAX_PATH] = { 0 };
@@ -224,13 +234,13 @@ BOOL s0_dbg_cor_init(
     hr = PathCchAppendEx(folder_coreclr, MAX_PATH, g_path_coreclr, PATHCCH_NONE);
     if (hr != S_OK) {
         fwprintf_s(stderr, L"[!] PathCchAppendEx(%s) failed with code 0x%X.\n", g_path_coreclr, hr);
-        return FALSE;
+        return false;
     }
 
     hr = PathCchRemoveFileSpec(folder_coreclr, MAX_PATH);
     if (hr != S_OK) {
         fwprintf_s(stderr, L"[!] PathCchRemoveFileSpec(%s) failed with code 0x%X.\n", folder_coreclr, hr);
-        return FALSE;
+        return false;
     }
 
     if (FAILED(PathCchAppendEx(g_path_mscordbi,     MAX_PATH, folder_coreclr,        PATHCCH_NONE)) ||
@@ -241,16 +251,15 @@ BOOL s0_dbg_cor_init(
         FAILED(PathCchAppendEx(g_path_mscordacwks,  MAX_PATH, L"\\mscordacwks.dll",  PATHCCH_NONE))
     ) {
         fwprintf_s(stderr, L"[!] PathCchAppendEx() failed.\n");
-        return FALSE;
+        return false;
     }
 
-    return TRUE;
+    return true;
 }
 
-// Performs a managed stack walk, gathering any available symbols.
 HRESULT s0_dbg_cor_stack_walk(
-    HANDLE h_process, // A handle to the process the fault occurred in.
-    DWORD  id_thread  // The ID of the faulting thread in the process that encountered an exception.
+    HANDLE h_process,
+    DWORD  id_thread
 ) {
     ICLRDebugging*     ptr_ICLRDebugging      = nullptr;
     ICorDebugProcess*  ptr_ICorDebugProcess   = nullptr;

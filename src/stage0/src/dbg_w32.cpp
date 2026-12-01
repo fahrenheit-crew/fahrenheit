@@ -18,20 +18,26 @@
 
 // STL
 #include <map>
+#include <vector>
 
-// Win32 debugging
+// Win32
 #include <dbghelp.h>
+#include <pathcch.h>
 
-std::map<LPVOID, FH_DBG_MOD_LOAD> g_modules;          // A map containing information about loaded modules.
-std::map<LPVOID, bool>            g_checked_symbols;  // Whether we performed symbol file lookup for a given module.
-LPVOID                            g_addr_excep_fatal; // The originating address of the last fatal/noncontinuable exception.
+inline wchar_t                    g_path_dir_cache[MAX_PATH] = { 0 }; // The full path to the 'cache' directory, used to store symbols.
+inline wchar_t                    g_path_dir_crash[MAX_PATH] = { 0 }; // The full path to the 'crash' directory, used to store core dumps.
+inline std::vector<S0_FRAME_DATA> g_frames;                           // The frames on the stack at the time of exception.
+
+static std::map<LPVOID, FH_DBG_MOD_LOAD> g_modules;          // A map containing information about loaded modules.
+static std::map<LPVOID, bool>            g_checked_symbols;  // Whether we performed symbol file lookup for a given module.
+static LPVOID                            g_addr_excep_fatal; // The originating address of the last fatal/noncontinuable exception.
 
 // Processes a stack frame, returning its type and preparing its symbol, if native.
 static S0_FRAME_DATA s0_dbg_w32_stack_frame(
     HANDLE        h_process,  // A handle to the process the stack frame belongs to.
     STACKFRAME_EX stack_frame // The stack frame to symbolicate.
 ) {
-    S0_FRAME_DATA frame      = { };
+    S0_FRAME_DATA frame      = { .frame_name = L"Unknown frame.\n" };
     DWORD64       frame_addr = stack_frame.AddrPC.Offset;
 
     IMAGEHLP_MODULEW64 module = { 0 };
@@ -677,7 +683,11 @@ static BOOL s0_dbg_w32_module_load(
     g_modules        [ptr_module_base] = load_data;
     g_checked_symbols[ptr_module_base] = false;
 
-    s0_dbg_link_send(load_data);
+    FH_DBG_MSG msg = { };
+    msg.type          = MSG_LOAD;
+    msg.data.mod_load = load_data;
+
+    s0_dbg_link_send(msg);
 
 #if _DEBUG
     fwprintf_s(stdout, L"Module loaded: %s\n", module_path);
@@ -700,7 +710,11 @@ static BOOL s0_dbg_w32_module_unload(
     FH_DBG_MOD_UNLOAD data_unload = { };
     data_unload.module_base = ptr_module_base;
 
-    s0_dbg_link_send(data_unload);
+    FH_DBG_MSG msg = { };
+    msg.type            = MSG_UNLOAD;
+    msg.data.mod_unload = data_unload;
+
+    s0_dbg_link_send(msg);
 
     /* [fkelava 16/11/26 20:19]
      * Frustratingly, user-mode debuggers cannot assume that they are actually
@@ -731,7 +745,6 @@ static BOOL s0_dbg_w32_module_unload(
     return TRUE;
 }
 
-// The main loop of the debugger. Handles incoming debug events.
 void s0_dbg_w32_main() {
     /* [fkelava 13/09/26 02:39]
      * See https://learn.microsoft.com/en-us/windows/win32/debug/debugging-events,

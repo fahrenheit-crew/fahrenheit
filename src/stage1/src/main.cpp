@@ -11,9 +11,11 @@
  * For the HostFXR bits, see https://github.com/dotnet/samples/blob/main/core/hosting/src/NativeHost/nativehost.cpp.
  */
 
-#define WIN32_LEAN_AND_MEAN // Exclude rarely-used stuff from Windows headers
+#include <fhstage1.h>
 
 // Win32
+#define WIN32_LEAN_AND_MEAN // Exclude rarely-used stuff from Windows headers
+
 #include <windows.h>
 #include <pathcch.h>
 
@@ -31,9 +33,6 @@
 // Hooking
 #include <minhook.h>
 
-// Forward declarations
-BOOL s1_dbg_link_init(); // Debug bridge initializer.
-
 using init_fn = void(CORECLR_DELEGATE_CALLTYPE*)();
 using main_fn = int (                         *)();
 
@@ -42,13 +41,13 @@ static wchar_t g_path_fh_dir[MAX_PATH]; // The path to the `fahrenheit/bin` dire
 static main_fn g_fnptr_main_original = nullptr; // A function pointer to the game's original entrypoint.
 static main_fn g_fnptr_main_target   = nullptr; // A function pointer to our modified Stage 1 entrypoint.
 
-static hostfxr_initialize_for_runtime_config_fn g_fnptr_hostfxr_init;
-static hostfxr_set_runtime_property_value_fn    g_fnptr_hostfxr_set_runtime_property;
-static hostfxr_get_runtime_delegate_fn          g_fnptr_hostfxr_get_delegate;
-static hostfxr_close_fn                         g_fnptr_hostfxr_close;
+static hostfxr_initialize_for_runtime_config_fn g_fnptr_hostfxr_init                 = nullptr;
+static hostfxr_set_runtime_property_value_fn    g_fnptr_hostfxr_set_runtime_property = nullptr;
+static hostfxr_get_runtime_delegate_fn          g_fnptr_hostfxr_get_delegate         = nullptr;
+static hostfxr_close_fn                         g_fnptr_hostfxr_close                = nullptr;
 
-static FILE* g_stdout;
-static FILE* g_stderr;
+static FILE* g_stdout = nullptr;
+static FILE* g_stderr = nullptr;
 
 // Uses the `nethost` library to discover the location of the .NET hosting library,
 // `hostfxr`, and obtains the necessary function pointers from it.
@@ -74,10 +73,10 @@ static bool s1_load_hostfxr() {
         return false;
     }
 
-    g_fnptr_hostfxr_init                 = (hostfxr_initialize_for_runtime_config_fn)GetProcAddress(lib_hostfxr, "hostfxr_initialize_for_runtime_config");
-    g_fnptr_hostfxr_set_runtime_property = (hostfxr_set_runtime_property_value_fn)   GetProcAddress(lib_hostfxr, "hostfxr_set_runtime_property_value");
-    g_fnptr_hostfxr_get_delegate         = (hostfxr_get_runtime_delegate_fn)         GetProcAddress(lib_hostfxr, "hostfxr_get_runtime_delegate");
-    g_fnptr_hostfxr_close                = (hostfxr_close_fn)                        GetProcAddress(lib_hostfxr, "hostfxr_close");
+    g_fnptr_hostfxr_init                 = (hostfxr_initialize_for_runtime_config_fn) GetProcAddress(lib_hostfxr, "hostfxr_initialize_for_runtime_config");
+    g_fnptr_hostfxr_set_runtime_property = (hostfxr_set_runtime_property_value_fn)    GetProcAddress(lib_hostfxr, "hostfxr_set_runtime_property_value");
+    g_fnptr_hostfxr_get_delegate         = (hostfxr_get_runtime_delegate_fn)          GetProcAddress(lib_hostfxr, "hostfxr_get_runtime_delegate");
+    g_fnptr_hostfxr_close                = (hostfxr_close_fn)                         GetProcAddress(lib_hostfxr, "hostfxr_close");
 
     return g_fnptr_hostfxr_init
         && g_fnptr_hostfxr_set_runtime_property

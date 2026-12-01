@@ -5,49 +5,55 @@
 
 #pragma once
 
+// Stage 1 Debug Link
+#include <fhstage1.h>
+
+// Win32
 #define WIN32_LEAN_AND_MEAN // Exclude rarely-used stuff from Windows headers
 #define MAX_SYM_NAME 2000   // From <dbghelp.h>, to avoid including the whole header.
 
-// Win32
 #include <windows.h>
-#include <strsafe.h>
-#include <pathcch.h>
 
-// STL
-#include <vector>
-
-// Stage 1 Debug Bridge defs
-#include <fhstage1.h>
+#ifdef __cplusplus
+extern "C"
+{
+#endif
 
 // Determines the type of a given stack frame.
-enum S0_FRAME_TYPE {
-    FRAME_NATIVE  = 1,
-    FRAME_MANAGED = 2
-};
+typedef enum {
+    FRAME_NATIVE  = 0,
+    FRAME_MANAGED = 1
+} S0_FRAME_TYPE;
 
 // Describes a unique stack frame.
-struct S0_FRAME_DATA {
-    S0_FRAME_TYPE frame_type               = FRAME_NATIVE;
-    wchar_t       frame_name[MAX_SYM_NAME] = L"Unknown frame.\n";
-};
+typedef struct {
+    S0_FRAME_TYPE frame_type;               // The frame's type; native or managed.
+    wchar_t       frame_name[MAX_SYM_NAME]; // The frame's name/symbol.
+} S0_FRAME_DATA;
 
-BOOL s0_dbg_cor_init(
-    LPVOID ptr_coreclr,
-    LPWSTR path_coreclr
+// Prepares the necessary DLL paths for CLR debugging.
+bool s0_dbg_cor_init(
+    LPVOID ptr_coreclr, // The pointer to the image base of the `coreclr.dll` for this session.
+    LPWSTR path_coreclr // The full path to `coreclr.dll` for this session.
 );
 
+// Performs a managed stack walk, gathering any available symbols.
 HRESULT s0_dbg_cor_stack_walk(
-    HANDLE h_process,
-    DWORD  id_thread
+    HANDLE h_process, // A handle to the process the fault occurred in.
+    DWORD  id_thread  // The ID of the faulting thread in the process that encountered an exception.
 );
 
-BOOL s0_dbg_link_init();
-void s0_dbg_link_send(FH_DBG_MOD_LOAD   mod_load);
-void s0_dbg_link_send(FH_DBG_MOD_UNLOAD mod_unload);
+// Initializes the debug link with Stage 1.
+bool s0_dbg_link_init();
 
+// Sends a message through the debug link.
+void s0_dbg_link_send(
+    FH_DBG_MSG msg // The message to send.
+);
+
+// The main loop of the debugger. Handles incoming debug events.
 void s0_dbg_w32_main();
 
-// Global variables
-inline wchar_t                    g_path_dir_cache[MAX_PATH] = { 0 }; // The full path to the 'cache' directory, used to store symbols.
-inline wchar_t                    g_path_dir_crash[MAX_PATH] = { 0 }; // The full path to the 'crash' directory, used to store core dumps.
-inline std::vector<S0_FRAME_DATA> g_frames;                           // The frames on the stack at the time of exception.
+#ifdef __cplusplus
+}
+#endif // __cplusplus

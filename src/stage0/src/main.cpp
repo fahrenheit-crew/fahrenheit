@@ -18,15 +18,20 @@
 
 // Win32
 #include <conio.h>
+#include <pathcch.h>
+#include <strsafe.h>
 
 // IAT patching
 #include <detours/detours.h>
 
-wchar_t g_target     [MAX_PATH] = { 0 }; // The path to the target binary.
-wchar_t g_args_target[1024]     = { 0 }; // The command-line arguments to pass to the target.
-wchar_t g_args_self  [1024]     = { 0 }; // The command-line arguments to Stage 0.
-wchar_t g_dir_target [MAX_PATH] = { 0 }; // The directory the target binary is in.
-char    g_dir_self   [MAX_PATH] = { 0 }; // The directory `fhstage0` is in.
+inline wchar_t g_path_dir_cache[MAX_PATH] = { 0 }; // The full path to the 'cache' directory, used to store symbols.
+inline wchar_t g_path_dir_crash[MAX_PATH] = { 0 }; // The full path to the 'crash' directory, used to store core dumps.
+
+static wchar_t g_target     [MAX_PATH] = { 0 }; // The path to the target binary.
+static wchar_t g_args_target[1024]     = { 0 }; // The command-line arguments to pass to the target.
+static wchar_t g_args_self  [1024]     = { 0 }; // The command-line arguments to Stage 0.
+static wchar_t g_dir_target [MAX_PATH] = { 0 }; // The directory the target binary is in.
+static char    g_dir_self   [MAX_PATH] = { 0 }; // The directory `fhstage0` is in.
 
 // Separates Stage0 args from those which will be passed through to the target.
 static HRESULT s0_main_process_args(
@@ -93,9 +98,9 @@ static HRESULT s0_main_process_args(
 
 // Gets the directory of the target binary. This will be used as its working directory.
 static HRESULT s0_main_get_dir_target() {
-    HRESULT hr = StringCchCopyW(g_dir_target, MAX_PATH, g_target);
+    HRESULT hr = PathCchAppendEx(g_dir_target, MAX_PATH, g_target, PATHCCH_NONE);
     if (hr != S_OK) {
-        fwprintf_s(stderr, L"[!] StringCchCopyW(%s, %s) failed.\n", g_dir_target, g_target);
+        fwprintf_s(stderr, L"[!] PathCchAppendEx(%s, %s) failed.\n", g_dir_target, g_target);
         return hr;
     }
 
@@ -181,12 +186,12 @@ static BOOL s0_main_init() {
         return FALSE;
     }
 
-    if (FAILED(StringCchCatW(g_path_dir_cache, MAX_PATH, path_dir_base)) ||
-        FAILED(StringCchCatW(g_path_dir_cache, MAX_PATH, L"\\cache"))    ||
-        FAILED(StringCchCatW(g_path_dir_crash, MAX_PATH, path_dir_base)) ||
-        FAILED(StringCchCatW(g_path_dir_crash, MAX_PATH, L"\\crash"))
+    if (FAILED(PathCchAppendEx(g_path_dir_cache, MAX_PATH, path_dir_base, PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(g_path_dir_cache, MAX_PATH, L"\\cache",    PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(g_path_dir_crash, MAX_PATH, path_dir_base, PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(g_path_dir_crash, MAX_PATH, L"\\crash",    PATHCCH_NONE))
     ) {
-        fwprintf_s(stderr, L"[!] StringCchCatW() failed.\n");
+        fwprintf_s(stderr, L"[!] PathCchAppendEx() failed.\n");
         return FALSE;
     }
 
@@ -211,7 +216,8 @@ int __cdecl wmain(
         fwprintf_s(stdout, L"    fhstage0.exe [target] [options] -- [target_options]\n");
         fwprintf_s(stdout, L"\n");
         fwprintf_s(stdout, L"Options:\n");
-        fwprintf_s(stdout, L"    --debug | Allows for an external debugger to be attached to the target.\n");
+        fwprintf_s(stdout, L"    --extdbg | Allows for an external debugger to be attached to the target.\n");
+        fwprintf_s(stdout, L"    --wait   | Waits for a keypress before launching.\n");
         fwprintf_s(stdout, L"\n");
 
         return 1;

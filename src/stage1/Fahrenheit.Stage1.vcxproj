@@ -63,6 +63,7 @@
       <ModuleDefinitionFile>$(MSBuildProjectDirectory)\src\fhstage1.def</ModuleDefinitionFile>
       <AdditionalLibraryDirectories>inc\nethost</AdditionalLibraryDirectories>
       <AdditionalDependencies>pathcch.lib;nethost.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalOptions>/NOIMPLIB /NOEXP %(AdditionalOptions)</AdditionalOptions>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -85,6 +86,7 @@
       <ModuleDefinitionFile>$(MSBuildProjectDirectory)\src\fhstage1.def</ModuleDefinitionFile>
       <AdditionalLibraryDirectories>inc\nethost</AdditionalLibraryDirectories>
       <AdditionalDependencies>pathcch.lib;nethost.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalOptions>/NOIMPLIB /NOEXP %(AdditionalOptions)</AdditionalOptions>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>

@@ -11,12 +11,16 @@
  * For the HostFXR bits, see https://github.com/dotnet/samples/blob/main/core/hosting/src/NativeHost/nativehost.cpp.
  */
 
-#define WIN32_LEAN_AND_MEAN // Exclude rarely-used stuff from Windows headers
+#include <fhstage1.h>
 
 // Win32
+#define WIN32_LEAN_AND_MEAN // Exclude rarely-used stuff from Windows headers
+
 #include <windows.h>
-#include <strsafe.h>
-#include <PathCch.h>
+#include <pathcch.h>
+
+// (U)CRT
+#include <stdio.h>
 
 // .NET hosting
 #include <nethost.h>
@@ -27,32 +31,27 @@
 #include <detours/detours.h>
 
 // Hooking
-#include <MinHook.h>
-
-// Forward declarations
-BOOL s1_dbg_link_init(); // Debug bridge initializer.
+#include <minhook.h>
 
 using init_fn = void(CORECLR_DELEGATE_CALLTYPE*)();
 using main_fn = int (                         *)();
 
-main_fn g_fnptr_main_original = nullptr; // A function pointer to the game's original entrypoint.
-main_fn g_fnptr_main_target   = nullptr; // A function pointer to our modified Stage 1 entrypoint.
+static wchar_t g_path_fh_dir[MAX_PATH]; // The path to the `fahrenheit/bin` directory we were started in.
 
-wchar_t g_path_fh_dir[MAX_PATH]; // The path to the `fahrenheit/bin` directory we were started in.
+static main_fn g_fnptr_main_original = nullptr; // A function pointer to the game's original entrypoint.
+static main_fn g_fnptr_main_target   = nullptr; // A function pointer to our modified Stage 1 entrypoint.
 
-hostfxr_initialize_for_runtime_config_fn g_fnptr_hostfxr_init;
-hostfxr_set_runtime_property_value_fn    g_fnptr_hostfxr_set_runtime_property;
-hostfxr_get_runtime_delegate_fn          g_fnptr_hostfxr_get_delegate;
-hostfxr_close_fn                         g_fnptr_hostfxr_close;
+static hostfxr_initialize_for_runtime_config_fn g_fnptr_hostfxr_init                 = nullptr;
+static hostfxr_set_runtime_property_value_fn    g_fnptr_hostfxr_set_runtime_property = nullptr;
+static hostfxr_get_runtime_delegate_fn          g_fnptr_hostfxr_get_delegate         = nullptr;
+static hostfxr_close_fn                         g_fnptr_hostfxr_close                = nullptr;
 
-FILE* g_stdout;
-FILE* g_stderr;
+static FILE* g_stdout = nullptr;
+static FILE* g_stderr = nullptr;
 
 // Uses the `nethost` library to discover the location of the .NET hosting library,
 // `hostfxr`, and obtains the necessary function pointers from it.
-static BOOL s1_load_hostfxr(
-    DWORD& error_code // [out] The error code, if the method returns FALSE.
-) {
+static bool s1_load_hostfxr() {
     wchar_t path_hostfxr_buf[MAX_PATH];
     size_t  path_hostfxr_size = sizeof(path_hostfxr_buf) / sizeof(wchar_t);
 
@@ -63,25 +62,21 @@ static BOOL s1_load_hostfxr(
     );
 
     if (rc != 0) {
-        fwprintf_s(stderr, L"[!] get_hostfxr_path() failed.\n");
-        error_code = rc;
-
-        return FALSE;
+        fwprintf_s(stderr, L"[!] get_hostfxr_path() failed with code 0x%X.\n", rc);
+        return false;
     }
 
     HMODULE lib_hostfxr = LoadLibraryW(path_hostfxr_buf);
 
     if (lib_hostfxr == nullptr) {
-        fwprintf_s(stderr, L"[!] LoadLibraryW() failed.\n");
-        error_code = GetLastError();
-
-        return FALSE;
+        fwprintf_s(stderr, L"[!] LoadLibraryW() failed with code 0x%X.\n", GetLastError());
+        return false;
     }
 
-    g_fnptr_hostfxr_init                 = (hostfxr_initialize_for_runtime_config_fn)GetProcAddress(lib_hostfxr, "hostfxr_initialize_for_runtime_config");
-    g_fnptr_hostfxr_set_runtime_property = (hostfxr_set_runtime_property_value_fn)   GetProcAddress(lib_hostfxr, "hostfxr_set_runtime_property_value");
-    g_fnptr_hostfxr_get_delegate         = (hostfxr_get_runtime_delegate_fn)         GetProcAddress(lib_hostfxr, "hostfxr_get_runtime_delegate");
-    g_fnptr_hostfxr_close                = (hostfxr_close_fn)                        GetProcAddress(lib_hostfxr, "hostfxr_close");
+    g_fnptr_hostfxr_init                 = (hostfxr_initialize_for_runtime_config_fn) GetProcAddress(lib_hostfxr, "hostfxr_initialize_for_runtime_config");
+    g_fnptr_hostfxr_set_runtime_property = (hostfxr_set_runtime_property_value_fn)    GetProcAddress(lib_hostfxr, "hostfxr_set_runtime_property_value");
+    g_fnptr_hostfxr_get_delegate         = (hostfxr_get_runtime_delegate_fn)          GetProcAddress(lib_hostfxr, "hostfxr_get_runtime_delegate");
+    g_fnptr_hostfxr_close                = (hostfxr_close_fn)                         GetProcAddress(lib_hostfxr, "hostfxr_close");
 
     return g_fnptr_hostfxr_init
         && g_fnptr_hostfxr_set_runtime_property
@@ -106,12 +101,12 @@ static int s1_main(void) {
     wchar_t path_fh_runtimeconfig[MAX_PATH] = { 0 };
     wchar_t path_fh_dll          [MAX_PATH] = { 0 };
 
-    if (FAILED(StringCchCatW(path_fh_runtimeconfig, MAX_PATH, g_path_fh_dir))              ||
-        FAILED(StringCchCatW(path_fh_runtimeconfig, MAX_PATH, L"\\fh.runtimeconfig.json")) ||
-        FAILED(StringCchCatW(path_fh_dll,           MAX_PATH, g_path_fh_dir))              ||
-        FAILED(StringCchCatW(path_fh_dll,           MAX_PATH, L"\\fh.dll"))
+    if (FAILED(PathCchAppendEx(path_fh_runtimeconfig, MAX_PATH, g_path_fh_dir,              PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(path_fh_runtimeconfig, MAX_PATH, L"\\fh.runtimeconfig.json", PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(path_fh_dll,           MAX_PATH, g_path_fh_dir,              PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(path_fh_dll,           MAX_PATH, L"\\fh.dll",                PATHCCH_NONE))
     ) {
-        fwprintf_s(stderr, L"[!] StringCchCatW() failed.\n");
+        fwprintf_s(stderr, L"[!] PathCchAppendEx() failed.\n");
         return 1;
     }
 
@@ -119,10 +114,9 @@ static int s1_main(void) {
     const wchar_t* fh_init_method = L"boot";
 
     // Load HostFxr. This library will locate the .NET runtime for us.
-    DWORD load_hostfxr_rc = 0;
-    if (!s1_load_hostfxr(load_hostfxr_rc)) {
+    if (!s1_load_hostfxr()) {
         fwprintf_s(stderr, L"Fahrenheit failed to load the .NET Runtime. Ensure it is installed as per the setup guide.\n");
-        return load_hostfxr_rc;
+        return 1;
     }
 
     // Initialize and start the .NET runtime.
@@ -130,12 +124,20 @@ static int s1_main(void) {
     void*          ptr_hostfxr_get_function_pointer = nullptr;
     hostfxr_handle cxt                              = nullptr;
 
-    int rc = g_fnptr_hostfxr_init(path_fh_runtimeconfig, nullptr, &cxt);
+    int rc = g_fnptr_hostfxr_init(
+        path_fh_runtimeconfig,
+        nullptr,
+        &cxt
+    );
+
     if (rc != 0 || cxt == nullptr) {
         fwprintf_s(stderr, L"hostfxr: initialize_for_runtime_config() failed\n");
         fwprintf_s(stderr, L"This is an uncommon error. Please contact the Fahrenheit developers at https://github.com/fahrenheit-crew/fahrenheit.\n");
 
-        g_fnptr_hostfxr_close(cxt);
+        if (g_fnptr_hostfxr_close(cxt) != 0) {
+            fwprintf_s(stderr, L"hostfxr: failed to close.\n");
+        }
+
         return rc;
     }
 
@@ -143,7 +145,8 @@ static int s1_main(void) {
     rc = g_fnptr_hostfxr_set_runtime_property(
         cxt,
         L"APP_CONTEXT_BASE_DIRECTORY",
-        g_path_fh_dir);
+        g_path_fh_dir
+    );
 
     if (rc != 0) {
         fwprintf_s(stderr, L"hostfxr: failed to set APP_CONTEXT_BASE_DIRECTORY\n");
@@ -155,7 +158,8 @@ static int s1_main(void) {
     rc = g_fnptr_hostfxr_get_delegate(
         cxt,
         hdt_load_assembly,
-        &ptr_hostfxr_load_assembly);
+        &ptr_hostfxr_load_assembly
+    );
 
     if (rc != 0 || ptr_hostfxr_load_assembly == nullptr) {
         fwprintf_s(stderr, L"hostfxr: failed to obtain fnptr (hdt_load_assembly)\n");
@@ -166,7 +170,8 @@ static int s1_main(void) {
     rc = g_fnptr_hostfxr_get_delegate(
         cxt,
         hdt_get_function_pointer,
-        &ptr_hostfxr_get_function_pointer);
+        &ptr_hostfxr_get_function_pointer
+    );
 
     if (rc != 0 || ptr_hostfxr_get_function_pointer == nullptr) {
         fwprintf_s(stderr, L"hostfxr: failed to obtain fnptr (hdt_get_function_pointer)\n");
@@ -174,10 +179,14 @@ static int s1_main(void) {
         return rc;
     }
 
-    g_fnptr_hostfxr_close(cxt);
+    rc = g_fnptr_hostfxr_close(cxt);
 
-    load_assembly_fn        fnptr_hostfxr_load_assembly        = (load_assembly_fn)       ptr_hostfxr_load_assembly;
-    get_function_pointer_fn fnptr_hostfxr_get_function_pointer = (get_function_pointer_fn)ptr_hostfxr_get_function_pointer;
+    if (rc != 0) {
+        fwprintf_s(stderr, L"hostfxr: failed to close.\n");
+    }
+
+    load_assembly_fn        fnptr_hostfxr_load_assembly        = (load_assembly_fn)        ptr_hostfxr_load_assembly;
+    get_function_pointer_fn fnptr_hostfxr_get_function_pointer = (get_function_pointer_fn) ptr_hostfxr_get_function_pointer;
 
     // Load managed assembly and get function pointer to bootstrap function.
     init_fn fnptr_fh_init = nullptr;
@@ -185,7 +194,8 @@ static int s1_main(void) {
     rc = fnptr_hostfxr_load_assembly(
         path_fh_dll,
         nullptr,
-        nullptr);
+        nullptr
+    );
 
     if (rc != 0) {
         fwprintf_s(stderr, L"hostfxr: load_assembly() failed\n");
@@ -199,7 +209,8 @@ static int s1_main(void) {
         UNMANAGEDCALLERSONLY_METHOD,
         nullptr,
         nullptr,
-        (void**)&fnptr_fh_init);
+        (void**) &fnptr_fh_init
+    );
 
     if (rc != 0 || fnptr_fh_init == nullptr) {
         fwprintf_s(stderr, L"hostfxr: get_function_pointer() failed\n");
@@ -240,7 +251,7 @@ static BOOL s1_init(
     );
 
     if (path_fh_dir_size == 0) {
-        fwprintf_s(stderr, L"[!] GetModuleFileNameW() failed.\n");
+        fwprintf_s(stderr, L"[!] GetModuleFileNameW() failed with code 0x%X.\n", GetLastError());
         return FALSE;
     }
 

@@ -1,5 +1,5 @@
 LIBRARY fhstage1
 EXPORTS
 	DetourFinishHelperProcess
-        s1_dbg_link_set_load_cb
-        s1_dbg_link_set_unload_cb
+    s1_dbg_link_set_load_cb
+    s1_dbg_link_set_unload_cb

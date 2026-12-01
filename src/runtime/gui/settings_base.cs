@@ -180,12 +180,10 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
 
     protected UiFocus focus;
 
+    protected FhSettingsUiSelector? ui_selector;
+
     // Display
     protected readonly FadeHelper fade;
-
-    protected readonly Fahrenheit.Gui.Timer audio_fade_helper = new(30f);
-
-    protected bool audio_fade_helper_restart = true;
 
     protected FhModContext          selected_mod     => settings_map[scrollable_mods.hovered].mod;
     protected List<FhModuleContext> selected_modules => settings_map[scrollable_mods.hovered].modules;
@@ -250,6 +248,7 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
 
     public override bool init(FhModContext context, FileStream global_state) {
         return base.init(context, global_state)
+            && new FhModuleHandle<FhSettingsUiSelector>(this).try_get_module(out ui_selector!)
             && FhApi.Events.Common.GameLoop.PostOpenSettingsMenu .subscribe(post_open)
             && FhApi.Events.Common.GameLoop.PostCloseSettingsMenu.subscribe(post_close);
     }
@@ -567,12 +566,14 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
             return;
 
         if (FhApi.Gui.is_any_pressed(FhApi.Gui.keys_confirm)) {
+            FhApi.Audio.play_sound(SOUND_ID_ACTION, ACTION_VOLUME);
             select_mod(scrollable_mods.hovered);
             return;
         }
 
         if (FhApi.Gui.is_any_pressed(FhApi.Gui.keys_cancel)) {
-            //TODO: Close from here
+            FhApi.Audio.play_sound(SOUND_ID_CANCEL);
+            ui_selector!.close();
             return;
         }
     }
@@ -581,18 +582,22 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
         int old_hovered = scrollable_modules.hovered;
 
         if (scrollable_modules.handle_input()) {
-            if (scrollable_modules.hovered != old_hovered)
+            if (scrollable_modules.hovered != old_hovered) {
+                FhApi.Audio.play_sound(SOUND_ID_MOVE, ACTION_VOLUME);
                 hover_module(scrollable_modules.hovered);
+            }
 
             return;
         }
 
         if (FhApi.Gui.is_any_pressed(FhApi.Gui.keys_confirm)) {
+            FhApi.Audio.play_sound(SOUND_ID_ACTION, ACTION_VOLUME);
             select_module(scrollable_modules.hovered);
             return;
         }
 
         if (FhApi.Gui.is_any_pressed(FhApi.Gui.keys_cancel)) {
+            FhApi.Audio.play_sound(SOUND_ID_CANCEL);
             focus = UiFocus.MODS;
             scrollable_modules.hovered = 0;
             return;
@@ -609,12 +614,24 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
         }
 
         if (FhApi.Gui.is_any_pressed(FhApi.Gui.keys_up, repeat: true)) {
+            FhSetting? old_hovered = hovered_setting;
             hover_setting_up();
+
+            if (hovered_setting != old_hovered) {
+                FhApi.Audio.play_sound(SOUND_ID_MOVE, ACTION_VOLUME);
+            }
+
             return;
         }
 
         if (FhApi.Gui.is_any_pressed(FhApi.Gui.keys_down, repeat: true)) {
+            FhSetting? old_hovered = hovered_setting;
             hover_setting_down();
+
+            if (hovered_setting != old_hovered) {
+                FhApi.Audio.play_sound(SOUND_ID_MOVE, ACTION_VOLUME);
+            }
+
             return;
         }
 
@@ -623,6 +640,7 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
         }
 
         if (FhApi.Gui.is_any_pressed(FhApi.Gui.keys_cancel)) {
+            FhApi.Audio.play_sound(SOUND_ID_CANCEL);
             focus = UiFocus.MODULES;
             hovered_setting = null;
             return;

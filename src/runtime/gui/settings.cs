@@ -7,10 +7,15 @@ namespace Fahrenheit.Runtime.Gui;
 
 [FhLoad(FhGameId.FFX | FhGameId.FFX2 | FhGameId.FFX2LM)]
 public sealed class FhSettingsUiSelector : FhModule {
+    private static readonly uint SOUND_ID_ACTION = FhUtil.select(FFX.Ids.SoundId.UI_ACTION, FFX2.Ids.SoundId.UI_ACTION, FFX2.Ids.SoundId.UI_ACTION);
+    private static readonly uint SOUND_ID_CANCEL = FhUtil.select(FFX.Ids.SoundId.UI_CANCEL, FFX2.Ids.SoundId.UI_CANCEL, FFX2.Ids.SoundId.UI_CANCEL);
+
+    private static readonly float ACTION_VOLUME   = FhUtil.select(1f, 0.5f, 0.5f);
+
     private FhSettingsUiX?  _ui_x;
     private FhSettingsUiX2? _ui_x2;
 
-    private string _selected_ui = string.Empty;
+    private FhSettingsUi? _selected_ui;
 
     internal bool is_open { get; private set; }
 
@@ -52,18 +57,23 @@ public sealed class FhSettingsUiSelector : FhModule {
 
     public override bool init(FhModContext mod_context, FileStream global_state_file) {
         return new FhModuleHandle<FhSettingsUiX> (this).try_get_module(out _ui_x)
-            && new FhModuleHandle<FhSettingsUiX2>(this).try_get_module(out _ui_x2);;
+            && new FhModuleHandle<FhSettingsUiX2>(this).try_get_module(out _ui_x2);
     }
 
-    private void open() {
-        _selected_ui = settings.selected_ui.get();
-        if (FhInternal.Settings.get_ui(_selected_ui, out _)) return;
+    private FhSettingsUi get_ui() {
+        if (FhInternal.Settings.get_ui(settings.selected_ui.get(), out FhSettingsUi? ui)) {
+            return ui;
+        }
 
+        // Previous UI is missing (provider mod updated and broke API?)
+        // So we try to fall back to default
         _logger.Warning($"Failed to find desired settings UI \"{settings.selected_ui.get()}\", falling back to default.");
 
         settings.selected_ui.set(get_default_ui_id());
-        _selected_ui = settings.selected_ui.get();
-        if (FhInternal.Settings.get_ui(settings.selected_ui.get(), out _)) return;
+
+        if (FhInternal.Settings.get_ui(settings.selected_ui.get(), out ui)) {
+            return ui;
+        }
 
         // Something has gone disastrously wrong – we're missing our default UI!
         _logger.Error("Failed to find default settings UI.");
@@ -71,18 +81,28 @@ public sealed class FhSettingsUiSelector : FhModule {
         throw new NotImplementedException("Failed to find default settings UI.");
     }
 
-    private void close() {
-        _selected_ui = string.Empty;
+    private void open() {
+        is_open = true;
+
+        _selected_ui = get_ui();
+
+        FhApi.Input.lock_on();
+        FhApi.Events.Common.GameLoop.PostOpenSettingsMenu.invoke(EventArgs.Empty);
+    }
+
+    internal void close() {
+        is_open = false;
+
+        _selected_ui = null;
+
+        FhApi.Input.lock_off();
+        FhApi.Events.Common.GameLoop.PostCloseSettingsMenu.invoke(EventArgs.Empty);
     }
 
     public override void render_imgui() {
         if (FhSaves.pal_state_screen != SaveScreenState.CLOSED) {
             if (is_open) {
-                is_open = false;
-
-                FhApi.Input.lock_off();
                 close();
-                FhApi.Events.Common.GameLoop.PostCloseSettingsMenu.invoke(EventArgs.Empty);
             }
 
             return;
@@ -92,14 +112,14 @@ public sealed class FhSettingsUiSelector : FhModule {
             is_open = !is_open;
 
             if (is_open) {
-                FhApi.Input.lock_on();
+                FhApi.Audio.play_sound(SOUND_ID_ACTION, ACTION_VOLUME);
+
                 open();
-                FhApi.Events.Common.GameLoop.PostOpenSettingsMenu.invoke(EventArgs.Empty);
             }
             else {
-                FhApi.Input.lock_off();
+                FhApi.Audio.play_sound(SOUND_ID_CANCEL);
+
                 close();
-                FhApi.Events.Common.GameLoop.PostCloseSettingsMenu.invoke(EventArgs.Empty);
             }
         }
 
@@ -110,7 +130,6 @@ public sealed class FhSettingsUiSelector : FhModule {
             return;
         }
 
-        _ = FhInternal.Settings.get_ui(_selected_ui, out FhSettingsUi? ui);
-        ui!.render_ui();
+        _selected_ui!.render_ui();
     }
 }

@@ -22,8 +22,8 @@ public unsafe class FhModListDisplayModule : FhModule {
                     new FhSettingNumber("setting_d", 10, 5, 20, 1, integers_only: true),
                 ]),
                 new FhSettingsCategory("sub_b", [
-                    new FhSettingChoice<Alignment>("setting_e", Alignment.CENTER),
-                    new FhSettingChoice<GradientDirection>("setting_f", GradientDirection.DOWN),
+                    new FhSettingEnumChoice<Alignment>("setting_e", Alignment.CENTER),
+                    new FhSettingEnumChoice<GradientDirection>("setting_f", GradientDirection.DOWN),
                 ]),
                 new FhSettingToggle("setting_a", false),
                 new FhSettingToggle("setting_b", true),
@@ -32,8 +32,8 @@ public unsafe class FhModListDisplayModule : FhModule {
                     new FhSettingNumber("setting_d", 10, 5, 20, 1, integers_only: true),
                 ]),
                 new FhSettingsCategory("sub_b", [
-                    new FhSettingChoice<Alignment>("setting_e", Alignment.CENTER),
-                    new FhSettingChoice<GradientDirection>("setting_f", GradientDirection.DOWN),
+                    new FhSettingEnumChoice<Alignment>("setting_e", Alignment.CENTER),
+                    new FhSettingEnumChoice<GradientDirection>("setting_f", GradientDirection.DOWN),
                 ]),
                 new FhSettingToggle("setting_a", false),
                 new FhSettingToggle("setting_b", true),
@@ -42,8 +42,8 @@ public unsafe class FhModListDisplayModule : FhModule {
                     new FhSettingNumber("setting_d", 10, 5, 20, 1, integers_only: true),
                 ]),
                 new FhSettingsCategory("sub_b", [
-                    new FhSettingChoice<Alignment>("setting_e", Alignment.CENTER),
-                    new FhSettingChoice<GradientDirection>("setting_f", GradientDirection.DOWN),
+                    new FhSettingEnumChoice<Alignment>("setting_e", Alignment.CENTER),
+                    new FhSettingEnumChoice<GradientDirection>("setting_f", GradientDirection.DOWN),
                 ]),
                 new FhSettingToggle("setting_a", false),
                 new FhSettingToggle("setting_b", true),
@@ -52,8 +52,8 @@ public unsafe class FhModListDisplayModule : FhModule {
                     new FhSettingNumber("setting_d", 10, 5, 20, 1, integers_only: true),
                 ]),
                 new FhSettingsCategory("sub_b", [
-                    new FhSettingChoice<Alignment>("setting_e", Alignment.CENTER),
-                    new FhSettingChoice<GradientDirection>("setting_f", GradientDirection.DOWN),
+                    new FhSettingEnumChoice<Alignment>("setting_e", Alignment.CENTER),
+                    new FhSettingEnumChoice<GradientDirection>("setting_f", GradientDirection.DOWN),
                 ]),
             ];
         }

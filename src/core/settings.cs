@@ -382,8 +382,8 @@ public class FhSettingToggle(string id, bool def_value) : FhSetting<bool>(id, de
 
 /// <summary>A carousel of options to choose from.</summary>
 /// <typeparam name="T">The type of options to choose from.</typeparam>
-public abstract class FhSettingCarousel<T> : FhSetting<T> {
-    protected FhSettingCarousel(string id, T def_value) : base(id, def_value) { }
+public abstract class FhSettingChoice<T> : FhSetting<T> {
+    protected FhSettingChoice(string id, T def_value) : base(id, def_value) { }
 
     public abstract ReadOnlySpan<T> get_choice_values();
 
@@ -391,17 +391,17 @@ public abstract class FhSettingCarousel<T> : FhSetting<T> {
     public string get_choice_desc(T choice) => $"{id}.values.{choice}.desc";
 }
 
-public abstract class FhSettingChoice(string id, long def_value) : FhSettingCarousel<long>(id, def_value);
+public abstract class FhSettingEnumChoice(string id, long def_value) : FhSettingChoice<long>(id, def_value);
 
 /// <summary>A carousel of enum members to choose from.</summary>
 /// <typeparam name="T">The enum to select a member of.</typeparam>
-public sealed class FhSettingChoice<T> : FhSettingChoice
+public sealed class FhSettingEnumChoice<T> : FhSettingEnumChoice
     where T : struct, Enum {
 
     private static long[] _vals;
     public override ReadOnlySpan<long> get_choice_values() => _vals;
 
-    static FhSettingChoice() {
+    static FhSettingEnumChoice() {
         T[] values = Enum.GetValues<T>();
 
         _vals = new long[values.Length];
@@ -411,7 +411,7 @@ public sealed class FhSettingChoice<T> : FhSettingChoice
         }
     }
 
-    public FhSettingChoice(string id, T def_value) : base(id, Convert.ToInt64(def_value)) {
+    public FhSettingEnumChoice(string id, T def_value) : base(id, Convert.ToInt64(def_value)) {
         // This will be unnecessary once we can constrain T to be 'closed'
         ArgumentOutOfRangeException.ThrowIfEqual(
             Enum.IsDefined(def_value),
@@ -447,7 +447,7 @@ public sealed class FhSettingChoice<T> : FhSettingChoice
     }
 }
 
-public abstract class FhSettingDynamicChoice(string id, object def_value) : FhSettingCarousel<object>(id, def_value) {
+public abstract class FhSettingDynamicChoice(string id, object def_value) : FhSettingChoice<object>(id, def_value) {
     internal List<object> choices = [];
 
     public sealed override ReadOnlySpan<object> get_choice_values() => CollectionsMarshal.AsSpan(choices);
@@ -480,7 +480,8 @@ public abstract class FhSettingDynamicChoice(string id, object def_value) : FhSe
 /// <summary>A carousel of options to choose from. The possible options are initialized after the module construction.</summary>
 /// <param name="id">The setting's identifier.</param>
 /// <param name="def_value">The default value of the setting.</param>
-public abstract class FhSettingDynamicChoice<T>(string id, T def_value) : FhSettingDynamicChoice(id, def_value!) {
+public abstract class FhSettingDynamicChoice<T>(string id, T def_value) : FhSettingDynamicChoice(id, def_value)
+    where T : notnull {
     public new T get() {
         return (T)base.get();
     }

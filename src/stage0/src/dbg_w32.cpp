@@ -252,10 +252,10 @@ static void s0_dbg_w32_create_dump(
         time.wSecond
     );
 
-    if (FAILED(StringCchCatW(crash_dump_path, MAX_PATH, g_path_dir_crash)) ||
-        FAILED(StringCchCatW(crash_dump_path, MAX_PATH, crash_dump_name))
+    if (FAILED(PathCchAppendEx(crash_dump_path, MAX_PATH, g_path_dir_crash, PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(crash_dump_path, MAX_PATH, crash_dump_name , PATHCCH_NONE))
     ) {
-        fwprintf_s(stderr, L"[!] StringCchCatW() failed.\n");
+        fwprintf_s(stderr, L"[!] PathCchAppendEx() failed.\n");
         return;
     }
 
@@ -574,12 +574,12 @@ static BOOL s0_dbg_w32_module_name(
     }
 
     if (is_unicode) {
-        HRESULT hr = StringCchCopyW(ptr_module_name, MAX_PATH, (wchar_t*) buffer);
+        HRESULT hr = PathCchAppendEx(ptr_module_name, MAX_PATH, (wchar_t*) buffer, PATHCCH_NONE);
 
         if (SUCCEEDED(hr))
             return TRUE;
 
-        fwprintf_s(stderr, L"[!] StringCchCopyW failed with code 0x%X.\n", hr);
+        fwprintf_s(stderr, L"[!] PathCchAppendEx() failed with code 0x%X.\n", hr);
         return FALSE;
     }
 
@@ -662,14 +662,15 @@ static BOOL s0_dbg_w32_module_load(
     load_data.module_base = ptr_module_base;
     load_data.module_size = module_size;
 
-    HRESULT hr = StringCchCopyW(
+    HRESULT hr = PathCchAppendEx(
         load_data.module_name,
         MAX_PATH,
-        module_path
+        module_path,
+        PATHCCH_NONE
     );
 
     if (hr != S_OK) {
-        fwprintf_s(stderr, L"[!] StringCchCopyW() failed with code 0x%X.\n", hr);
+        fwprintf_s(stderr, L"[!] PathCchAppendEx() failed with code 0x%X.\n", hr);
         return FALSE;
     }
 

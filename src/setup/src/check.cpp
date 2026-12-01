@@ -6,34 +6,28 @@
 #include <fhsetup.h>
 
 // Win32
+#include <windows.h>
 #include <msi.h>
 #include <pathcch.h>
-#include <strsafe.h>
 
 // (U)CRT
 #include <stdio.h>
 
+// .NET hosting API
 #define NETHOST_USE_AS_STATIC // We statically compile `nethost` for the right architecture.
 
-// .NET hosting API
 #include <nethost.h>
 #include <coreclr_delegates.h>
 #include <hostfxr.h>
 
-hostfxr_resolve_frameworks_for_runtime_config_fn g_fnptr_hostfxr_resolve;
+inline FH_CHECK_RESULT g_check_vc_x86;  // The result of the last x86 VC++ Redistributable scan.
+inline FH_CHECK_RESULT g_check_vc_x64;  // The result of the last x64 VC++ Redistributable scan.
+inline FH_CHECK_RESULT g_check_net_x86; // The result of the last x86 .NET Runtime scan.
+inline FH_CHECK_RESULT g_check_net_x64; // The result of the last x64 .NET Runtime scan.
+inline FH_CHECK_RESULT g_check_game;    // The result of the game directory check, if any.
 
-FH_CHECK_RESULT g_nethost_pending_check_result;
-
-void setup_check_rescan() {
-    g_check_vc_x86  = setup_check_vcredist(X86);
-    g_check_vc_x64  = setup_check_vcredist(X64);
-    g_check_net_x86 = setup_check_nethost (X86);
-    g_check_net_x64 = setup_check_nethost (X64);
-}
-
-/* [fkelava 13/11/26 13:40]
- * This is adapted from Stage 1. It should be kept in sync with `s1_load_hostfxr`.
- */
+static hostfxr_resolve_frameworks_for_runtime_config_fn g_fnptr_hostfxr_resolve;
+static FH_CHECK_RESULT                                  g_nethost_pending_check_result;
 
 // Uses the `nethost` library to discover the location of the .NET hosting library,
 // `hostfxr`, and obtains the necessary function pointers from it.
@@ -62,7 +56,8 @@ static bool setup_check_hostfxr() {
         return false;
     }
 
-    g_fnptr_hostfxr_resolve = (hostfxr_resolve_frameworks_for_runtime_config_fn) GetProcAddress(lib_hostfxr, "hostfxr_resolve_frameworks_for_runtime_config");
+    g_fnptr_hostfxr_resolve = (hostfxr_resolve_frameworks_for_runtime_config_fn)
+        GetProcAddress(lib_hostfxr, "hostfxr_resolve_frameworks_for_runtime_config");
 
     return g_fnptr_hostfxr_resolve;
 }
@@ -231,11 +226,11 @@ FH_CHECK_RESULT setup_check_nethost(
         return INTERNAL_ERROR;
     }
 
-    if (FAILED(StringCchCatW(path_runtimeconfig, MAX_PATH, path_fh_dir)) ||
-        FAILED(StringCchCatW(path_runtimeconfig, MAX_PATH, L"\\bin"))    ||
-        FAILED(StringCchCatW(path_runtimeconfig, MAX_PATH, rtcfg_name))
+    if (FAILED(PathCchAppendEx(path_runtimeconfig, MAX_PATH, path_fh_dir, PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(path_runtimeconfig, MAX_PATH, L"\\bin",    PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(path_runtimeconfig, MAX_PATH, rtcfg_name,  PATHCCH_NONE))
     ) {
-        fwprintf_s(stderr, L"[!] StringCchCatW() failed.\n");
+        fwprintf_s(stderr, L"[!] PathCchAppendEx() failed.\n");
         return INTERNAL_ERROR;
     }
 
@@ -265,14 +260,14 @@ FH_CHECK_RESULT setup_check_gamedir(
     wchar_t path_vbf [MAX_PATH] = { 0 };
     wchar_t path_vbf2[MAX_PATH] = { 0 };
 
-    if (FAILED(StringCchCatW(path_ffx,  MAX_PATH, ptr_path                )) ||
-        FAILED(StringCchCatW(path_ffx2, MAX_PATH, ptr_path                )) ||
-        FAILED(StringCchCatW(path_vbf,  MAX_PATH, ptr_path                )) ||
-        FAILED(StringCchCatW(path_vbf2, MAX_PATH, ptr_path                )) ||
-        FAILED(StringCchCatW(path_ffx,  MAX_PATH, L"\\FFX.exe"            )) ||
-        FAILED(StringCchCatW(path_ffx2, MAX_PATH, L"\\FFX-2.exe"          )) ||
-        FAILED(StringCchCatW(path_vbf,  MAX_PATH, L"\\data\\FFX_Data.vbf" )) ||
-        FAILED(StringCchCatW(path_vbf2, MAX_PATH, L"\\data\\FFX2_Data.vbf"))
+    if (FAILED(PathCchAppendEx(path_ffx,  MAX_PATH, ptr_path,                 PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(path_ffx2, MAX_PATH, ptr_path,                 PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(path_vbf,  MAX_PATH, ptr_path,                 PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(path_vbf2, MAX_PATH, ptr_path,                 PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(path_ffx,  MAX_PATH, L"\\FFX.exe",             PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(path_ffx2, MAX_PATH, L"\\FFX-2.exe",           PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(path_vbf,  MAX_PATH, L"\\data\\FFX_Data.vbf",  PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(path_vbf2, MAX_PATH, L"\\data\\FFX2_Data.vbf", PATHCCH_NONE))
     ) {
         fwprintf_s(stderr, L"[!] Failed to prepare target names.\n");
         return INTERNAL_ERROR;
@@ -329,4 +324,11 @@ FH_CHECK_RESULT setup_check_gamedir(
     }
 
     return SUCCESS;
+}
+
+void setup_check_all() {
+    g_check_vc_x86  = setup_check_vcredist(X86);
+    g_check_vc_x64  = setup_check_vcredist(X64);
+    g_check_net_x86 = setup_check_nethost (X86);
+    g_check_net_x64 = setup_check_nethost (X64);
 }

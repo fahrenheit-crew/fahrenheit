@@ -5,16 +5,30 @@
 
 #include <fhsetup.h>
 
+// SDL3
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_opengl.h>
+
 // Win32
 #include <pathcch.h>
 
 // ImGui
 #include <imgui.h>
 
-const ImVec4 g_col_green = ImVec4(0.2f, 1.0f, 0.2f, 1.0f);
-const ImVec4 g_col_red   = ImVec4(1.0f, 0.2f, 0.2f, 1.0f);
+inline FH_CHECK_RESULT g_check_vc_x86;  // The result of the last x86 VC++ Redistributable scan.
+inline FH_CHECK_RESULT g_check_vc_x64;  // The result of the last x64 VC++ Redistributable scan.
+inline FH_CHECK_RESULT g_check_net_x86; // The result of the last x86 .NET Runtime scan.
+inline FH_CHECK_RESULT g_check_net_x64; // The result of the last x64 .NET Runtime scan.
+inline FH_CHECK_RESULT g_check_game;    // The result of the game directory check, if any.
 
-const SDL_DialogFileFilter g_game_filters[] = {
+inline SDL_Window*   g_sdl_window_ptr; // The pointer to the main (and only) SDL window.
+inline SDL_WindowID  g_sdl_window_id;  // The ID of the main (and only) SDL window.
+inline SDL_GLContext g_sdl_context;    // The handle to the SDL OpenGL context.
+
+const ImVec4 g_color_green = ImVec4(0.2f, 1.0f, 0.2f, 1.0f);
+const ImVec4 g_color_red   = ImVec4(1.0f, 0.2f, 0.2f, 1.0f);
+
+const SDL_DialogFileFilter g_dialog_filters[] = {
     { "Game Executables", "exe" }
 };
 
@@ -22,7 +36,7 @@ const SDL_DialogFileFilter g_game_filters[] = {
 static void SDLCALL setup_ui_dialog_cb(
     void*              userdata, // [in] An app-provided pointer, for the callback's use. Always NULL.
     const char* const* filelist, // [in] The file(s) chosen by the user.
-    int                filter    // [in] Index of the selected filter. In our case, zero, because we use none.
+    int                filter    // [in] Index of the filter the user selected. We ignore this.
 ) {
     if (filelist == nullptr) {
         fwprintf_s(stderr, L"Fault in dialog callback - %hs\n", SDL_GetError());
@@ -50,29 +64,29 @@ static void SDLCALL setup_ui_dialog_cb(
     g_check_game = setup_check_gamedir(path);
 }
 
+// Draws the status of a single prerequisite.
 static void setup_ui_status(
-    const char* label,
-    const char* status,
-    ImVec4      status_color
+    const char* label,       // [in] The name of the prerequisite.
+    const char* status,      // [in] The status of the prerequisite.
+    ImVec4      status_color // [in] The color to draw,
 ) {
     ImGui::Text       (label);
     ImGui::SameLine   (130);
     ImGui::TextColored(status_color, status);
 }
 
+// Draws the status of a single prerequisite based on a FH_CHECK_RESULT.
 static void setup_ui_flag(
-    const char*           label,
-          FH_CHECK_RESULT check_result
+    const char*           label,       // [in] The name of the prerequisite.
+          FH_CHECK_RESULT check_result // [in] The result of the check for the prerequisite.
 ) {
-    const char*  status = "NOT FOUND";
-          ImVec4 color  = g_col_red;
+    bool is_success = check_result == SUCCESS;
 
-    if (check_result == SUCCESS) {
-        status = "FOUND";
-        color  = g_col_green;
-    }
-
-    setup_ui_status(label, status, color);
+    setup_ui_status(
+        label,
+        is_success ? "FOUND" : "NOT FOUND",
+        is_success ? g_color_green : g_color_red
+    );
 }
 
 void setup_ui_main() {
@@ -111,7 +125,7 @@ void setup_ui_main() {
     setup_ui_status(
         game_label,
         game_status,
-        g_check_game == SUCCESS ? g_col_green : g_col_red
+        g_check_game == SUCCESS ? g_color_green : g_color_red
     );
 
     float  btn_size_x = 300 - style.WindowPadding.x * 2;
@@ -119,7 +133,7 @@ void setup_ui_main() {
     ImVec2 btn_size   = ImVec2(btn_size_x, btn_size_y);
 
     if (ImGui::Button("Rescan", btn_size)) {
-        setup_check_rescan();
+        setup_check_all();
     }
 
     if (ImGui::Button("Locate Game", btn_size)) {
@@ -127,7 +141,7 @@ void setup_ui_main() {
             &setup_ui_dialog_cb,
             nullptr,
             g_sdl_window_ptr,
-            g_game_filters,
+            g_dialog_filters,
             1,
             nullptr,
             false

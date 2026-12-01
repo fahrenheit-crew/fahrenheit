@@ -10,7 +10,6 @@
 
 // Win32
 #include <windows.h>
-#include <strsafe.h>
 #include <pathcch.h>
 
 // STL

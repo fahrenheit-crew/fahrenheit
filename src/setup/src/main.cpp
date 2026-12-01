@@ -13,16 +13,25 @@
 
 #include <fhsetup.h>
 
+ // SDL3
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_opengl.h>
+
 // ImGui
 #include <imgui.h>
 #include <imgui_impl_opengl3.h>
 #include <imgui_impl_sdl3.h>
 
+inline SDL_Window*   g_sdl_window_ptr; // The pointer to the main (and only) SDL window.
+inline SDL_WindowID  g_sdl_window_id;  // The ID of the main (and only) SDL window.
+inline SDL_GLContext g_sdl_context;    // The handle to the SDL OpenGL context.
+
+// The program entrypoint.
 int WINAPI WinMain(
-    _In_     HINSTANCE hInstance,
-    _In_opt_ HINSTANCE hPrevInstance,
-    _In_     LPSTR     lpCmdLine,
-    _In_     int       nCmdShow
+    _In_     HINSTANCE hInstance,     // [in] A handle to the current instance of the application.
+    _In_opt_ HINSTANCE hPrevInstance, // [in, optional] Always NULL.
+    _In_     LPSTR     lpCmdLine,     // [in] The command line for the application, excluding the program name.
+    _In_     int       nCmdShow       // [in] Controls how the window is to be shown.
 ) {
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) {
         fwprintf_s(stdout, L"Fault in SDL_Init() - %hs\n", SDL_GetError());
@@ -43,7 +52,6 @@ int WINAPI WinMain(
 
     SDL_WindowFlags sdl_window_flags =
           SDL_WINDOW_OPENGL
-        | SDL_WINDOW_HIDDEN
         | SDL_WINDOW_HIGH_PIXEL_DENSITY;
 
     g_sdl_window_ptr = SDL_CreateWindow(
@@ -84,11 +92,6 @@ int WINAPI WinMain(
         fwprintf_s(stdout, L"Fault in SDL_SetWindowPosition() - %hs\n", SDL_GetError());
     }
 
-    if (!SDL_ShowWindow(g_sdl_window_ptr)) {
-        fwprintf_s(stdout, L"Fault in SDL_ShowWindow() - %hs\n", SDL_GetError());
-        return 1;
-    }
-
     IMGUI_CHECKVERSION();
 
     ImGuiContext* ctx   = ImGui::CreateContext();
@@ -117,7 +120,7 @@ int WINAPI WinMain(
     SDL_Event event;
 
     // We perform a scan automatically on launch
-    setup_check_rescan();
+    setup_check_all();
 
     while (!quit) {
         // Poll and handle events (inputs, window resize, etc.)

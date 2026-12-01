@@ -15,8 +15,10 @@
 
 // Win32
 #include <windows.h>
-#include <strsafe.h>
-#include <PathCch.h>
+#include <pathcch.h>
+
+// (U)CRT
+#include <stdio.h>
 
 // .NET hosting
 #include <nethost.h>
@@ -27,7 +29,7 @@
 #include <detours/detours.h>
 
 // Hooking
-#include <MinHook.h>
+#include <minhook.h>
 
 // Forward declarations
 BOOL s1_dbg_link_init(); // Debug bridge initializer.
@@ -35,18 +37,18 @@ BOOL s1_dbg_link_init(); // Debug bridge initializer.
 using init_fn = void(CORECLR_DELEGATE_CALLTYPE*)();
 using main_fn = int (                         *)();
 
-main_fn g_fnptr_main_original = nullptr; // A function pointer to the game's original entrypoint.
-main_fn g_fnptr_main_target   = nullptr; // A function pointer to our modified Stage 1 entrypoint.
+static wchar_t g_path_fh_dir[MAX_PATH]; // The path to the `fahrenheit/bin` directory we were started in.
 
-wchar_t g_path_fh_dir[MAX_PATH]; // The path to the `fahrenheit/bin` directory we were started in.
+static main_fn g_fnptr_main_original = nullptr; // A function pointer to the game's original entrypoint.
+static main_fn g_fnptr_main_target   = nullptr; // A function pointer to our modified Stage 1 entrypoint.
 
-hostfxr_initialize_for_runtime_config_fn g_fnptr_hostfxr_init;
-hostfxr_set_runtime_property_value_fn    g_fnptr_hostfxr_set_runtime_property;
-hostfxr_get_runtime_delegate_fn          g_fnptr_hostfxr_get_delegate;
-hostfxr_close_fn                         g_fnptr_hostfxr_close;
+static hostfxr_initialize_for_runtime_config_fn g_fnptr_hostfxr_init;
+static hostfxr_set_runtime_property_value_fn    g_fnptr_hostfxr_set_runtime_property;
+static hostfxr_get_runtime_delegate_fn          g_fnptr_hostfxr_get_delegate;
+static hostfxr_close_fn                         g_fnptr_hostfxr_close;
 
-FILE* g_stdout;
-FILE* g_stderr;
+static FILE* g_stdout;
+static FILE* g_stderr;
 
 // Uses the `nethost` library to discover the location of the .NET hosting library,
 // `hostfxr`, and obtains the necessary function pointers from it.
@@ -100,12 +102,12 @@ static int s1_main(void) {
     wchar_t path_fh_runtimeconfig[MAX_PATH] = { 0 };
     wchar_t path_fh_dll          [MAX_PATH] = { 0 };
 
-    if (FAILED(StringCchCatW(path_fh_runtimeconfig, MAX_PATH, g_path_fh_dir))              ||
-        FAILED(StringCchCatW(path_fh_runtimeconfig, MAX_PATH, L"\\fh.runtimeconfig.json")) ||
-        FAILED(StringCchCatW(path_fh_dll,           MAX_PATH, g_path_fh_dir))              ||
-        FAILED(StringCchCatW(path_fh_dll,           MAX_PATH, L"\\fh.dll"))
+    if (FAILED(PathCchAppendEx(path_fh_runtimeconfig, MAX_PATH, g_path_fh_dir,              PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(path_fh_runtimeconfig, MAX_PATH, L"\\fh.runtimeconfig.json", PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(path_fh_dll,           MAX_PATH, g_path_fh_dir,              PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(path_fh_dll,           MAX_PATH, L"\\fh.dll",                PATHCCH_NONE))
     ) {
-        fwprintf_s(stderr, L"[!] StringCchCatW() failed.\n");
+        fwprintf_s(stderr, L"[!] PathCchAppendEx() failed.\n");
         return 1;
     }
 

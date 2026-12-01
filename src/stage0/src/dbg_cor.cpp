@@ -18,11 +18,11 @@
 #include <cordebug.h>
 #include <dbgshim.h>
 
-wchar_t g_path_coreclr     [MAX_PATH] = { 0 };   // The full path to the loaded CoreCLR.
-wchar_t g_path_mscordbi    [MAX_PATH] = { 0 };   // The full path to the `mscordbi` module for the given CoreCLR.
-wchar_t g_path_mscordacwks [MAX_PATH] = { 0 };   // The full path to the `mscordacwks` module for the given CoreCLR.
-wchar_t g_path_mscordaccore[MAX_PATH] = { 0 };   // The full path to the `mscordaccore` module for the given CoreCLR.
-LPVOID  g_ptr_coreclr                 = nullptr; // The pointer to `coreclr.dll` in memory.
+static wchar_t g_path_coreclr     [MAX_PATH] = { 0 };   // The full path to the loaded CoreCLR.
+static wchar_t g_path_mscordbi    [MAX_PATH] = { 0 };   // The full path to the `mscordbi` module for the given CoreCLR.
+static wchar_t g_path_mscordacwks [MAX_PATH] = { 0 };   // The full path to the `mscordacwks` module for the given CoreCLR.
+static wchar_t g_path_mscordaccore[MAX_PATH] = { 0 };   // The full path to the `mscordaccore` module for the given CoreCLR.
+static LPVOID  g_ptr_coreclr                 = nullptr; // The pointer to `coreclr.dll` in memory.
 
 /* [fkelava 19/09/26 00:50]
  * There is almost no practical reference for using the unmanaged .NET API.
@@ -213,17 +213,17 @@ BOOL s0_dbg_cor_init(
      */
     g_ptr_coreclr = ptr_coreclr;
 
-    HRESULT hr = StringCchCopyW(g_path_coreclr, MAX_PATH, path_coreclr);
+    HRESULT hr = PathCchAppendEx(g_path_coreclr, MAX_PATH, path_coreclr, PATHCCH_NONE);
     if (hr != S_OK) {
-        fwprintf_s(stderr, L"[!] StringCchCopyW(%s) failed with code 0x%X.\n", path_coreclr, hr);
+        fwprintf_s(stderr, L"[!] PathCchAppendEx(%s) failed with code 0x%X.\n", path_coreclr, hr);
         return FALSE;
     }
 
     wchar_t folder_coreclr[MAX_PATH] = { 0 };
 
-    hr = StringCchCopyW(folder_coreclr, MAX_PATH, g_path_coreclr);
+    hr = PathCchAppendEx(folder_coreclr, MAX_PATH, g_path_coreclr, PATHCCH_NONE);
     if (hr != S_OK) {
-        fwprintf_s(stderr, L"[!] StringCchCopyW(%s) failed with code 0x%X.\n", g_path_coreclr, hr);
+        fwprintf_s(stderr, L"[!] PathCchAppendEx(%s) failed with code 0x%X.\n", g_path_coreclr, hr);
         return FALSE;
     }
 
@@ -233,14 +233,14 @@ BOOL s0_dbg_cor_init(
         return FALSE;
     }
 
-    if (FAILED(StringCchCatW(g_path_mscordbi,     MAX_PATH, folder_coreclr))        ||
-        FAILED(StringCchCatW(g_path_mscordbi,     MAX_PATH, L"\\mscordbi.dll"))     ||
-        FAILED(StringCchCatW(g_path_mscordaccore, MAX_PATH, folder_coreclr))        ||
-        FAILED(StringCchCatW(g_path_mscordaccore, MAX_PATH, L"\\mscordaccore.dll")) ||
-        FAILED(StringCchCatW(g_path_mscordacwks,  MAX_PATH, folder_coreclr))        ||
-        FAILED(StringCchCatW(g_path_mscordacwks,  MAX_PATH, L"\\mscordacwks.dll"))
+    if (FAILED(PathCchAppendEx(g_path_mscordbi,     MAX_PATH, folder_coreclr,        PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(g_path_mscordbi,     MAX_PATH, L"\\mscordbi.dll",     PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(g_path_mscordaccore, MAX_PATH, folder_coreclr,        PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(g_path_mscordaccore, MAX_PATH, L"\\mscordaccore.dll", PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(g_path_mscordacwks,  MAX_PATH, folder_coreclr,        PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx(g_path_mscordacwks,  MAX_PATH, L"\\mscordacwks.dll",  PATHCCH_NONE))
     ) {
-        fwprintf_s(stderr, L"[!] StringCchCatW() failed.\n");
+        fwprintf_s(stderr, L"[!] PathCchAppendEx() failed.\n");
         return FALSE;
     }
 

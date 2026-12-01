@@ -132,10 +132,6 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
         }
     }
 
-    public interface ICapturingRenderer {
-        public string get_input_help_text();
-    }
-
     protected abstract class SettingRenderer {
         public abstract Vector2 get_size(FhSettingsUiBase ui);
         public abstract bool handle_input(FhSettingsUiBase ui, FhSetting setting);
@@ -176,9 +172,9 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
 
     protected const float FADE_LENGTH = 0.35f;
 
-    protected static readonly uint SOUND_ID_MOVE   = FhUtil.select(SOUND_X_MOVE,       SOUND_X2_MOVE,       SOUND_X2_MOVE);
-    protected static readonly uint SOUND_ID_ACTION = FhUtil.select(SOUND_X_ACTION,     SOUND_X2_ACTION,     SOUND_X2_ACTION);
-    protected static readonly uint SOUND_ID_CANCEL = FhUtil.select(SOUND_X_CANCEL,     SOUND_X2_CANCEL,     SOUND_X2_CANCEL);
+    protected static readonly uint SOUND_ID_MOVE   = FhUtil.select(SOUND_X_MOVE,   SOUND_X2_MOVE,   SOUND_X2_MOVE);
+    protected static readonly uint SOUND_ID_ACTION = FhUtil.select(SOUND_X_ACTION, SOUND_X2_ACTION, SOUND_X2_ACTION);
+    protected static readonly uint SOUND_ID_CANCEL = FhUtil.select(SOUND_X_CANCEL, SOUND_X2_CANCEL, SOUND_X2_CANCEL);
 
     protected static readonly float ACTION_VOLUME = FhUtil.select(1f, 0.5f, 0.5f);
 
@@ -199,8 +195,6 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
 
     protected int   indent_level;
     protected float setting_y;
-
-    protected FhSetting?          captured_setting;
 
     protected FhSettingsCategory? displayed_settings;
 
@@ -283,14 +277,6 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
     /* ===== Helper Methods ===== */
     protected string localize(string key) {
         return FhApi.Localization.localize($"{typeof(FhSettingsUi)}.{key}");
-    }
-
-    /// <summary>Get the volume a move sound should play at.</summary>
-    /// <returns>The desired volume.</returns>
-    protected float get_move_volume() {
-        float min_volume = ACTION_VOLUME * 0.5f;
-
-        return min_volume + (1f - audio_fade_helper.progress) * (1f - min_volume);
     }
 
     /// <summary>Attempt to load all of the textures the UI requires to display properly.</summary>
@@ -512,15 +498,12 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
             size = renderer.get_size(this),
         };
 
-        bool has_prev = try_get_previous_setting(setting, out FhSetting? prev_setting);
-        bool has_next = try_get_next_setting(setting, out FhSetting? next_setting);
-
-        float margin_top = has_prev
-            ? float.Min(get_setting_margin(setting), get_setting_margin(prev_setting!))
+        float margin_top = try_get_previous_setting(setting, out FhSetting? prev_setting)
+            ? float.Min(get_setting_margin(setting), get_setting_margin(prev_setting))
             : get_setting_margin(setting);
 
-        float margin_bottom = has_next
-            ? float.Min(get_setting_margin(setting), get_setting_margin(next_setting!))
+        float margin_bottom = try_get_next_setting(setting, out FhSetting? next_setting)
+            ? float.Min(get_setting_margin(setting), get_setting_margin(next_setting))
             : get_setting_margin(setting);
 
         float min_top    = setting_bounds.top.Y    - margin_top;
@@ -556,18 +539,6 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
 
 
     /* ===== Interfacing with renderers ===== */
-    public bool try_capture_setting(FhSetting setting) {
-        if (captured_setting != null) return false;
-
-        captured_setting = setting;
-
-        return true;
-    }
-
-    public void release_setting() {
-        captured_setting = null;
-    }
-
     public void indent() {
         indent_level += 1;
     }
@@ -630,16 +601,6 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
     }
 
     private void handle_input_settings() {
-        if (captured_setting != null) {
-            if (!get_setting_renderer(captured_setting, out SettingRenderer? capturing_renderer)) {
-                captured_setting = null;
-                return;
-            }
-
-            capturing_renderer.handle_input(this, captured_setting);
-            return;
-        }
-
         if (hovered_setting != null) {
             if (get_setting_renderer(hovered_setting, out SettingRenderer? renderer)) {
                 if (renderer.handle_input(this, hovered_setting)) {
@@ -670,10 +631,6 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
     }
 
     private void handle_input() {
-        if (captured_setting != null) {
-            return;
-        }
-
         switch (focus) {
             case UiFocus.MODS:     handle_input_mods();     break;
             case UiFocus.MODULES:  handle_input_modules();  break;
@@ -779,7 +736,7 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
             float drag_delta     = new_held_pos.Y - scrollbar_held_pos!.Value.Y;
             float progress_delta = drag_delta / expanded_track_height;
 
-            float new_progress   = data.current_progress + progress_delta;
+            float new_progress = data.current_progress + progress_delta;
 
             if (scrollable is SteppedScrollable stepped_dragging)
                 stepped_dragging.set_progress(new_progress, true);
@@ -791,15 +748,13 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
 
         if (scrollable is SteppedScrollable stepped_scrollable) {
             if (!data.at_top && mouse_clicked(data.bounds_arrow_begin, repeat: true)) {
-                FhApi.Audio.play_sound(SOUND_ID_MOVE, volume: get_move_volume());
-                audio_fade_helper.tick(1f);
+                FhApi.Audio.play_sound(SOUND_ID_MOVE, ACTION_VOLUME);
 
                 stepped_scrollable.move_hover(-1);
             }
 
             if (!data.at_bottom && mouse_clicked(data.bounds_arrow_end, repeat: true)) {
-                FhApi.Audio.play_sound(SOUND_ID_MOVE, volume: get_move_volume());
-                audio_fade_helper.tick(1f);
+                FhApi.Audio.play_sound(SOUND_ID_MOVE, ACTION_VOLUME);
 
                 stepped_scrollable.move_hover(1);
             }
@@ -812,12 +767,6 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
             if (!data.at_bottom && mouse_clicked(data.bounds_arrow_end, repeat: true)) {
                 scrollable.scroll(scrollable.scroll_step_size);
             }
-        }
-
-        if ((mouse_hovered(data.bounds_arrow_begin, false) || mouse_hovered(data.bounds_arrow_end, false))
-            && ImGui.IsMouseDown(ImGuiMouseButton.Left)
-        ) {
-            audio_fade_helper_restart = false;
         }
     }
 
@@ -846,6 +795,8 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
         data.scrollable_height = track.size.Y - thumb_margin.Y * 2 - thumb_size.Y;
         float thumb_progress   = data.current_progress * data.scrollable_height;
 
+        data.scrollable_height *= aspect_scale.Y;
+
         Rect thumb = new() {
             pos = new(
                 track.top_left.X + thumb_margin.X,
@@ -860,8 +811,6 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
         // Make sure that the thumb is still in the middle of the track after scaling
         thumb.size.X = float.Round(track.size.X) - float.Round(thumb_margin.X * aspect_scale.X) * 2f;
         thumb.pos.X  = float.Round(track.pos.X) + (float.Round(track.size.X) - thumb.size.X) / 2f;
-
-        data.scrollable_height *= aspect_scale.Y;
 
         data.bounds_thumb = thumb;
 
@@ -935,13 +884,15 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
             thumb_color_bottom
         );
 
+        Vector2 outline_size_diff = Vector2.Round(new Vector2(2f, 1f) * aspect_scale) * 2f;
+
         Rect top_arrow_outline_bounds = data.bounds_arrow_begin.expand(
-            Vector2.Round(new Vector2(2f, 1f) * new Vector2(1f) * aspect_scale) * 2f,
+            outline_size_diff,
             Alignment2D.CENTER
         );
 
         Rect bot_arrow_outline_bounds = data.bounds_arrow_end.expand(
-            Vector2.Round(new Vector2(2f, 1f) * new Vector2(1f) * aspect_scale) * 2f,
+            outline_size_diff,
             Alignment2D.CENTER
         );
 

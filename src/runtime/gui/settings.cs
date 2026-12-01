@@ -110,7 +110,7 @@ public sealed class FhSettingsUiSelector : FhModule {
             return;
         }
 
-        FhInternal.Settings.get_ui(_selected_ui, out FhSettingsUi? ui);
+        _ = FhInternal.Settings.get_ui(_selected_ui, out FhSettingsUi? ui);
         ui!.render_ui();
     }
 }

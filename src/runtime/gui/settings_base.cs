@@ -314,11 +314,10 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
     protected void select_mod(int mod_idx) {
         focus = UiFocus.MODULES;
 
-        scrollable_mods.hovered = mod_idx;
-
+        scrollable_mods   .hovered = mod_idx;
         scrollable_modules.hovered = 0;
 
-        FhInternal.Settings.try_get_settings(selected_modules[0].Module, out displayed_settings);
+        _ = FhInternal.Settings.try_get_settings(selected_modules[0].Module, out displayed_settings);
     }
 
     protected void hover_module(int module_idx) {
@@ -326,7 +325,7 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
 
         FhModule hovered_module = selected_module.Module;
 
-        FhInternal.Settings.try_get_settings(hovered_module, out displayed_settings);
+        _ = FhInternal.Settings.try_get_settings(hovered_module, out displayed_settings);
 
         scrollable_settings.current = 0f;
         recalculate_settings_scrollable();
@@ -337,7 +336,7 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
 
         scrollable_modules.hovered = module_idx;
 
-        FhInternal.Settings.try_get_settings(selected_module.Module, out displayed_settings);
+        _ = FhInternal.Settings.try_get_settings(selected_module.Module, out displayed_settings);
         hovered_setting = displayed_settings!.settings[0];
 
         scrollable_settings.current = 0f;
@@ -476,7 +475,7 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
             top += renderer.get_size(this).Y;
             top += get_setting_margin(parent);
 
-            try_get_setting_parent(parent, out parent, out index);
+            _ = try_get_setting_parent(parent, out parent, out index);
         }
 
         return top;
@@ -487,7 +486,7 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
             throw new NotImplementedException();
         }
 
-        if (!try_get_setting_parent(setting, out FhSettingsCategory? parent, out int? index)) {
+        if (!try_get_setting_parent(setting, out _, out _)) {
             throw new UnreachableException();
         }
 

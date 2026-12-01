@@ -10,6 +10,7 @@ namespace Fahrenheit.Runtime;
 /// </summary>
 [FhLoad(FhGameId.FFX | FhGameId.FFX2 | FhGameId.FFX2LM)]
 public unsafe sealed class FhPrintControlModule : FhModule {
+
     private sealed class Settings : FhSettingProvider<FhPrintControlModule> {
         protected internal override IEnumerable<FhSetting> get() => [
             enable,

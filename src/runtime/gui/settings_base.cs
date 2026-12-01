@@ -6,6 +6,7 @@
 namespace Fahrenheit.Runtime.Gui;
 
 public abstract class FhSettingsUiBase : FhSettingsUi {
+
     protected class SettingsScrollable(FhSettingsUiBase ui) : Scrollable {
         protected override ImGuiKey[] keys_pg_up => [
             ImGuiKey.PageUp,

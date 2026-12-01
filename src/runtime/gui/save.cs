@@ -64,9 +64,7 @@ public sealed class FhSaveUiSelector : FhModule {
     }
 
     private FhSaveUi get_ui() {
-        FhSaveUi? ui;
-
-        if (FhApi.Saves.ui_get(settings.selected_ui.get(), out ui)) {
+        if (FhApi.Saves.ui_get(settings.selected_ui.get(), out FhSaveUi? ui)) {
             return ui;
         }
 

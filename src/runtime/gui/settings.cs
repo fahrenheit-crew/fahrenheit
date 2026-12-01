@@ -12,7 +12,7 @@ public sealed class FhSettingsUiSelector : FhModule {
 
     private string _selected_ui = string.Empty;
 
-    public bool is_open { get; private set; }
+    internal bool is_open { get; private set; }
 
     internal sealed class UiSelectionSetting(string id, string def_value) : FhSettingDynamicChoice<string>(id, def_value) {
         protected override IReadOnlyList<object> init_choices() {

@@ -24,9 +24,10 @@
 #include <dbghelp.h>
 #include <pathcch.h>
 
-inline wchar_t                    g_path_dir_cache[MAX_PATH] = { 0 }; // The full path to the 'cache' directory, used to store symbols.
-inline wchar_t                    g_path_dir_crash[MAX_PATH] = { 0 }; // The full path to the 'crash' directory, used to store core dumps.
-inline std::vector<S0_FRAME_DATA> g_frames;                           // The frames on the stack at the time of exception.
+inline wchar_t g_path_dir_cache[MAX_PATH] = { 0 }; // The full path to the 'cache' directory, used to store symbols.
+inline wchar_t g_path_dir_crash[MAX_PATH] = { 0 }; // The full path to the 'crash' directory, used to store core dumps.
+
+inline std::vector<S0_FRAME_DATA> g_frames; // The frames on the stack at the time of exception.
 
 static std::map<LPVOID, FH_DBG_MOD_LOAD> g_modules;          // A map containing information about loaded modules.
 static std::map<LPVOID, bool>            g_checked_symbols;  // Whether we performed symbol file lookup for a given module.

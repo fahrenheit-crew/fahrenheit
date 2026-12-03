@@ -151,13 +151,15 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
 
     protected const float FONT_SIZE_DEFAULT = 43f;
 
-    protected const uint SOUND_X_MOVE   = FFX.Ids.SoundId.UI_ACTION;
-    protected const uint SOUND_X_ACTION = FFX.Ids.SoundId.UI_ACTION;
-    protected const uint SOUND_X_CANCEL = FFX.Ids.SoundId.UI_CANCEL;
+    protected const uint SOUND_X_MOVE     = FFX.Ids.SoundId.UI_ACTION;
+    protected const uint SOUND_X_ACTION   = FFX.Ids.SoundId.UI_ACTION;
+    protected const uint SOUND_X_CANCEL   = FFX.Ids.SoundId.UI_CANCEL;
+    protected const uint SOUND_X_DISABLED = FFX.Ids.SoundId.UI_DISABLED;
 
-    protected const uint SOUND_X2_MOVE   = FFX2.Ids.SoundId.UI_ACTION;
-    protected const uint SOUND_X2_ACTION = FFX2.Ids.SoundId.UI_ACTION;
-    protected const uint SOUND_X2_CANCEL = FFX2.Ids.SoundId.UI_CANCEL;
+    protected const uint SOUND_X2_MOVE     = FFX2.Ids.SoundId.UI_ACTION;
+    protected const uint SOUND_X2_ACTION   = FFX2.Ids.SoundId.UI_ACTION;
+    protected const uint SOUND_X2_CANCEL   = FFX2.Ids.SoundId.UI_CANCEL;
+    protected const uint SOUND_X2_DISABLED = FFX2.Ids.SoundId.UI_DISABLED;
 
     protected const string DIR_X_MENU = "/FFX_Data/GameData/PS3Data/menu/D3D11/";
     protected const string DIR_X_HIKU = "/FFX_Data/GameData/PS3Data/map/hiku/hiku22/2d/tex/D3D11/";
@@ -171,9 +173,10 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
 
     protected const float FADE_LENGTH = 0.35f;
 
-    protected static readonly uint SOUND_ID_MOVE   = FhUtil.select(SOUND_X_MOVE,   SOUND_X2_MOVE,   SOUND_X2_MOVE);
-    protected static readonly uint SOUND_ID_ACTION = FhUtil.select(SOUND_X_ACTION, SOUND_X2_ACTION, SOUND_X2_ACTION);
-    protected static readonly uint SOUND_ID_CANCEL = FhUtil.select(SOUND_X_CANCEL, SOUND_X2_CANCEL, SOUND_X2_CANCEL);
+    protected static readonly uint SOUND_ID_MOVE     = FhUtil.select(SOUND_X_MOVE,     SOUND_X2_MOVE,     SOUND_X2_MOVE);
+    protected static readonly uint SOUND_ID_ACTION   = FhUtil.select(SOUND_X_ACTION,   SOUND_X2_ACTION,   SOUND_X2_ACTION);
+    protected static readonly uint SOUND_ID_CANCEL   = FhUtil.select(SOUND_X_CANCEL,   SOUND_X2_CANCEL,   SOUND_X2_CANCEL);
+    protected static readonly uint SOUND_ID_DISABLED = FhUtil.select(SOUND_X_DISABLED, SOUND_X2_DISABLED, SOUND_X2_DISABLED);
 
     protected static readonly float ACTION_VOLUME = FhUtil.select(1f, 0.5f, 0.5f);
 
@@ -364,7 +367,10 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
         FhSetting setting_one_up = parent.settings[(int)index - 1];
 
         // We have to dive into the previous setting if it's an expanded category
-        while (setting_one_up is FhSettingsCategory category && !category.collapsed) {
+        while (setting_one_up is FhSettingsCategory category
+            && !category.collapsed
+            && category.settings.Length > 0
+        ) {
             setting_one_up = category.settings[^1];
         }
 
@@ -520,6 +526,12 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
     protected void recalculate_settings_scrollable() {
         float height = 0f;
 
+        if (displayed_settings!.settings.Length == 0) {
+            scrollable_settings.max     = 0f;
+            scrollable_settings.current = 0f;
+            return;
+        }
+
         foreach (FhSetting setting in displayed_settings!.settings) {
             height += get_setting_height(setting);
             height += get_setting_margin(setting);
@@ -590,6 +602,11 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
         }
 
         if (FhApi.Gui.is_any_pressed(FhApi.Gui.keys_confirm)) {
+            if (!FhInternal.Settings.try_get_settings(selected_module.Module, out _)) {
+                FhApi.Audio.play_sound(SOUND_ID_DISABLED);
+                return;
+            }
+
             FhApi.Audio.play_sound(SOUND_ID_ACTION, ACTION_VOLUME);
             select_module(scrollable_modules.hovered);
             return;

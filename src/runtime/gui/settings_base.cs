@@ -602,7 +602,9 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
         }
 
         if (FhApi.Gui.is_any_pressed(FhApi.Gui.keys_confirm)) {
-            if (!FhInternal.Settings.try_get_settings(selected_module.Module, out _)) {
+            if (!FhInternal.Settings.try_get_settings(selected_module.Module, out FhSettingsCategory? settings)
+                || settings.settings.Length == 0
+            ) {
                 FhApi.Audio.play_sound(SOUND_ID_DISABLED);
                 return;
             }

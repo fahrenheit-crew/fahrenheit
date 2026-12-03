@@ -777,10 +777,12 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
         }
         else {
             if (!data.at_top && mouse_clicked(data.bounds_arrow_begin, repeat: true)) {
+                FhApi.Audio.play_sound(SOUND_ID_MOVE, ACTION_VOLUME);
                 scrollable.scroll(-scrollable.scroll_step_size);
             }
 
             if (!data.at_bottom && mouse_clicked(data.bounds_arrow_end, repeat: true)) {
+                FhApi.Audio.play_sound(SOUND_ID_MOVE, ACTION_VOLUME);
                 scrollable.scroll(scrollable.scroll_step_size);
             }
         }

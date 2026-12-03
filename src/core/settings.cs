@@ -95,6 +95,10 @@ internal sealed class FhSettings {
             _settings[module_type] = sd with { settings_path = module_context.Paths.GlobalConfigPath };
 
             _settings[module_type].settings.init();
+
+            if (_settings[module_type].settings.settings.Length == 0) {
+                _settings.Remove(module_type, out _);
+            }
         }
 
         load_all();
@@ -265,8 +269,8 @@ public abstract class FhSetting<T>(string id, T defval) : FhSetting(id) {
 
 /// <summary>An indented group of settings.</summary>
 public sealed class FhSettingsCategory : FhSetting {
-    internal readonly FhSetting[] settings;
-    internal          bool        collapsed;
+    internal FhSetting[] settings;
+    internal bool        collapsed;
 
     public FhSettingsCategory(string id, FhSetting[] settings) : base(id) {
         this.settings = settings;
@@ -292,9 +296,17 @@ public sealed class FhSettingsCategory : FhSetting {
     }
 
     internal override void init() {
+        List<FhSetting> non_empty_settings = [];
+
         foreach (FhSetting setting in settings) {
             setting.init();
+
+            if (setting is not FhSettingsCategory { settings.Length: 0 }) {
+                non_empty_settings.Add(setting);
+            }
         }
+
+        settings = [ .. non_empty_settings ];
     }
 
     internal override void save(Utf8JsonWriter writer) {

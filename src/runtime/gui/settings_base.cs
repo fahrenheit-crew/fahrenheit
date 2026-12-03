@@ -258,7 +258,7 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
     private void post_open(EventArgs e) {
         focus = UiFocus.MODS;
 
-        try_load_textures();
+        _ = try_load_textures();
 
         fade.restart(COLOR_BLACK, COLOR_TRANS, FADE_LENGTH);
 

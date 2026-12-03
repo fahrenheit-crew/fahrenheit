@@ -89,7 +89,6 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
                 && current > 0f
             ) {
                 scroll_page_up();
-
                 return true;
             }
 

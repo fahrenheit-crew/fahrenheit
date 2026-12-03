@@ -19,17 +19,15 @@ public abstract class FhSettingsUi : FhFullscreenUi {
 
         foreach (FhModContext mod in FhApi.Mods.get_mods()) {
             List<FhModuleContext> modules = [];
-            bool has_settings = false;
 
             foreach (FhModuleContext module in mod.Modules) {
                 if (!FhInternal.Settings.try_get_settings(module.Module, out _))
                     continue;
 
-                has_settings = true;
                 modules.Add(module);
             }
 
-            if (has_settings) {
+            if (modules.Count > 0) {
                 settings_map.Add((mod, modules));
             }
         }
@@ -42,16 +40,9 @@ public abstract class FhSettingsUi : FhFullscreenUi {
         [NotNullWhen(true)] out FhSettingsCategory? parent,
         [NotNullWhen(true)] out int?                index_in_parent
     ) {
-        if (setting.parent != null) {
-            parent          = setting.parent;
-            index_in_parent = setting.index_in_parent;
+        parent          = setting.parent;
+        index_in_parent = setting.index_in_parent;
 
-            return true;
-        }
-
-        parent          = null;
-        index_in_parent = null;
-
-        return false;
+        return parent != null;
     }
 }

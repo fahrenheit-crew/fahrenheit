@@ -5,8 +5,8 @@
 
 namespace Fahrenheit;
 
-using UserInterfaces   = Dictionary<string, FhSettingsUi>;
-using ModuleSettings   = ConcurrentDictionary<Type, FhSettingData>;
+using UserInterfaces = Dictionary          <string, FhSettingsUi>;
+using ModuleSettings = ConcurrentDictionary<Type,   FhSettingData>;
 
 /// <summary>
 ///     Pairs a setting category with data
@@ -45,8 +45,8 @@ public abstract class FhSettingProvider<T> where T : FhModule {
 ///     Carries out setting-related operations.
 /// </summary>
 internal sealed class FhSettings {
-    private readonly UserInterfaces   _uis       = [];
-    private readonly ModuleSettings   _settings  = [];
+    private readonly UserInterfaces _uis      = [];
+    private readonly ModuleSettings _settings = [];
 
     /// <summary>Get the settings UI associated with the given ID.</summary>
     /// <param name="id">The ID of the desired UI.</param>
@@ -212,6 +212,7 @@ public abstract class FhSetting(string id) {
 ///     mod settings UI when provided through an <see cref="FhSettingProvider{T}"/>.
 /// </remarks>
 public abstract class FhSetting<T>(string id, T defval) : FhSetting(id) {
+
     public struct SetEventArgs {
         public readonly T old_value;
 
@@ -224,8 +225,8 @@ public abstract class FhSetting<T>(string id, T defval) : FhSetting(id) {
 
     protected bool disabled = false;
 
-    protected readonly T default_ = defval;
-    protected          T value    = defval;
+    protected readonly T default_value = defval;
+    protected          T value         = defval;
 
     internal T dirty_value = defval;
 
@@ -331,7 +332,7 @@ public class FhSettingNumber : FhSetting<double> {
     /// <param name="max">The biggest accepted number. Defaults to 1.</param>
     /// <param name="step">The amount the arrows increase/decrease the value. Defaults to 1. Set to 0 to disable the arrows.</param>
     /// <param name="integers_only">Whether the setting should only accept integers. Defaults to false.</param>
-    /// <param name="precision">How many decimal places should be shown when displaying the number. Defaults to 1. Forced to 0 when <paramref name="integers_only"/>.</param>
+    /// <param name="precision">How many decimal places should be shown when displaying the number. Defaults to 1. Forced to 0 when <paramref name="integers_only"/>. Cannot exceed 15.</param>
     public FhSettingNumber(
         string id,
         double def_value,
@@ -352,6 +353,9 @@ public class FhSettingNumber : FhSetting<double> {
             ArgumentOutOfRangeException.ThrowIfEqual(double.IsInteger(step), false);
 
             precision = 0;
+        }
+        else {
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(precision, 15);
         }
 
         this.min  = min;
@@ -438,7 +442,7 @@ public sealed class FhSettingEnumChoice<T> : FhSettingEnumChoice
                 FhInternal.Log.Error($"  {valid_value}");
             }
 
-            return;
+            throw new ArgumentOutOfRangeException();
         }
 
         value = new_value;
@@ -471,7 +475,7 @@ public abstract class FhSettingDynamicChoice(string id, object def_value) : FhSe
     }
 
     internal override void init() {
-        choices = [ ..init_choices() ];
+        choices = [ .. init_choices() ];
     }
 
     protected abstract IReadOnlyList<object> init_choices();

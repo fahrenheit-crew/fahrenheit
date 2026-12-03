@@ -59,6 +59,10 @@ internal sealed class FhSettings {
     /// <summary>Register a new settings UI for selection by the user.</summary>
     /// <param name="ui">The new UI to register.</param>
     public void register_ui(FhSettingsUi ui) {
+        if (FhEnvironment.get_execution_state() != FhExecState.INIT) {
+            throw new InvalidOperationException("Tried to register settings UI outside of module initialization.");
+        }
+
         _uis[ui.ModuleType] = ui;
     }
 
@@ -415,7 +419,6 @@ public sealed class FhSettingEnumChoice<T> : FhSettingEnumChoice
     where T : struct, Enum {
 
     private static long[] _vals;
-    public override ReadOnlySpan<long> get_choice_values() => _vals;
 
     static FhSettingEnumChoice() {
         T[] values = Enum.GetValues<T>();
@@ -435,6 +438,8 @@ public sealed class FhSettingEnumChoice<T> : FhSettingEnumChoice
             nameof(def_value)
         );
     }
+
+    public override ReadOnlySpan<long> get_choice_values() => _vals;
 
     public new T get() {
         return (T)Enum.ToObject(typeof(T), base.get());

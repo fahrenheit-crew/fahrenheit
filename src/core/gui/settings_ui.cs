@@ -15,8 +15,6 @@ public abstract class FhSettingsUi : FhFullscreenUi {
 
         FhApi.Events.Common.GameLoop.PostOpenSettingsMenu.subscribe(post_open_menu);
 
-        settings_map = [];
-
         foreach (FhModContext mod in FhApi.Mods.get_mods()) {
             List<FhModuleContext> modules = [];
 

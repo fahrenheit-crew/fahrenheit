@@ -48,7 +48,7 @@ public sealed class FhSaveUiSelector : FhModule {
         }
     }
 
-    internal readonly Settings settings = new();
+    private readonly Settings _settings = new();
 
     private static string get_default_ui_id() {
         return FhUtil.select(
@@ -64,17 +64,17 @@ public sealed class FhSaveUiSelector : FhModule {
     }
 
     private FhSaveUi get_ui() {
-        if (FhApi.Saves.ui_get(settings.selected_ui.get(), out FhSaveUi? ui)) {
+        if (FhApi.Saves.ui_get(_settings.selected_ui.get(), out FhSaveUi? ui)) {
             return ui;
         }
 
         // Previous UI is missing (provider mod updated and broke API?)
         // So we try to fall back to default
-        _logger.Warning($"Failed to find desired save/load UI \"{settings.selected_ui.get()}\", falling back to default.");
+        _logger.Warning($"Failed to find desired save/load UI \"{_settings.selected_ui.get()}\", falling back to default.");
 
-        settings.selected_ui.set(get_default_ui_id());
+        _settings.selected_ui.set(get_default_ui_id());
 
-        if (FhApi.Saves.ui_get(settings.selected_ui.get(), out ui)) {
+        if (FhApi.Saves.ui_get(_settings.selected_ui.get(), out ui)) {
             return ui;
         }
 

@@ -3,25 +3,23 @@
 // This file is part of Fahrenheit, © 2023-2026 The Fahrenheit contributors.
 // It is licensed to you under the GNU Lesser General Public License, version 3.0 or later. See COPYING, COPYING.LESSER.
 
-#define WIN32_LEAN_AND_MEAN // Exclude rarely-used stuff from Windows headers
+#include <fhstage1.h>
 
 // Win32
+#define WIN32_LEAN_AND_MEAN // Exclude rarely-used stuff from Windows headers
+
 #include <windows.h>
 #include <strsafe.h>
 
 // STL
 #include <queue>
 
-// This file implements the Stage 1 Debug Bridge.
-#include <fhstage1.h>
+static fn_s1_load   g_fnptr_load_cb;   // A pointer to a callback to invoke when loading a DLL.
+static fn_s1_unload g_fnptr_unload_cb; // A pointer to a callback to invoke when unloading a DLL.
+static HANDLE       g_lock_cb;         // Serializes access to the callback pointers.
+static HANDLE       g_link_pipe;       // A named pipe to communicate with Stage 0.
 
-fn_s1_load   g_fnptr_load_cb;   // A pointer to a callback to invoke when loading a DLL.
-fn_s1_unload g_fnptr_unload_cb; // A pointer to a callback to invoke when unloading a DLL.
-HANDLE       g_lock_cb;         // Serializes access to the callback pointers.
-
-HANDLE g_link_pipe; // A named pipe to communicate with Stage 0.
-
-std::queue<FH_DBG_MSG> g_msgs;
+static std::queue<FH_DBG_MSG> g_msgs;
 
 // Drains the queue of as-yet unprocessed messages.
 static void s1_dbg_link_drain_queue() {
@@ -49,7 +47,6 @@ static void s1_dbg_link_drain_queue() {
     }
 }
 
-// Sets the function to be invoked when a library is loaded.
 void s1_dbg_link_set_load_cb(
     fn_s1_load fnptr_cb // A pointer to the callback to invoke.
 ) {
@@ -71,9 +68,8 @@ void s1_dbg_link_set_load_cb(
     }
 }
 
-// Sets the function to be invoked when a library is freed.
 void s1_dbg_link_set_unload_cb(
-    fn_s1_unload fnptr_cb // A pointer to the callback to invoke.
+    fn_s1_unload fnptr_cb
 ) {
     if (g_lock_cb == nullptr || g_lock_cb == INVALID_HANDLE_VALUE) {
         fwprintf_s(stderr, L"[!] Unload callbacks do not execute in --extdbg mode.\n");
@@ -144,8 +140,7 @@ static DWORD WINAPI s1_dbg_link_proc(LPVOID lpvParam) {
     return TRUE;
 }
 
-// Prepares for communication with Stage 0 through the debug pipe.
-BOOL s1_dbg_link_init() {
+bool s1_dbg_link_init() {
     /* [fkelava 08/10/26 23:08]
      * > If no instances of the specified named pipe exist, {...} returns immediately regardless of time-out.
      * If the pipe doesn't exist, we can assume we're in --extdbg mode and the debug bridge should not be enabled.

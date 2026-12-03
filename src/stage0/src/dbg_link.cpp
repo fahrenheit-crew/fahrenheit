@@ -15,14 +15,14 @@
 // STL
 #include <queue>
 
-HANDLE g_link_pipe = nullptr; // A named pipe to communicate with Stage 1.
-HANDLE g_link_lock = nullptr; // Serializes message sending.
-BOOL   g_link_init = FALSE;   // Whether the link was initialized.
+static HANDLE g_link_pipe = nullptr; // A named pipe to communicate with Stage 1.
+static HANDLE g_link_lock = nullptr; // Serializes message sending.
+static bool   g_link_init = false;   // Whether the link was initialized.
 
-std::queue<FH_DBG_MSG> g_msgs;
+static std::queue<FH_DBG_MSG> g_msgs;
 
 // Drains the pending message queue.
-static BOOL s0_dbg_link_drain_queue() {
+static bool s0_dbg_link_drain_queue() {
     while (!g_msgs.empty()) {
         FH_DBG_MSG msg           = g_msgs.front();
         DWORD      bytes_written = 0;
@@ -34,13 +34,13 @@ static BOOL s0_dbg_link_drain_queue() {
             &bytes_written,
             NULL
         )) {
-            return FALSE;
+            return false;
         }
 
         g_msgs.pop();
     }
 
-    return TRUE;
+    return true;
 }
 
 // Communicates with Stage 1 using the debug link.
@@ -73,12 +73,11 @@ static DWORD WINAPI s0_dbg_link_proc(LPVOID lpvParam) {
     return FALSE;
 }
 
-// Kicks off a thread that operates the debug link with Stage 1.
-BOOL s0_dbg_link_init() {
+bool s0_dbg_link_init() {
     if (g_link_init)
-        return TRUE;
+        return true;
 
-    g_link_init = TRUE;
+    g_link_init = true;
     g_link_pipe = CreateNamedPipeW(
         FH_DBG_LINK_NAME,
         PIPE_ACCESS_DUPLEX,
@@ -92,14 +91,14 @@ BOOL s0_dbg_link_init() {
 
     if (g_link_pipe == nullptr || g_link_pipe == INVALID_HANDLE_VALUE) {
         fwprintf_s(stderr, L"[!] Failed to create debug link.\n");
-        return FALSE;
+        return false;
     }
 
     g_link_lock = CreateEventW(NULL, FALSE, FALSE, NULL);
 
     if (g_link_lock == nullptr || g_link_lock == INVALID_HANDLE_VALUE) {
         fwprintf_s(stderr, L"[!] CreateEventW() failed with code 0x%X.\n", GetLastError());
-        return FALSE;
+        return false;
     }
 
     DWORD  id_thread;
@@ -114,46 +113,24 @@ BOOL s0_dbg_link_init() {
 
     if (h_thread == nullptr || h_thread == INVALID_HANDLE_VALUE) {
         fwprintf_s(stderr, L"[!] Failed to create debug link thread with code 0x%X.\n", GetLastError());
-        return FALSE;
+        return false;
     }
 
     HRESULT hr = SetThreadDescription(h_thread, L"Stage 0 - Debug Link Server");
     if (FAILED(hr)) {
         fwprintf_s(stderr, L"[!] Failed to set debug link thread name with code 0x%X.\n", hr);
-        return FALSE;
+        return false;
     }
 
     if (!CloseHandle(h_thread)) {
         fwprintf_s(stderr, L"[!] Failed to close debug link thread handle with code 0x%X.\n", GetLastError());
-        return FALSE;
+        return false;
     }
 
-    return TRUE;
+    return true;
 }
 
-// Sends a module load message through the debug link.
-void s0_dbg_link_send(FH_DBG_MOD_LOAD data_load) {
-    FH_DBG_MSG msg = { };
-    msg.type          = MSG_LOAD;
-    msg.data.mod_load = data_load;
-
-    g_msgs.emplace(msg);
-
-    if (g_link_lock == nullptr || g_link_lock == INVALID_HANDLE_VALUE)
-        return;
-
-    if (!SetEvent(g_link_lock)) {
-        fwprintf_s(stderr, L"[!] Failed to signal debug link thread with code 0x%X.\n", GetLastError());
-        return;
-    }
-}
-
-// Sends a module unload message through the debug link.
-void s0_dbg_link_send(FH_DBG_MOD_UNLOAD data_unload) {
-    FH_DBG_MSG msg = { };
-    msg.type            = MSG_UNLOAD;
-    msg.data.mod_unload = data_unload;
-
+void s0_dbg_link_send(FH_DBG_MSG msg) {
     g_msgs.emplace(msg);
 
     if (g_link_lock == nullptr || g_link_lock == INVALID_HANDLE_VALUE)

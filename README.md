@@ -12,13 +12,13 @@ This know-how is free for you to use, learn from, analyze, and improve.
 
 ## Here just to play?
 Grab the latest binaries from the [releases page](https://github.com/fahrenheit-crew/fahrenheit/releases),
-then follow the [installation guide](https://github.com/fahrenheit-crew/fahrenheit/wiki/Installation-guide).
+then follow the [installation guide](https://github.com/fahrenheit-crew/fahrenheit/blob/main/docs/guides/guide-install.md).
 
 ## For developers
-Follow the [build, deployment and debugging guide](https://github.com/fahrenheit-crew/fahrenheit/wiki/Build-and-deployment-guide) (or `BUILD.md` locally).
+Follow the [build, deployment and debugging guide](https://github.com/fahrenheit-crew/fahrenheit/blob/main/docs/guides/guide-build.md) (or `BUILD.md` locally).
 
 ## For modders
-Follow the [modding quick-start guide](https://github.com/fahrenheit-crew/fahrenheit/wiki/Modding-quick-start-guide).
+Follow the [modding quick-start guide](https://github.com/fahrenheit-crew/fahrenheit/blob/main/docs/guides/guide-quick-start.md).
 
 ## Need help, or want to contribute?
 Feel free to join us in [Cid's Salvage Ship](https://discord.gg/AGx2grw9nD), a Discord server that supports Fahrenheit and related efforts.

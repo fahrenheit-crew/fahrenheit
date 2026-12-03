@@ -8,22 +8,17 @@ Do not modify or unload it. See `src/stage0/inc/dbgshim/README.md`, `src/stage1/
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <TargetFramework>net11.0</TargetFramework>
-        <RuntimeIdentifier>win-x86</RuntimeIdentifier>
 	    <EnableDefaultItems>false</EnableDefaultItems>
         <IsPublishable>false</IsPublishable>
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Microsoft.Diagnostics.DbgShim.$(RuntimeIdentifier)" Version="10.0.745401" GeneratePathProperty="true" />
+        <PackageReference Include="Microsoft.Diagnostics.DbgShim.win-x86" Version="10.0.745401" GeneratePathProperty="true" />
     </ItemGroup>
 
     <Target Name="__FhCopyDbgshim" Condition="$([MSBuild]::IsOsPlatform('Windows'))" BeforeTargets="Build">
-        <!--
-        The below should be $(PkgMicrosoft_Diagnostics_DbgShim_$(RuntimeIdentifier)), but nested property expansion
-        does not exist in MSBuild. Therefore, we make do and need to remember to fix this manually if we ever switch bitness here.
-        -->
         <PropertyGroup>
-            <DbgShimDll>$(PkgMicrosoft_Diagnostics_DbgShim_win-x86)/runtimes/$(RuntimeIdentifier)/native/dbgshim.dll</DbgShimDll>
+            <DbgShimDll>$(PkgMicrosoft_Diagnostics_DbgShim_win-x86)/runtimes/win-x86/native/dbgshim.dll</DbgShimDll>
         </PropertyGroup>
 
         <Copy SourceFiles="$(DbgShimDll)" DestinationFolder="$(_FhOutDirBin)" />
@@ -31,18 +26,24 @@ Do not modify or unload it. See `src/stage0/inc/dbgshim/README.md`, `src/stage1/
 
     <Target Name="__FhCopyNethost" Condition="$([MSBuild]::IsOsPlatform('Windows'))" BeforeTargets="Build">
         <PropertyGroup>
-            <NetHostDir>$(NetCoreTargetingPackRoot)/Microsoft.NETCore.App.Host.$(RuntimeIdentifier)/$(BundledNETCoreAppPackageVersion)/runtimes/$(RuntimeIdentifier)/native</NetHostDir>
-            <NetHostInc>$(NetHostDir)/nethost.h;$(NetHostDir)/coreclr_delegates.h;$(NetHostDir)/hostfxr.h</NetHostInc>
-            <NetHostLib>$(NetHostDir)/nethost.lib</NetHostLib>
-            <NetHostDll>$(NetHostDir)/nethost.dll</NetHostDll>
+            <NetHostDirX86>$(NetCoreTargetingPackRoot)/Microsoft.NETCore.App.Host.win-x86/$(BundledNETCoreAppPackageVersion)/runtimes/win-x86/native</NetHostDirX86>
+            <NetHostDirX64>$(NetCoreTargetingPackRoot)/Microsoft.NETCore.App.Host.win-x64/$(BundledNETCoreAppPackageVersion)/runtimes/win-x64/native</NetHostDirX64>
+        </PropertyGroup>
 
-            <DestDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', 'stage1', 'inc', 'nethost'))</DestDir>
+        <PropertyGroup>
+            <NetHostInc>$(NetHostDirX64)/nethost.h;$(NetHostDirX64)/coreclr_delegates.h;$(NetHostDirX64)/hostfxr.h</NetHostInc>
+            <NetHostLibStatic>$(NetHostDirX64)/libnethost.lib;$(NetHostDirX64)/libnethost.pdb</NetHostLibStatic>
+            <NetHostLib>$(NetHostDirX86)/nethost.lib</NetHostLib>
+            <NetHostDll>$(NetHostDirX86)/nethost.dll</NetHostDll>
+
+            <DestDirStage1>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', 'stage1', 'inc', 'nethost'))</DestDirStage1>
+            <DestDirSetup>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', 'setup', 'inc', 'nethost'))</DestDirSetup>
         </PropertyGroup>
 
         <MakeDir Directories="$(DestDir)" />
 
-        <Copy SourceFiles="$(NetHostInc)" DestinationFolder="$(DestDir)" />
-        <Copy SourceFiles="$(NetHostLib)" DestinationFolder="$(DestDir)" />
+        <Copy SourceFiles="$(NetHostInc);$(NetHostLib)" DestinationFolder="$(DestDirStage1)" />
+        <Copy SourceFiles="$(NetHostInc);$(NetHostLibStatic)" DestinationFolder="$(DestDirSetup)" />
         <Copy SourceFiles="$(NetHostDll)" DestinationFolder="$(_FhOutDirBin)" />
     </Target>
 </Project>

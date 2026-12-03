@@ -277,7 +277,7 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
 
     /* ===== Helper Methods ===== */
     protected string localize(string key) {
-        return FhApi.Localization.localize($"{typeof(FhSettingsUi)}.{key}");
+        return FhApi.Localization.localize($"{typeof(FhSettingsUi).FullName}.{key}");
     }
 
     /// <summary>Attempt to load all of the textures the UI requires to display properly.</summary>

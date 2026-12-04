@@ -512,6 +512,11 @@ public abstract class FhSettingDynamicChoice(string id, object def_value) : FhSe
 public abstract class FhSettingDynamicChoice<T>(string id, T def_value) : FhSettingDynamicChoice(id, def_value)
     where T : notnull {
 
+    /*
+     * The underlying type of an `FhSettingDynamicChoice` is `object`, which is constrained to `T` here.
+     * Loading an `object` returns a `JsonElement`, which will never match the choice's `T`.
+     * Hence, we must load a value of type `T` ourselves.
+     */
     internal sealed override void load(Utf8JsonReader reader) {
         Utf8JsonReader copy = reader;
         if (!copy.try_find_key_and_deserialize(id, out T? loaded_value)) {

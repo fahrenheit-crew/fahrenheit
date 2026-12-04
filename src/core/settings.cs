@@ -503,7 +503,11 @@ public abstract class FhSettingDynamicChoice(string id, object def_value) : FhSe
         choices = [ .. init_choices() ];
 
         if (choices.Count == 0) {
-            throw new NotImplementedException($"Dynamic choice setting '{id}' has no valid options.");
+            throw new ArgumentException($"Dynamic choice setting '{id}' has no valid options.");
+        }
+
+        if (!choices.Contains(def_value)) {
+            set(choices[0]);
         }
     }
 

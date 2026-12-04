@@ -512,7 +512,7 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
         float min_top    = setting_bounds.top.Y    - margin_top;
         float min_bottom = setting_bounds.bottom.Y + margin_bottom;
 
-        min_top = float.Max(min_top, 0f);
+        min_top    = float.Max(min_top, 0f);
         min_bottom = float.Min(min_bottom, scrollable_settings.max);
 
         if (scrollable_settings.get_clip_start() > min_top) {
@@ -548,13 +548,8 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
 
 
     /* ===== Interfacing with renderers ===== */
-    public void indent() {
-        indent_level += 1;
-    }
-
-    public void unindent() {
-        indent_level -= 1;
-    }
+    public void indent()   => indent_level += 1;
+    public void unindent() => indent_level -= 1;
 
     protected void toggle_category_collapsed(FhSettingsCategory category) {
         category.collapsed = !category.collapsed;
@@ -814,9 +809,8 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
 
         Vector2 thumb_margin = new(2f);
 
-        float thumb_width = track.size.X - thumb_margin.X * 2f;
-
-        float scrollable_height = track.size.Y - thumb_margin.Y * 2;
+        float thumb_width       = track.size.X - thumb_margin.X * 2f;
+        float scrollable_height = track.size.Y - thumb_margin.Y * 2f;
 
         float thumb_height_max = 0.8f * scrollable_height;
         float thumb_height_min = float.Min(20f, thumb_height_max);

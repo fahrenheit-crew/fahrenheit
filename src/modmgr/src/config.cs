@@ -8,6 +8,15 @@ using System.Text.Json;
 
 namespace Fahrenheit.Tools.ModManager;
 
+internal static class Paths {
+    internal static readonly DirectoryInfo Binaries = new("/beeg/Workspace/Modding/FFX/apclient-ffx/artifacts/deploy/dbg/bin");
+    internal static readonly DirectoryInfo Config   = new("/beeg/Workspace/Modding/FFX/apclient-ffx/artifacts/deploy/dbg/config");
+    internal static readonly DirectoryInfo Mods     = new("/beeg/Workspace/Modding/FFX/apclient-ffx/artifacts/deploy/dbg/mods");
+    internal static readonly DirectoryInfo Logs     = new("/beeg/Workspace/Modding/FFX/apclient-ffx/artifacts/deploy/dbg/logs");
+    internal static readonly DirectoryInfo State    = new("/beeg/Workspace/Modding/FFX/apclient-ffx/artifacts/deploy/dbg/state");
+    internal static readonly DirectoryInfo Saves    = new("/beeg/Workspace/Modding/FFX/apclient-ffx/artifacts/deploy/dbg/saves");
+}
+
 internal record struct ModManagerConfig() {
     public bool   show_advanced_options = false;
     public string path_game             = string.Empty;
@@ -25,16 +34,16 @@ internal static partial class ModManager {
     internal static ModManagerConfig config_backup = new();
 
     internal const string config_name = "fhmodmgr.config.json";
-    //internal static string config_fn => Path.Join(FhEnvironment.Finder.Config.FullName, config_name);
+    internal static string config_fn => Path.Join(Paths.Config.FullName, config_name);
 
     internal static void save_config() {
-        using FileStream config_fs = File.Open(config_name, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read);
+        using FileStream config_fs = File.Open(config_fn, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read);
         config_fs.Write(JsonSerializer.SerializeToUtf8Bytes(Config, FhUtil.InternalJsonOpts));
     }
 
     internal static void load_config() {
         try {
-            using FileStream config_fs = File.Open(config_name, FileMode.Open, FileAccess.Read, FileShare.Read);
+            using FileStream config_fs = File.Open(config_fn, FileMode.Open, FileAccess.Read, FileShare.Read);
             Config = JsonSerializer.Deserialize<ModManagerConfig>(config_fs, FhUtil.InternalJsonOpts);
         } catch {
             // If anything goes wrong, we fall back to defaults
@@ -92,6 +101,7 @@ internal static partial class ModManager {
             ImGui.EndDisabled();
         } else if (ImGui.Button("Apply")) {
             Config = config_backup;
+            save_config();
         }
 
         ImGui.SameLine();

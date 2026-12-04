@@ -65,11 +65,12 @@ internal static partial class ModManager {
     private static List<string> get_args_for_play(FhGameId game, bool debug) {
         List<string> args = [ ];
 
-        string exe = FhUtil.select(
-            $"{Config.path_game}/FFX.exe",
-            $"{Config.path_game}/FFX-2.exe",
-            $"{Config.path_game}/FFX-2.exe"
-        );
+        string exe = game switch {
+            FhGameId.FFX    => $"{Config.path_game}/FFX.exe",
+            FhGameId.FFX2   or
+            FhGameId.FFX2LM => $"{Config.path_game}/FFX-2.exe",
+            _ => throw new ArgumentOutOfRangeException(nameof(game)),
+        };
 
         args.Add(exe);
 
@@ -79,7 +80,8 @@ internal static partial class ModManager {
         }
 
         if (game == FhGameId.FFX2LM) {
-            args.Add("-- FFX2_LASTMISSION");
+            args.Add("--");
+            args.Add("FFX2_LASTMISSION");
         }
 
         return args;
@@ -88,7 +90,7 @@ internal static partial class ModManager {
     [SupportedOSPlatform("windows")]
     private static void play_windows(FhGameId game, bool debug) {
         ProcessStartInfo info = new() {
-            WorkingDirectory = FhEnvironment.Finder.Binaries.FullName,
+            WorkingDirectory = Paths.Binaries.FullName,
             FileName         = "fhstage0.exe",
         };
 
@@ -109,7 +111,7 @@ internal static partial class ModManager {
     [SupportedOSPlatform("linux")]
     private static void play_linux(FhGameId game, bool debug) {
         ProcessStartInfo info = new() {
-            WorkingDirectory = FhEnvironment.Finder.Binaries.FullName,
+            WorkingDirectory = Paths.Binaries.FullName,
             FileName         = Config.path_proton_exe,
             Environment = {
                 { "STEAM_COMPAT_DATA_PATH",           Config.path_proton_prefix },

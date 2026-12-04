@@ -48,14 +48,14 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
     ];
 
     FhGui.DrawPlateConfig plate_config => new(texture_plate) {
-        color = 0xFFD3EEF2,
-        border_width = 5f * aspect_scale.Y,
+        color         = 0xFFD3EEF2,
+        border_width  = 5f * aspect_scale.Y,
         shadow_offset = new Vector2(7f) * aspect_scale,
     };
 
     FhGui.DrawCursorConfig cursor_config => new(texture_freetex) {
         cursor_size = new Vector2(92f, 55f) * aspect_scale,
-        max_offset = 18f * aspect_scale.X,
+        max_offset  = 18f * aspect_scale.X,
     };
 
     private readonly NineSliceHelper window_helper;
@@ -116,7 +116,7 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
             size = new(960f, 665f),
         };
 
-        Rect[] menuback_rects = [
+        ReadOnlySpan<Rect> menuback_rects = [
             menuback_screen,
             menuback_screen with { pos = new(menuback_screen.size.X, menuback_screen.pos.Y) },
             menuback_screen with { pos = new(menuback_screen.pos.X, menuback_screen.size.Y) },
@@ -497,7 +497,7 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
                 && mouse_hovered(scaled_bounds)
                 && hovered_setting != setting
                 && bounds.bottom.Y - SETTING_HOVER_MARGIN >= outer_bounds.top.Y
-                && bounds.top.Y + SETTING_HOVER_MARGIN <= outer_bounds.bottom.Y
+                && bounds.top.Y    + SETTING_HOVER_MARGIN <= outer_bounds.bottom.Y
             ) {
                 hovered_setting = setting;
                 ensure_setting_visible(hovered_setting);

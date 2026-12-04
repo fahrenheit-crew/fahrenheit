@@ -492,20 +492,23 @@ public partial class FhSettingsUiX2 {
             _ = progress_arrow_left .TryAdd(number, 0f);
             _ = progress_arrow_right.TryAdd(number, 0f);
 
-            if (progress_arrow_left[number] != 0f) {
-                float decay       = PROGRESS_DECAY * ImGui.GetIO().DeltaTime;
-                float decay_scale = float.Lerp(progress_arrow_left[number], 1f, 0.5f);
+            float progress_left  = progress_arrow_left [number];
+            float progress_right = progress_arrow_right[number];
 
-                decay = float.Min(progress_arrow_left[number], decay * decay_scale);
+            if (progress_left != 0f) {
+                float decay       = PROGRESS_DECAY * ImGui.GetIO().DeltaTime;
+                float decay_scale = float.Lerp(progress_left, 1f, 0.5f);
+
+                decay = float.Min(progress_left, decay * decay_scale);
 
                 progress_arrow_left[number] -= decay;
             }
 
-            if (progress_arrow_right[number] != 0f) {
+            if (progress_right != 0f) {
                 float decay       = PROGRESS_DECAY * ImGui.GetIO().DeltaTime;
-                float decay_scale = float.Lerp(progress_arrow_right[number], 1f, 0.5f);
+                float decay_scale = float.Lerp(progress_right, 1f, 0.5f);
 
-                decay = float.Min(progress_arrow_right[number], decay * decay_scale);
+                decay = float.Min(progress_right, decay * decay_scale);
 
                 progress_arrow_right[number] -= decay;
             }

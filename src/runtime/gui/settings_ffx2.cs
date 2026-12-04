@@ -272,9 +272,9 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
 
     /// <summary>Renders a mod plate.</summary>
     /// <param name="mod_ctx">The context of the mod to render the plate for.</param>
-    /// <param name="global_index">The index of the mod in the mod list.</param>
+    /// <param name="mod_index">The index of the mod in the mod list.</param>
     /// <param name="local_index">The index of the plate on the screen.</param>
-    private void ui_mod(FhModContext mod_ctx, int global_index, int local_index) {
+    private void ui_mod(FhModContext mod_ctx, int mod_index, int local_index) {
         if (!texture_plate.try_use(out ImTextureRef plate, out FhTextureMetadata? plate_meta)) {
             return;
         }
@@ -309,13 +309,13 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
             text_config with { align = Alignment2D.CENTER }
         );
 
-        if (mouse_hovered(plate_screen) && scrollable_mods.hovered != global_index) {
+        if (mouse_hovered(plate_screen) && scrollable_mods.hovered != mod_index) {
             FhApi.Audio.play_sound(SOUND_ID_MOVE, ACTION_VOLUME);
 
-            scrollable_mods.hovered = global_index;
+            scrollable_mods.hovered = mod_index;
         }
 
-        if (global_index == scrollable_mods.hovered) {
+        if (mod_index == scrollable_mods.hovered) {
             Vector2 cursor_target = text_pos;
             cursor_target.X -= text_size.X / 2f;
             cursor_target.X -= 10f * aspect_scale.X;
@@ -332,7 +332,7 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
         }
 
         if (mouse_clicked(plate_screen)) {
-            select_mod(global_index);
+            select_mod(mod_index);
         }
     }
 
@@ -347,9 +347,9 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
 
     /// <summary>Renders a module plate.</summary>
     /// <param name="module_ctx">The context of the module to render the plate for.</param>
-    /// <param name="global_index">The index of the module in the mod list.</param>
+    /// <param name="module_index">The index of the module in the mod list.</param>
     /// <param name="local_index">The index of the plate on the screen.</param>
-    private void ui_module(FhModuleContext module_ctx, int global_index, int local_index) {
+    private void ui_module(FhModuleContext module_ctx, int module_index, int local_index) {
         if (!texture_plate.try_use(out ImTextureRef plate, out FhTextureMetadata? plate_meta)) {
             return;
         }
@@ -377,16 +377,14 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
         Vector2 text_pos = plate_screen.center;
         text_pos.Y -= 1f;
 
-        if (!FhInternal.Settings.try_get_settings(module_ctx.Module, out FhSettingsCategory? settings)) {
-            return;
+        if (!FhInternal.Settings.try_get_settings(module_ctx.Module, out FhSettingsCategory? module_category)) {
+            throw new UnreachableException();
         }
-
-        string module_name = settings.name;
 
         Vector2 text_size = FhApi.Gui.draw_text(
             draw,
             text_pos,
-            module_name,
+            module_category.name,
             text_config with { align = Alignment2D.CENTER }
         );
 
@@ -394,14 +392,14 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
 
         if (focus == UiFocus.MODULES
             && mouse_hovered(plate_screen)
-            && scrollable_modules.hovered != global_index
+            && scrollable_modules.hovered != module_index
         ) {
             FhApi.Audio.play_sound(SOUND_ID_MOVE, ACTION_VOLUME);
 
-            hover_module(global_index);
+            hover_module(module_index);
         }
 
-        if (global_index == scrollable_modules.hovered) {
+        if (module_index == scrollable_modules.hovered) {
             Vector2 cursor_target = text_pos;
             cursor_target.X -= text_size.X / 2f;
             cursor_target.X -= 10f * aspect_scale.X;
@@ -418,12 +416,12 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
         }
 
         if (focus == UiFocus.MODULES && mouse_clicked(plate_screen)) {
-            if (settings.settings.Length == 0) {
+            if (module_category.settings.Length == 0) {
                 FhApi.Audio.play_sound(SOUND_ID_DISABLED);
                 return;
             }
 
-            select_module(global_index);
+            select_module(module_index);
         }
     }
 
@@ -545,11 +543,6 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
     }
 
     protected override void ui_list_settings() {
-        // Debugging
-        if (displayed_settings == null) {
-            FhInternal.Settings.try_get_settings(selected_module.Module, out displayed_settings);
-        }
-
         if (displayed_settings == null) return;
 
         indent_level = 0;
@@ -576,8 +569,8 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
             if (top > clip_end)
                 continue;
 
-            if (setting_y == 0f && top < scrollable_settings.get_clip_start()) {
-                setting_y = top - scrollable_settings.get_clip_start();
+            if (setting_y == 0f && top < clip_start) {
+                setting_y = top - clip_start;
             }
 
             ui_setting(setting, bounds);

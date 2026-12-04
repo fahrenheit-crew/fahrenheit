@@ -253,7 +253,7 @@ public abstract class FhSetting<T>(string id, T defval) : FhSetting(id) {
         JsonSerializer.Serialize(writer, value, FhUtil.InternalJsonOpts);
     }
 
-    internal sealed override void load(Utf8JsonReader reader) {
+    internal override void load(Utf8JsonReader reader) {
         /* [fkelava 22/06/26 17:50]
          * A `Utf8JsonReader` is forward-only. Since `try_find_key_and_deserialize` will read
          * as far ahead as necessary to find the key, we need to copy the reader.
@@ -501,6 +501,15 @@ public abstract class FhSettingDynamicChoice(string id, object def_value) : FhSe
 
     internal override void init() {
         choices = [ .. init_choices() ];
+
+        if (choices.Count == 0) {
+            throw new ArgumentException($"Dynamic choice setting '{id}' has no valid options.");
+        }
+
+        if (!choices.Contains(def_value)) {
+            //TODO: Also modify the `default_value`.
+            set(choices[0]);
+        }
     }
 
     protected abstract IReadOnlyList<object> init_choices();
@@ -511,6 +520,22 @@ public abstract class FhSettingDynamicChoice(string id, object def_value) : FhSe
 /// <param name="def_value">The default value of the setting.</param>
 public abstract class FhSettingDynamicChoice<T>(string id, T def_value) : FhSettingDynamicChoice(id, def_value)
     where T : notnull {
+
+    /*
+     * The underlying type of an `FhSettingDynamicChoice` is `object`, which is constrained to `T` here.
+     * Loading an `object` returns a `JsonElement`, which will never match the choice's `T`.
+     * Hence, we must load a value of type `T` ourselves.
+     */
+    internal sealed override void load(Utf8JsonReader reader) {
+        Utf8JsonReader copy = reader;
+        if (!copy.try_find_key_and_deserialize(id, out T? loaded_value)) {
+            FhInternal.Log.Warning($"failed to load setting {id}");
+            return;
+        }
+
+        set(loaded_value);
+    }
+
     public new T get() {
         return (T)base.get();
     }

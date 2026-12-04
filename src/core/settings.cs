@@ -300,6 +300,14 @@ public sealed class FhSettingsCategory : FhSetting {
     }
 
     internal override void init() {
+        HashSet<string> seen_ids = [];
+
+        foreach (FhSetting setting in settings) {
+            if (!seen_ids.Add(setting.id)) {
+                throw new Exception($"Setting with duplicate ID found: '{setting.id}'");
+            }
+        }
+
         List<FhSetting> non_empty_settings = [];
 
         foreach (FhSetting setting in settings) {

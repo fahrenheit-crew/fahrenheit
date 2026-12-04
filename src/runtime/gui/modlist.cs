@@ -25,36 +25,6 @@ public unsafe class FhModListDisplayModule : FhModule {
                     new FhSettingEnumChoice<Alignment>("setting_e", Alignment.CENTER),
                     new FhSettingEnumChoice<GradientDirection>("setting_f", GradientDirection.DOWN),
                 ]),
-                new FhSettingToggle("setting_a", false),
-                new FhSettingToggle("setting_b", true),
-                new FhSettingsCategory("sub_a", [
-                    new FhSettingNumber("setting_c", 3.0, 0.0, 5.0, 0.2, precision: 1),
-                    new FhSettingNumber("setting_d", 10, 5, 20, 1, integers_only: true),
-                ]),
-                new FhSettingsCategory("sub_b", [
-                    new FhSettingEnumChoice<Alignment>("setting_e", Alignment.CENTER),
-                    new FhSettingEnumChoice<GradientDirection>("setting_f", GradientDirection.DOWN),
-                ]),
-                new FhSettingToggle("setting_a", false),
-                new FhSettingToggle("setting_b", true),
-                new FhSettingsCategory("sub_a", [
-                    new FhSettingNumber("setting_c", 3.0, 0.0, 5.0, 0.2, precision: 1),
-                    new FhSettingNumber("setting_d", 10, 5, 20, 1, integers_only: true),
-                ]),
-                new FhSettingsCategory("sub_b", [
-                    new FhSettingEnumChoice<Alignment>("setting_e", Alignment.CENTER),
-                    new FhSettingEnumChoice<GradientDirection>("setting_f", GradientDirection.DOWN),
-                ]),
-                new FhSettingToggle("setting_a", false),
-                new FhSettingToggle("setting_b", true),
-                new FhSettingsCategory("sub_a", [
-                    new FhSettingNumber("setting_c", 3.0, 0.0, 5.0, 0.2, precision: 1),
-                    new FhSettingNumber("setting_d", 10, 5, 20, 1, integers_only: true),
-                ]),
-                new FhSettingsCategory("sub_b", [
-                    new FhSettingEnumChoice<Alignment>("setting_e", Alignment.CENTER),
-                    new FhSettingEnumChoice<GradientDirection>("setting_f", GradientDirection.DOWN),
-                ]),
             ];
         }
     }

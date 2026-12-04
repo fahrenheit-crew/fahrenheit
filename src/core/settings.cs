@@ -501,6 +501,10 @@ public abstract class FhSettingDynamicChoice(string id, object def_value) : FhSe
 
     internal override void init() {
         choices = [ .. init_choices() ];
+
+        if (choices.Count == 0) {
+            throw new NotImplementedException($"Dynamic choice setting '{id}' has no valid options.");
+        }
     }
 
     protected abstract IReadOnlyList<object> init_choices();

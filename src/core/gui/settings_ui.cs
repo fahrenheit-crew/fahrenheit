@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+// This file is part of Fahrenheit, © 2023-2026 The Fahrenheit contributors.
+// It is licensed to you under the GNU Lesser General Public License, version 3.0 or later. See COPYING, COPYING.LESSER.
+
+namespace Fahrenheit.Gui;
+
+/// <summary>The base class for custom settings user interfaces.</summary>
+public abstract class FhSettingsUi : FhFullscreenUi {
+    protected List<(FhModContext mod, List<FhModuleContext> modules)> settings_map = [];
+
+    public override bool init(FhModContext mod_context, FileStream global_state_file) {
+        _logger.Info($"Registering new settings UI: {ModuleType}");
+        FhInternal.Settings.register_ui(this);
+
+        FhApi.Events.Common.GameLoop.PostOpenSettingsMenu.subscribe(post_open_menu);
+
+        foreach (FhModContext mod in FhApi.Mods.get_mods()) {
+            List<FhModuleContext> modules = [];
+
+            foreach (FhModuleContext module in mod.Modules) {
+                if (!FhInternal.Settings.try_get_settings(module.Module, out _))
+                    continue;
+
+                modules.Add(module);
+            }
+
+            if (modules.Count > 0) {
+                settings_map.Add((mod, modules));
+            }
+        }
+
+        return true;
+    }
+
+    protected bool try_get_setting_parent(
+        FhSetting setting,
+        [NotNullWhen(true)] out FhSettingsCategory? parent,
+        [NotNullWhen(true)] out int?                index_in_parent
+    ) {
+        parent          = setting.parent;
+        index_in_parent = setting.index_in_parent;
+
+        return parent != null;
+    }
+}

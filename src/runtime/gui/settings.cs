@@ -6,107 +6,131 @@
 namespace Fahrenheit.Runtime.Gui;
 
 [FhLoad(FhGameId.FFX | FhGameId.FFX2 | FhGameId.FFX2LM)]
-public sealed class FhModConfigModule : FhModule {
-    //private bool _dockbuilder_initialized = false;
-    private bool _open;
-    private int  _selected_mod_idx;
+public sealed class FhSettingsUiSelector : FhModule {
+    private static readonly uint SOUND_ID_ACTION = FhUtil.select(FFX.Ids.SoundId.UI_ACTION, FFX2.Ids.SoundId.UI_ACTION, FFX2.Ids.SoundId.UI_ACTION);
+    private static readonly uint SOUND_ID_CANCEL = FhUtil.select(FFX.Ids.SoundId.UI_CANCEL, FFX2.Ids.SoundId.UI_CANCEL, FFX2.Ids.SoundId.UI_CANCEL);
 
-    public override bool init(FhModContext mod_context, FileStream global_state_file) {
-        return true;
+    private static readonly float ACTION_VOLUME   = FhUtil.select(1f, 0.5f, 0.5f);
+
+    private FhSettingsUiX?  _ui_x;
+    private FhSettingsUiX2? _ui_x2;
+
+    private FhSettingsUi? _selected_ui;
+
+    internal bool is_open { get; private set; }
+
+    internal sealed class UiSelectionSetting(string id, string def_value) : FhSettingDynamicChoice<string>(id, def_value) {
+        protected override IReadOnlyList<object> init_choices() {
+            //TODO: Unhardcode this once we can safely retrieve all registered UIs (post module ctor, pre module init)
+            List<string> ui_types = [
+                typeof(FhSettingsUiX) .FullName!,
+                typeof(FhSettingsUiX2).FullName!,
+            ];
+
+            return ui_types;
+        }
+
+        internal override void init() {
+            base.init();
+
+            set(get_default_ui_id());
+        }
     }
 
-    internal void open() {
-        _open = true;
-        //TODO: Prevent the game from playing the Zanarkand scene while the config menu is open
+    internal class Settings : FhSettingProvider<FhSettingsUiSelector> {
+        public readonly UiSelectionSetting selected_ui = new("selected_ui", string.Empty);
+
+        internal protected override IEnumerable<FhSetting> get() {
+            return [ selected_ui ];
+        }
+    }
+
+    private readonly Settings _settings = new();
+
+    private static string get_default_ui_id() {
+        return FhUtil.select(
+            typeof(FhSettingsUiX) .FullName!,
+            typeof(FhSettingsUiX2).FullName!,
+            typeof(FhSettingsUiX2).FullName!
+        );
+    }
+
+    public override bool init(FhModContext mod_context, FileStream global_state_file) {
+        return new FhModuleHandle<FhSettingsUiX> (this).try_get_module(out _ui_x)
+            && new FhModuleHandle<FhSettingsUiX2>(this).try_get_module(out _ui_x2);
+    }
+
+    private FhSettingsUi get_ui() {
+        if (FhInternal.Settings.get_ui(_settings.selected_ui.get(), out FhSettingsUi? ui)) {
+            return ui;
+        }
+
+        // Previous UI is missing (provider mod updated and broke API?)
+        // So we try to fall back to default
+        _logger.Warning($"Failed to find desired settings UI \"{_settings.selected_ui.get()}\", falling back to default.");
+
+        _settings.selected_ui.set(get_default_ui_id());
+
+        if (FhInternal.Settings.get_ui(_settings.selected_ui.get(), out ui)) {
+            return ui;
+        }
+
+        // Something has gone disastrously wrong – we're missing our default UI!
+        _logger.Error("Failed to find default settings UI.");
+
+        throw new NotImplementedException("Failed to find default settings UI.");
+    }
+
+    private void open() {
+        is_open = true;
+
+        _selected_ui = get_ui();
+
+        FhApi.Input.lock_on();
+        FhApi.Events.Common.GameLoop.PostOpenSettingsMenu.invoke(EventArgs.Empty);
     }
 
     internal void close() {
-        _open             = false;
-        _selected_mod_idx = 0;
+        is_open = false;
 
+        _selected_ui = null;
         FhInternal.Settings.save_all();
+
+        FhApi.Input.lock_off();
+        FhApi.Events.Common.GameLoop.PostCloseSettingsMenu.invoke(EventArgs.Empty);
     }
 
     public override void render_imgui() {
-        //TODO: Add a proper open/close button in the topright corner
+        if (FhSaves.pal_state_screen != SaveScreenState.CLOSED) {
+            if (is_open) {
+                close();
+            }
+
+            return;
+        }
+
         if (ImGui.IsKeyPressed(ImGuiKey.F7)) {
-            if (_open) close();
-            else       open();
-        }
+            is_open = !is_open;
 
-        if (!_open) return;
+            if (is_open) {
+                FhApi.Audio.play_sound(SOUND_ID_ACTION, ACTION_VOLUME);
 
-        ImGuiViewportPtr viewport = ImGui.GetMainViewport();
-
-        ImGui.SetNextWindowPos     (viewport.WorkPos);
-        ImGui.SetNextWindowSize    (viewport.WorkSize);
-        ImGui.SetNextWindowViewport(viewport.ID);
-
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding,   0f);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding,    Vector2.Zero);
-
-        ImGui.PushStyleColor(ImGuiCol.WindowBg, new Vector4(0, 0, 0, 1));
-        ImGui.PushFont(FhApi.Gui.FONT_DEFAULT, 20f);
-
-        if (ImGui.Begin("ModConfig", FhApi.Gui.WINDOW_FLAGS_FULLSCREEN)) {
-            // TODO: Make the docking code in https://gist.github.com/fkelava/6c6ab0089a63280fdfb4bea4a9cdf9b0 work
-            // Docking code here
-
-            ImGui.SetNextWindowPos (viewport.WorkPos);
-            ImGui.SetNextWindowSize(new (viewport.WorkSize.X * 0.16f, viewport.WorkSize.Y));
-
-            if (ImGui.Begin("ModTabs", ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove)) {
-                int   mod_idx   = 0;
-                float tab_width = ImGui.GetContentRegionAvail().X;
-
-                foreach (FhModContext mod in FhApi.Mods.get_mods()) {
-                    if (has_settings(mod)) {
-                        render_mod_tab(mod, mod_idx, tab_width);
-                    }
-
-                    mod_idx++;
-                }
+                open();
             }
-            ImGui.End();
+            else {
+                FhApi.Audio.play_sound(SOUND_ID_CANCEL);
 
-            ImGui.SetNextWindowPos (new Vector2(viewport.WorkPos.X + viewport.WorkSize.X * 0.17f, viewport.WorkPos.Y));
-            ImGui.SetNextWindowSize(new Vector2(viewport.WorkSize.X * 0.83f, viewport.WorkSize.Y));
-
-            if (ImGui.Begin("ModSettings", ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove)) {
-                FhModContext[] mods = [ .. FhApi.Mods.get_mods() ];
-                foreach (FhModuleContext module in mods[_selected_mod_idx].Modules) {
-                    if (!FhInternal.Settings.try_get(module.Module, out FhSettingsCategory? settings))
-                        continue;
-
-                    settings.render_name();
-                    settings.render();
-                }
+                close();
             }
-
-            ImGui.End();
         }
 
-        // ImGui uses the style var in `Begin()` so we're free to pop it before `End()`
-        // See: https://github.com/ocornut/imgui/issues/1797#issuecomment-644131003
-        ImGui.PopStyleVar(3);
-        ImGui.PopStyleColor();
-        ImGui.PopFont();
+        //TODO: Add visual button to open the UI on the main menu
+        //TODO: Prevent settings UI from being opened outside of the main menu
 
-        ImGui.End(); // Closing the fullscreen window!
-    }
-
-    private void render_mod_tab(FhModContext mod, int mod_idx, float tab_width) {
-        if (ImGui.Button($"{mod.Manifest.Name}##mod{mod_idx}", new Vector2(tab_width, 0)))
-            _selected_mod_idx = mod_idx;
-    }
-
-    private static bool has_settings(FhModContext mod_context) {
-        foreach (FhModuleContext module_context in mod_context.Modules) {
-            if (FhInternal.Settings.try_get(module_context.Module, out _))
-                return true;
+        if (!is_open) {
+            return;
         }
 
-        return false;
+        _selected_ui!.render_ui();
     }
 }

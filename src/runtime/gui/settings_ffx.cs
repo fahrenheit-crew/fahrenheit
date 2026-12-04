@@ -421,11 +421,6 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
     }
 
     protected override void ui_list_settings() {
-        // Debugging
-        if (displayed_settings == null) {
-            FhInternal.Settings.try_get_settings(selected_module.Module, out displayed_settings);
-        }
-
         if (displayed_settings == null) return;
 
         indent_level = 0;

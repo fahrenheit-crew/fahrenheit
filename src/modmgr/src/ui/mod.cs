@@ -1,3 +1,8 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+// This file is part of Fahrenheit, © 2023-2026 The Fahrenheit contributors.
+// It is licensed to you under the GNU Lesser General Public License, version 3.0 or later. See COPYING, COPYING.LESSER.
+
 using System.Numerics;
 
 using TableFlags = Hexa.NET.ImGui.ImGuiTableFlags;
@@ -11,24 +16,30 @@ internal static partial class ModManager {
     }
 
     public static void render_modlist() {
+        ImGui.Begin("Mods");
+        render_mod_table();
+        ImGui.End();
+    }
+
+    public static void render_mod_table() {
         TableFlags modlist_flags =
             // Features
             TableFlags.Resizable
-          | TableFlags.Reorderable
-          | TableFlags.Hideable
-          | TableFlags.Sortable
-          | TableFlags.ContextMenuInBody
+            | TableFlags.Reorderable
+            | TableFlags.Hideable
+            | TableFlags.Sortable
+            | TableFlags.ContextMenuInBody
 
             // Decoration
-          | TableFlags.RowBg
-          | TableFlags.Borders
+            | TableFlags.RowBg
+            | TableFlags.Borders
 
             // Misc
-          | TableFlags.SizingFixedFit
-          | TableFlags.ScrollY
-          | TableFlags.SortMulti;
+            | TableFlags.SizingFixedFit
+            | TableFlags.ScrollY
+            | TableFlags.SortMulti;
 
-        if (ImGui.BeginTable("Modlist", 7, modlist_flags)) {
+        if (ImGui.BeginTable("Modlist", 6, modlist_flags)) {
             setup_modlist_headers();
 
             int idx = 0;
@@ -54,8 +65,7 @@ internal static partial class ModManager {
         ImGui.TableSetupColumn("Name",    ColumnFlags.WidthStretch | ColumnFlags.NoHide);
         ImGui.TableSetupColumn("Version", ColumnFlags.DefaultHide);
         ImGui.TableSetupColumn("Size",    ColumnFlags.DefaultHide);
-        ImGui.TableSetupColumn("Enabled", ColumnFlags.WidthFixed | ColumnFlags.NoResize | ColumnFlags.NoHide);
-        ImGui.TableSetupColumn("Order",   ColumnFlags.DefaultSort | ColumnFlags.WidthFixed | ColumnFlags.NoResize);
+        ImGui.TableSetupColumn("Enabled", ColumnFlags.DefaultSort | ColumnFlags.WidthFixed | ColumnFlags.NoResize | ColumnFlags.NoHide);
 
         ImGui.TableSetupColumn(
             "##Controls",
@@ -120,15 +130,9 @@ internal static partial class ModManager {
             ImGui.PopStyleVar();
         }
 
-        // Order
-        {
-            ImGui.TableSetColumnIndex(5);
-            ImGui.Text((index+1).ToString());
-        }
-
         // ##Controls
         {
-            ImGui.TableSetColumnIndex(6);
+            ImGui.TableSetColumnIndex(5);
 
             ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 1.0f);
 

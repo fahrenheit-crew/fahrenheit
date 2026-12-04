@@ -36,7 +36,7 @@ internal static partial class ModManager {
         string loadorder_fn = Path.Join(Paths.Mods.FullName, "loadorder");
 
         if (File.Exists(loadorder_fn)) {
-            debug_log.Add("Found loadorder!");
+            Log.info("Found loadorder!");
 
             using FileStream loadorder_fs = File.OpenRead(loadorder_fn);
             using StreamReader loadorder_read = new(loadorder_fs);
@@ -44,7 +44,7 @@ internal static partial class ModManager {
             while (loadorder_read.ReadLine() is { } mod_name) {
                 loadorder_mods.Add(mod_name);
 
-                debug_log.Add($"Trying to load mod {mod_name}...");
+                Log.info($"Trying to load mod {mod_name}...");
 
                 var load_result = try_load_mod(mod_name);
 
@@ -58,9 +58,9 @@ internal static partial class ModManager {
                     };
 
                     installed_mods.AddLast(mod);
-                    debug_log.Add($"  Loaded mod!");
+                    Log.info($"  Loaded mod!");
                 } else {
-                    debug_log.Add($"  Failed to load mod: {load_result.result.ToString()}");
+                    Log.error($"  Failed to load mod: {load_result.result.ToString()}");
                     failures.Add((mod_name, load_result.result));
                 }
             }
@@ -73,7 +73,7 @@ internal static partial class ModManager {
             // Skip enabled mods
             if (loadorder_mods.Contains(mod_name)) continue;
 
-            debug_log.Add($"Trying to load mod {mod_name}...");
+            Log.info($"Trying to load mod {mod_name}...");
 
             var load_result = try_load_mod(mod_name);
 
@@ -84,9 +84,9 @@ internal static partial class ModManager {
                     size_on_disk = ModManagerUtil.get_folder_size(mod_dir),
                 };
                 installed_mods.AddLast(mod);
-                debug_log.Add($"  Loaded mod!");
+                Log.info($"  Loaded mod!");
             } else {
-                debug_log.Add($"  Failed to load mod: {load_result.result.ToString()}");
+                Log.error($"  Failed to load mod: {load_result.result.ToString()}");
                 failures.Add((mod_name, load_result.result));
             }
         }
@@ -111,7 +111,7 @@ internal static partial class ModManager {
             return (manifest, ModLoadResult.OK);
         }
         catch (Exception e) {
-            debug_log.Add($"[Error] {e.Message}");
+            Log.error(e.Message);
             return (null, ModLoadResult.FAILED_TO_OPEN);
         }
     }

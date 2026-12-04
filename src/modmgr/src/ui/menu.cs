@@ -98,13 +98,13 @@ internal static partial class ModManager {
             info.ArgumentList.Add(arg);
         }
 
-        debug_log.Add($"Starting {game}...");
+        Log.info($"Starting {game}...");
 
         try {
             Process.Start(info);
         }
         catch (Exception e) {
-            debug_log.Add($"Game launch failed: {e.Message}");
+            Log.error($"Game launch failed: {e.Message}");
         }
     }
 
@@ -127,13 +127,13 @@ internal static partial class ModManager {
 
         info.ArgumentList.Add(fh_args);
 
-        debug_log.Add($"Starting {game}...");
+        Log.info($"Starting {game}...");
 
         try {
             Process.Start(info);
         }
         catch (Exception e) {
-            debug_log.Add($"Game launch failed: {e.Message}");
+            Log.error($"Game launch failed: {e.Message}");
         }
     }
 
@@ -148,6 +148,6 @@ internal static partial class ModManager {
             return;
         }
 
-        debug_log.Add("No launch method found for current operating system.");
+        Log.error("No launch method found for current operating system.");
     }
 }

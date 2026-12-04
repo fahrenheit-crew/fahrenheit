@@ -507,6 +507,7 @@ public abstract class FhSettingDynamicChoice(string id, object def_value) : FhSe
         }
 
         if (!choices.Contains(def_value)) {
+            //TODO: Also modify the `default_value`.
             set(choices[0]);
         }
     }

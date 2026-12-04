@@ -442,8 +442,8 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
             if (top > clip_end)
                 continue;
 
-            if (setting_y == 0f && top < scrollable_settings.get_clip_start()) {
-                setting_y = top - scrollable_settings.get_clip_start();
+            if (setting_y == 0f && top < clip_start) {
+                setting_y = top - clip_start;
             }
 
             ui_setting(setting, bounds);

@@ -291,7 +291,6 @@ public partial class FhSettingsUiX {
                 pos = bg_bounds.pos with {
                     Y = bg_bounds.pos.Y + bg_bounds.size.Y - 2f,
                 },
-
                 size = bg_bounds.size with {
                     Y = 1f,
                 },
@@ -578,11 +577,14 @@ public partial class FhSettingsUiX {
             arrow_left  = arrow_left .expand(arrow_size, Alignment2D.LEFT);
             arrow_right = arrow_right.expand(arrow_size, Alignment2D.RIGHT);
 
-            if (progress_arrow_left[number] > 0f)
-                arrow_left.pos  -= Vector2.Lerp(Vector2.Zero, max_offset, progress_arrow_left[number]);
+            float progress_left  = progress_arrow_left [number];
+            float progress_right = progress_arrow_right[number];
 
-            if (progress_arrow_right[number] > 0f)
-                arrow_right.pos += Vector2.Lerp(Vector2.Zero, max_offset, progress_arrow_right[number]);
+            if (progress_left > 0f)
+                arrow_left.pos  -= Vector2.Lerp(Vector2.Zero, max_offset, progress_left);
+
+            if (progress_right > 0f)
+                arrow_right.pos += Vector2.Lerp(Vector2.Zero, max_offset, progress_right);
 
             arrow_left  = arrow_left .scale_to_aspect(ui.aspect_helper);
             arrow_right = arrow_right.scale_to_aspect(ui.aspect_helper);
@@ -801,7 +803,9 @@ public partial class FhSettingsUiX {
             int prev_index = get_prev_index(choices, curr_choice);
             int next_index = get_next_index(choices, curr_choice);
 
-            ReadOnlySpan<int> choice_indices = progress_spin[choice] switch {
+            float spin_progress = progress_spin[choice];
+
+            ReadOnlySpan<int> choice_indices = spin_progress switch {
                 0f => [
                     prev_index,
                     curr_index,
@@ -825,7 +829,7 @@ public partial class FhSettingsUiX {
                 _ => throw new UnreachableException(),
             };
 
-            int main_index = progress_spin[choice] switch {
+            int main_index = spin_progress switch {
                   0f => 1,
                 > 0f => 2,
                 < 0f => 1,
@@ -834,15 +838,15 @@ public partial class FhSettingsUiX {
             };
 
             for (int i = 0; i < main_index; i++) {
-                float spin = progress_spin[choice] - OPTION_SPIN_DIFF * (main_index - i);
+                float spin = spin_progress - OPTION_SPIN_DIFF * (main_index - i);
 
                 render_option(ui, choice, choice_indices[i], spin, value_bounds);
             }
 
-            render_option(ui, choice, choice_indices[main_index], progress_spin[choice], value_bounds);
+            render_option(ui, choice, choice_indices[main_index], spin_progress, value_bounds);
 
             for (int i = main_index + 1; i < choice_indices.Length; i++) {
-                float spin = progress_spin[choice] + OPTION_SPIN_DIFF * (i - main_index);
+                float spin = spin_progress + OPTION_SPIN_DIFF * (i - main_index);
 
                 render_option(ui, choice, choice_indices[i], spin, value_bounds);
             }
@@ -868,11 +872,14 @@ public partial class FhSettingsUiX {
             arrow_left  = arrow_left .expand(arrow_size, Alignment2D.LEFT);
             arrow_right = arrow_right.expand(arrow_size, Alignment2D.RIGHT);
 
-            if (progress_arrow_left[choice] > 0f)
-                arrow_left.pos  -= Vector2.Lerp(Vector2.Zero, max_offset, progress_arrow_left[choice]);
+            float progress_left  = progress_arrow_left [choice];
+            float progress_right = progress_arrow_right[choice];
 
-            if (progress_arrow_right[choice] > 0f)
-                arrow_right.pos += Vector2.Lerp(Vector2.Zero, max_offset, progress_arrow_right[choice]);
+            if (progress_left > 0f)
+                arrow_left.pos  -= Vector2.Lerp(Vector2.Zero, max_offset, progress_left);
+
+            if (progress_right > 0f)
+                arrow_right.pos += Vector2.Lerp(Vector2.Zero, max_offset, progress_right);
 
             arrow_left  = arrow_left .scale_to_aspect(ui.aspect_helper);
             arrow_right = arrow_right.scale_to_aspect(ui.aspect_helper);
@@ -941,28 +948,32 @@ public partial class FhSettingsUiX {
             _ = progress_arrow_left .TryAdd(choice, 0f);
             _ = progress_arrow_right.TryAdd(choice, 0f);
 
-            if (progress_spin[choice] != 0f) {
-                float spin_delta = SPIN_SPEED * ImGui.GetIO().DeltaTime;
-                spin_delta = float.Min(spin_delta, float.Abs(progress_spin[choice]));
+            float spin  = progress_spin[choice];
+            float left  = progress_arrow_left [choice];
+            float right = progress_arrow_right[choice];
 
-                progress_spin[choice] -= spin_delta * float.Sign(progress_spin[choice]);
+            if (spin != 0f) {
+                float spin_delta = SPIN_SPEED * ImGui.GetIO().DeltaTime;
+                spin_delta = float.Min(spin_delta, float.Abs(spin));
+
+                progress_spin[choice] -= spin_delta * float.Sign(spin);
                 progress_spin[choice]  = float.Clamp(progress_spin[choice], -1f, 1f);
             }
 
-            if (progress_arrow_left[choice] != 0f) {
+            if (left != 0f) {
                 float decay       = ARROW_PROGRESS_DECAY * ImGui.GetIO().DeltaTime;
-                float decay_scale = float.Lerp(progress_arrow_left[choice], 1f, 0.5f);
+                float decay_scale = float.Lerp(left, 1f, 0.5f);
 
-                decay = float.Min(progress_arrow_left[choice], decay * decay_scale);
+                decay = float.Min(left, decay * decay_scale);
 
                 progress_arrow_left[choice] -= decay;
             }
 
-            if (progress_arrow_right[choice] != 0f) {
+            if (right != 0f) {
                 float decay       = ARROW_PROGRESS_DECAY * ImGui.GetIO().DeltaTime;
-                float decay_scale = float.Lerp(progress_arrow_right[choice], 1f, 0.5f);
+                float decay_scale = float.Lerp(right, 1f, 0.5f);
 
-                decay = float.Min(progress_arrow_right[choice], decay * decay_scale);
+                decay = float.Min(right, decay * decay_scale);
 
                 progress_arrow_right[choice] -= decay;
             }

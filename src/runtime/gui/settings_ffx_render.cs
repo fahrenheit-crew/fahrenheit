@@ -22,8 +22,9 @@ public partial class FhSettingsUiX {
         }
 
         protected virtual Vector2 get_size(FhSettingsUiX ui) => new(0f, 65f);
+
         protected abstract bool handle_input(FhSettingsUiX ui, T setting);
-        protected abstract void render(FhSettingsUiX ui, T setting, Rect max_bounds);
+        protected abstract void render      (FhSettingsUiX ui, T setting, Rect max_bounds);
 
         protected bool render_background(
             FhSettingsUiX ui,
@@ -338,7 +339,7 @@ public partial class FhSettingsUiX {
 
             Rect hitbox = max_bounds.scale_to_aspect(ui.aspect_helper);
 
-            bool hovering = ui.mouse_hovered(hitbox, false);
+            bool hovering    = ui.mouse_hovered(hitbox, false);
             uint arrow_color = ui.focus == UiFocus.SETTINGS && hovering ? 0xFFA0F0FF : 0xFFFFFFFF;
 
             // Upside-right if collapsed, upside-down otherwise
@@ -392,8 +393,8 @@ public partial class FhSettingsUiX {
     private sealed class Renderer_Toggle : Renderer_Base<FhSettingToggle> {
         public static readonly Renderer_Toggle instance = new();
 
-        private static string _text_on  => FhApi.Localization.localize($"{typeof(FhSettingsUi)}.input.on");
-        private static string _text_off => FhApi.Localization.localize($"{typeof(FhSettingsUi)}.input.off");
+        private static string _text_on  => FhApi.Localization.localize($"{typeof(FhSettingsUi).FullName}.input.on");
+        private static string _text_off => FhApi.Localization.localize($"{typeof(FhSettingsUi).FullName}.input.off");
 
         private void render_options(FhSettingsUiX ui, FhSettingToggle toggle, Rect value_bounds) {
             if (!ui.texture_meswin.try_use(out ImTextureRef meswin, out FhTextureMetadata? meswin_meta)) {
@@ -442,8 +443,7 @@ public partial class FhSettingsUiX {
                 size = underline_size,
             }.scale_to_aspect(ui.aspect_helper);
 
-            (Rect underline_active, Rect underline_inactive) =
-                toggle.get()
+            (Rect underline_active, Rect underline_inactive) = toggle.get()
                     ? (underline_on,  underline_off)
                     : (underline_off, underline_on);
 
@@ -470,8 +470,8 @@ public partial class FhSettingsUiX {
                     Y = value_bounds.size.Y,
                 },
             }.expand(
-                new(off_pos.X - on_pos.X, 0f),
-                new(Alignment.CENTER, Alignment.BEGIN)
+                new Vector2(off_pos.X - on_pos.X, 0f),
+                Alignment2D.TOP
             ).scale_to_aspect(ui.aspect_helper);
 
             // Input handling
@@ -508,9 +508,9 @@ public partial class FhSettingsUiX {
                 return;
             }
 
-            render_name(ui, (Rect)name_bounds, toggle.name);
+            render_name(ui, name_bounds.Value, toggle.name);
 
-            render_options(ui, toggle, (Rect)value_bounds);
+            render_options(ui, toggle, value_bounds.Value);
         }
 
         protected override bool handle_input(FhSettingsUiX ui, FhSettingToggle toggle) {
@@ -534,6 +534,7 @@ public partial class FhSettingsUiX {
     private sealed class Renderer_Number : Renderer_Base<FhSettingNumber> {
         public static readonly Renderer_Number instance = new();
 
+        private const int   MAX_PRECISION  = 4;
         private const float PROGRESS_DECAY = 7f; // per second
 
         private static readonly Dictionary<FhSettingNumber, float> progress_arrow_left  = [];
@@ -546,9 +547,11 @@ public partial class FhSettingsUiX {
 
             ImDrawListPtr draw = ImGui.GetBackgroundDrawList();
 
+            int precision = int.Min(number.precision, MAX_PRECISION);
+
             string value_text = number.integers_only
-                ? double.Truncate(value).ToString(CultureInfo.CurrentCulture)
-                : value.ToString($"F{number.precision}", CultureInfo.CurrentCulture);
+                ? value.ToString( "D", CultureInfo.InvariantCulture)
+                : value.ToString($"F{precision}", CultureInfo.InvariantCulture);
 
             FhApi.Gui.draw_text(
                 draw,
@@ -657,7 +660,7 @@ public partial class FhSettingsUiX {
             _ = progress_arrow_right.TryAdd(number, 0f);
 
             if (progress_arrow_left[number] != 0f) {
-                float decay = PROGRESS_DECAY * ImGui.GetIO().DeltaTime;
+                float decay       = PROGRESS_DECAY * ImGui.GetIO().DeltaTime;
                 float decay_scale = float.Lerp(progress_arrow_left[number], 1f, 0.5f);
 
                 decay = float.Min(progress_arrow_left[number], decay * decay_scale);
@@ -666,7 +669,7 @@ public partial class FhSettingsUiX {
             }
 
             if (progress_arrow_right[number] != 0f) {
-                float decay = PROGRESS_DECAY * ImGui.GetIO().DeltaTime;
+                float decay       = PROGRESS_DECAY * ImGui.GetIO().DeltaTime;
                 float decay_scale = float.Lerp(progress_arrow_right[number], 1f, 0.5f);
 
                 decay = float.Min(progress_arrow_right[number], decay * decay_scale);
@@ -674,9 +677,9 @@ public partial class FhSettingsUiX {
                 progress_arrow_right[number] -= decay;
             }
 
-            render_name(ui, (Rect)name_bounds, number.name);
-            render_value(ui, number, (Rect)value_bounds);
-            render_arrows(ui, number, (Rect)value_bounds);
+            render_name  (ui, name_bounds.Value, number.name);
+            render_value (ui, number, value_bounds.Value);
+            render_arrows(ui, number, value_bounds.Value);
         }
 
         protected override bool handle_input(FhSettingsUiX ui, FhSettingNumber number) {
@@ -756,7 +759,13 @@ public partial class FhSettingsUiX {
             return offset;
         }
 
-        private void render_option(FhSettingsUiX ui, FhSettingChoice<T> choice, int index, float progress, Rect value_bounds) {
+        private void render_option(
+            FhSettingsUiX      ui,
+            FhSettingChoice<T> choice,
+            int                index,
+            float              progress,
+            Rect               value_bounds
+        ) {
             if (progress < -1f || progress > 1f) {
                 return;
             }
@@ -796,7 +805,7 @@ public partial class FhSettingsUiX {
             int prev_index = get_prev_index(choices, curr_choice);
             int next_index = get_next_index(choices, curr_choice);
 
-            int[] choice_indices = progress_spin[choice] switch {
+            ReadOnlySpan<int> choice_indices = progress_spin[choice] switch {
                 0f => [
                     prev_index,
                     curr_index,
@@ -945,7 +954,7 @@ public partial class FhSettingsUiX {
             }
 
             if (progress_arrow_left[choice] != 0f) {
-                float decay = ARROW_PROGRESS_DECAY * ImGui.GetIO().DeltaTime;
+                float decay       = ARROW_PROGRESS_DECAY * ImGui.GetIO().DeltaTime;
                 float decay_scale = float.Lerp(progress_arrow_left[choice], 1f, 0.5f);
 
                 decay = float.Min(progress_arrow_left[choice], decay * decay_scale);
@@ -954,7 +963,7 @@ public partial class FhSettingsUiX {
             }
 
             if (progress_arrow_right[choice] != 0f) {
-                float decay = ARROW_PROGRESS_DECAY * ImGui.GetIO().DeltaTime;
+                float decay       = ARROW_PROGRESS_DECAY * ImGui.GetIO().DeltaTime;
                 float decay_scale = float.Lerp(progress_arrow_right[choice], 1f, 0.5f);
 
                 decay = float.Min(progress_arrow_right[choice], decay * decay_scale);

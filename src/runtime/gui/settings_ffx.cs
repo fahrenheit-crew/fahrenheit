@@ -122,9 +122,9 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
 
     /// <summary>Renders a mod plate.</summary>
     /// <param name="mod_ctx">The context of the mod to render the plate for.</param>
-    /// <param name="global_index">The index of the mod in the mod list.</param>
+    /// <param name="mod_index">The index of the mod in the mod list.</param>
     /// <param name="local_index">The index of the plate on the screen.</param>
-    private void ui_mod(FhModContext mod_ctx, int global_index, int local_index) {
+    private void ui_mod(FhModContext mod_ctx, int mod_index, int local_index) {
         if (!texture_menu_new.try_use(out ImTextureRef menu_new, out FhTextureMetadata? menu_new_meta)) {
             return;
         }
@@ -135,7 +135,7 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
         ReadOnlySpan<float> plate_tex_dy_array =
             [ 0f, 75f, 150f, 224f, 299f, 374f, 449f, 523f, 598f, 673f, 748f ];
 
-        float plate_tex_dy    = plate_tex_dy_array[global_index % 11];
+        float plate_tex_dy    = plate_tex_dy_array[mod_index % 11];
         float plate_screen_dy = plate_screen_size.Y + 12f;
 
         float plate_shadow_height = 5f * aspect_scale.Y;
@@ -167,13 +167,13 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
             text_config with { align = Alignment2D.CENTER }
         );
 
-        if (mouse_hovered(plate_screen) && scrollable_mods.hovered != global_index) {
+        if (mouse_hovered(plate_screen) && scrollable_mods.hovered != mod_index) {
             FhApi.Audio.play_sound(SOUND_ID_MOVE, ACTION_VOLUME);
 
-            scrollable_mods.hovered = global_index;
+            scrollable_mods.hovered = mod_index;
         }
 
-        if (global_index == scrollable_mods.hovered) {
+        if (mod_index == scrollable_mods.hovered) {
             Vector2 cursor_target = text_pos;
             cursor_target.X -= text_size.X / 2f;
             cursor_target.X -= 10f * aspect_scale.X;
@@ -190,7 +190,7 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
         }
 
         if (mouse_clicked(plate_screen)) {
-            select_mod(global_index);
+            select_mod(mod_index);
         }
     }
 
@@ -205,9 +205,9 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
 
     /// <summary>Renders a module plate.</summary>
     /// <param name="module_ctx">The context of the module to render the plate for.</param>
-    /// <param name="global_index">The index of the module in the mod list.</param>
+    /// <param name="module_index">The index of the module in the mod list.</param>
     /// <param name="local_index">The index of the plate on the screen.</param>
-    private void ui_module(FhModuleContext module_ctx, int global_index, int local_index) {
+    private void ui_module(FhModuleContext module_ctx, int module_index, int local_index) {
         if (!texture_menu_new.try_use(out ImTextureRef menu_new, out FhTextureMetadata? menu_new_meta)) {
             return;
         }
@@ -218,7 +218,7 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
         ReadOnlySpan<float> plate_tex_dy_array =
             [ 0f, 75f, 150f, 224f, 299f, 374f, 449f, 523f, 598f, 673f, 748f ];
 
-        float plate_tex_dy    = plate_tex_dy_array[global_index % plate_tex_dy_array.Length];
+        float plate_tex_dy    = plate_tex_dy_array[module_index % plate_tex_dy_array.Length];
         float plate_screen_dy = plate_screen_size.Y + 12f;
 
         float plate_shadow_height = 5f * aspect_scale.Y;
@@ -267,14 +267,14 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
 
         if (focus == UiFocus.MODULES
             && mouse_hovered(plate_screen)
-            && scrollable_modules.hovered != global_index
+            && scrollable_modules.hovered != module_index
         ) {
             FhApi.Audio.play_sound(SOUND_ID_MOVE, ACTION_VOLUME);
 
-            hover_module(global_index);
+            hover_module(module_index);
         }
 
-        if (global_index == scrollable_modules.hovered) {
+        if (module_index == scrollable_modules.hovered) {
             Vector2 cursor_target = text_pos;
             cursor_target.X -= text_size.X / 2f;
             cursor_target.X -= 10f * aspect_scale.X;
@@ -296,7 +296,7 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
                 return;
             }
 
-            select_module(global_index);
+            select_module(module_index);
         }
     }
 

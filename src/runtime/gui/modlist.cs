@@ -12,25 +12,6 @@ namespace Fahrenheit.Runtime.Gui;
 public unsafe class FhModListDisplayModule : FhModule {
     private FhSettingsUiSelector? _settings_ui;
 
-    private class Settings : FhSettingProvider<FhModListDisplayModule> {
-        internal protected override IEnumerable<FhSetting> get() {
-            return [
-                new FhSettingToggle("setting_a", false),
-                new FhSettingToggle("setting_b", true),
-                new FhSettingsCategory("sub_a", [
-                    new FhSettingNumber("setting_c", 3.0, 0.0, 5.0, 0.2, precision: 1),
-                    new FhSettingNumber("setting_d", 10, 5, 20, 1, integers_only: true),
-                ]),
-                new FhSettingsCategory("sub_b", [
-                    new FhSettingEnumChoice<Alignment>("setting_e", Alignment.CENTER),
-                    new FhSettingEnumChoice<GradientDirection>("setting_f", GradientDirection.DOWN),
-                ]),
-            ];
-        }
-    }
-
-    private Settings _settings = new();
-
     public override bool init(FhModContext mod_context, FileStream global_state_file) {
         return new FhModuleHandle<FhSettingsUiSelector>(this).try_get_module(out _settings_ui);
     }

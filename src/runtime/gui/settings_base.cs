@@ -213,12 +213,12 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
         public bool              at_top;
         public bool              at_bottom;
 
-        public T current     => T.CreateChecked(scrollable.current);
-        public T visible     => T.CreateChecked(scrollable.visible);
-        public T max         => T.CreateChecked(scrollable.max);
-        public T max_current => max - visible;
+        public readonly T current     => T.CreateChecked(scrollable.current);
+        public readonly T visible     => T.CreateChecked(scrollable.visible);
+        public readonly T max         => T.CreateChecked(scrollable.max);
+        public readonly T max_current => max - visible;
 
-        public float visible_percentage => float.CreateChecked(visible) / float.CreateChecked(T.Max(T.One, max));
+        public readonly float visible_percentage => float.CreateChecked(visible) / float.CreateChecked(T.Max(T.One, max));
 
         public Rect  bounds_track;
         public float scrollable_height;   // only filled after ui_scrollbar_get_thumb_bounds()

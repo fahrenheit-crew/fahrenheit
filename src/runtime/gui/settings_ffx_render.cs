@@ -514,7 +514,7 @@ public partial class FhSettingsUiX {
         }
 
         protected override bool handle_input(FhSettingsUiX ui, FhSettingToggle toggle) {
-            ImGuiKey[] toggle_keys = [
+            ReadOnlySpan<ImGuiKey> toggle_keys = [
                 .. FhApi.Gui.keys_confirm,
                 .. FhApi.Gui.keys_left,
                 .. FhApi.Gui.keys_right,

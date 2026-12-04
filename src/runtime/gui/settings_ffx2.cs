@@ -418,6 +418,11 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
         }
 
         if (focus == UiFocus.MODULES && mouse_clicked(plate_screen)) {
+            if (settings.settings.Length == 0) {
+                FhApi.Audio.play_sound(SOUND_ID_DISABLED);
+                return;
+            }
+
             select_module(global_index);
         }
     }

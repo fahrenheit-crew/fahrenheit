@@ -455,21 +455,7 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
 
     private void ui_setting(FhSetting setting, Rect outer_bounds) {
         if (!get_setting_renderer(setting, out SettingRenderer? renderer)) {
-            Rect debug_bounds = new() {
-                pos  = new(610f, 204f + setting_y),
-                size = new(outer_bounds.size.X, 40f),
-            };
-
-            FhApi.Gui.draw_text(
-                ImGui.GetBackgroundDrawList(),
-                debug_bounds.scale_to_aspect(aspect_helper).center,
-                $"Renderer not found for {setting.GetType()}.",
-                text_config with { align = Alignment2D.CENTER }
-            );
-
-            setting_y += 30f;
-
-            return;
+            throw new NotImplementedException();
         }
 
         float indent_size = int.Min(indent_level, INDENT_MAX) * INDENT_SIZE;

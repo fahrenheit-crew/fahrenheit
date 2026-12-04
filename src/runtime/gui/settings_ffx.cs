@@ -218,12 +218,10 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
         ReadOnlySpan<float> plate_tex_dy_array =
             [ 0f, 75f, 150f, 224f, 299f, 374f, 449f, 523f, 598f, 673f, 748f ];
 
-        float plate_tex_dy    = plate_tex_dy_array[global_index % 11];
+        float plate_tex_dy    = plate_tex_dy_array[global_index % plate_tex_dy_array.Length];
         float plate_screen_dy = plate_screen_size.Y + 12f;
 
         float plate_shadow_height = 5f * aspect_scale.Y;
-
-        uint plate_color_mult = 0xFF9EA3A7;
 
         UV plate_tuv = new Rect {
             pos  = new(1120f, 959f - plate_tex_dy),
@@ -245,7 +243,7 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
             plate_suv.p1,
             plate_tuv.p0,
             plate_tuv.p1,
-            plate_color_mult
+            0xFF9EA3A7
         );
 
         draw.PushClipRect(plate_screen.top_left, plate_screen.bottom_right);
@@ -254,16 +252,14 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
         text_pos.Y -= plate_shadow_height;
         text_pos.Y += 1f * aspect_scale.Y;
 
-        if (!FhInternal.Settings.try_get_settings(module_ctx.Module, out FhSettingsCategory? settings)) {
+        if (!FhInternal.Settings.try_get_settings(module_ctx.Module, out FhSettingsCategory? module_category)) {
             return;
         }
-
-        string module_name = settings.name;
 
         Vector2 text_size = FhApi.Gui.draw_text(
             draw,
             text_pos,
-            module_name,
+            module_category.name,
             text_config with { align = Alignment2D.CENTER }
         );
 
@@ -295,7 +291,7 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
         }
 
         if (focus == UiFocus.MODULES && mouse_clicked(plate_screen)) {
-            if (settings.settings.Length == 0) {
+            if (module_category.settings.Length == 0) {
                 FhApi.Audio.play_sound(SOUND_ID_DISABLED);
                 return;
             }

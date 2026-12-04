@@ -28,8 +28,7 @@ public partial class FhSettingsUiX {
 
         protected bool render_background(
             FhSettingsUiX ui,
-
-            Rect max_bounds,
+            Rect          max_bounds,
 
             [NotNullWhen(true)] out Rect? name_bounds,
             [NotNullWhen(true)] out Rect? value_bounds

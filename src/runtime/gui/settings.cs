@@ -94,6 +94,7 @@ public sealed class FhSettingsUiSelector : FhModule {
         is_open = false;
 
         _selected_ui = null;
+        FhInternal.Settings.save_all();
 
         FhApi.Input.lock_off();
         FhApi.Events.Common.GameLoop.PostCloseSettingsMenu.invoke(EventArgs.Empty);

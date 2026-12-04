@@ -3,8 +3,6 @@
 // This file is part of Fahrenheit, © 2023-2026 The Fahrenheit contributors.
 // It is licensed to you under the GNU Lesser General Public License, version 3.0 or later. See COPYING, COPYING.LESSER.
 
-using System.Globalization;
-
 namespace Fahrenheit.Runtime.Gui;
 
 public partial class FhSettingsUiX {
@@ -86,7 +84,7 @@ public partial class FhSettingsUiX {
             // Separator
             UV separator_tuv = new Rect {
                 pos  = new(1515f, 797f),
-                size = new(88f, 57f),
+                size = new(  88f,  57f),
             }.as_uv(battle_kuang_meta.size);
 
             Rect separator_start = new() {
@@ -317,7 +315,7 @@ public partial class FhSettingsUiX {
             // Arrow
             Rect arrow_tuv = new Rect {
                 pos  = new(706f, 376f),
-                size = new(49f, 49f),
+                size = new( 49f,  49f),
             }.scale_raw(Vector2.One / battle_meta.size);
 
             // We do some shenanigans for the various corner accessors
@@ -443,12 +441,12 @@ public partial class FhSettingsUiX {
             }.scale_to_aspect(ui.aspect_helper);
 
             (Rect underline_active, Rect underline_inactive) = toggle.get()
-                    ? (underline_on,  underline_off)
-                    : (underline_off, underline_on);
+                ? (underline_on,  underline_off)
+                : (underline_off, underline_on);
 
             UV underline_tuv = new Rect {
-                pos  = new(0f, 582f),
-                size = new(300f, 9f),
+                pos  = new(  0f, 582f),
+                size = new(300f,   9f),
             }.as_uv(meswin_meta.size);
 
             UV underline_suv = underline_active.as_uv();
@@ -549,7 +547,7 @@ public partial class FhSettingsUiX {
             int precision = int.Min(number.precision, MAX_PRECISION);
 
             string value_text = number.integers_only
-                ? value.ToString( "D", CultureInfo.InvariantCulture)
+                ? value.ToString( "D",            CultureInfo.InvariantCulture)
                 : value.ToString($"F{precision}", CultureInfo.InvariantCulture);
 
             FhApi.Gui.draw_text(
@@ -745,13 +743,12 @@ public partial class FhSettingsUiX {
         }
 
         private Vector2 get_offset_for_spin(Vector2 center, Vector2 side, float progress) {
-            Vector2 max_offset = side - center;
-
             bool other_way = progress < 0f;
 
             progress = float.Abs(1f - float.Cos((progress + 1f) * (float.Pi / 2f)) - 1f);
 
-            Vector2 offset = Vector2.Lerp(Vector2.Zero, max_offset, progress);
+            Vector2 max_offset = side - center;
+            Vector2 offset     = Vector2.Lerp(Vector2.Zero, max_offset, progress);
 
             if (other_way) offset.X *= -1f;
 

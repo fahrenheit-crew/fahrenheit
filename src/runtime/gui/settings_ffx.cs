@@ -135,7 +135,7 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
         ReadOnlySpan<float> plate_tex_dy_array =
             [ 0f, 75f, 150f, 224f, 299f, 374f, 449f, 523f, 598f, 673f, 748f ];
 
-        float plate_tex_dy    = plate_tex_dy_array[mod_index % 11];
+        float plate_tex_dy    = plate_tex_dy_array[mod_index % plate_tex_dy_array.Length];
         float plate_screen_dy = plate_screen_size.Y + 12f;
 
         float plate_shadow_height = 5f * aspect_scale.Y;
@@ -253,7 +253,7 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
         text_pos.Y += 1f * aspect_scale.Y;
 
         if (!FhInternal.Settings.try_get_settings(module_ctx.Module, out FhSettingsCategory? module_category)) {
-            return;
+            throw new UnreachableException();
         }
 
         Vector2 text_size = FhApi.Gui.draw_text(

@@ -19,12 +19,12 @@ namespace Fahrenheit.Tools.ModManager;
  * Legibility is thus rather poor. You have been warned.
  */
 
-internal sealed unsafe class Program {
+internal unsafe sealed class Program {
 
     // SDL3
-    private static SDLWindow*   _sdl_window;
-    private static uint         _sdl_window_id;
-    private static SDLGLContext _sdl_context;
+    internal static SDLWindow*   sdl_window;
+    private  static uint         _sdl_window_id;
+    private  static SDLGLContext _sdl_context;
 
     // OGL3
     private static GL?          _gl_context;
@@ -66,19 +66,19 @@ internal sealed unsafe class Program {
           | SDLWindowFlags.Hidden
           | SDLWindowFlags.HighPixelDensity;
 
-        _sdl_window = SDL.CreateWindow(
+        sdl_window = SDL.CreateWindow(
             "Fahrenheit Mod Manager",
             int.CreateChecked(1280 * main_display_scale),
             int.CreateChecked(800  * main_display_scale),
             window_flags);
 
-        if (_sdl_window == null) {
+        if (sdl_window == null) {
             Console.WriteLine($"Fault in SDL_CreateWindow() - {SDL.GetErrorS()}");
             return;
         }
 
-        _sdl_window_id = SDL.GetWindowID    (_sdl_window);
-        _sdl_context   = SDL.GLCreateContext(_sdl_window);
+        _sdl_window_id = SDL.GetWindowID    (sdl_window);
+        _sdl_context   = SDL.GLCreateContext(sdl_window);
 
         if (_sdl_context == SDLGLContext.Null) {
             Console.WriteLine($"Fault in SDL_GL_CreateContext() - {SDL.GetErrorS()}");
@@ -89,12 +89,12 @@ internal sealed unsafe class Program {
          * For some reason we do not get SDL_WINDOWPOS_CENTERED defined. We improvise.
          */
 
-        SDL.GLMakeCurrent    (_sdl_window, _sdl_context);
+        SDL.GLMakeCurrent    (sdl_window, _sdl_context);
         SDL.GLSetSwapInterval(1); // Enable VSync
-        SDL.SetWindowPosition(_sdl_window,
+        SDL.SetWindowPosition(sdl_window,
             (int)SDL.SDL_WINDOWPOS_CENTERED_MASK,
             (int)SDL.SDL_WINDOWPOS_CENTERED_MASK);
-        SDL.ShowWindow       (_sdl_window);
+        SDL.ShowWindow       (sdl_window);
 
         // Setup Dear ImGui context
         ImGuiContextPtr ctx   = ImGui.CreateContext();
@@ -107,7 +107,7 @@ internal sealed unsafe class Program {
         io.ConfigFlags |= ImGuiConfigFlags.ViewportsEnable;   // Enable Multi-Viewport / Platform Windows
 
         // Setup Dear ImGui style
-        ImGui.StyleColorsDark();
+        //ModManager.Gui.init();
 
         // Setup scaling
         style.ScaleAllSizes(main_display_scale); // Bake a fixed style scale. (Changing this requires resetting Style + calling this again).
@@ -124,16 +124,18 @@ internal sealed unsafe class Program {
 
         // Setup Platform/Renderer backends
         ImGuiImplSDL3.SetCurrentContext(ctx);
-        ImGuiImplSDL3.InitForOpenGL    (new SDLWindowPtrB((SDLWindowB*)_sdl_window), (void*)_sdl_context.Handle);
+        ImGuiImplSDL3.InitForOpenGL    (new SDLWindowPtrB((SDLWindowB*)sdl_window), (void*)_sdl_context.Handle);
 
         ImGuiImplOpenGL3.SetCurrentContext(ctx);
         ImGuiImplOpenGL3.Init             ((byte*)null);
+
+        ModManager.init();
 
         /* [fkelava 20/07/26 00:17]
          * See comment beneath main loop body.
          */
 
-        _gl_context = new (new FhGlContext(_sdl_window, _sdl_context));
+        _gl_context = new (new FhGlContext(sdl_window, _sdl_context));
 
         // Main loop
         bool     quit = false;
@@ -151,7 +153,7 @@ internal sealed unsafe class Program {
                 };
             }
 
-            SDLWindowFlags current_window_flags = SDL.GetWindowFlags(_sdl_window);
+            SDLWindowFlags current_window_flags = SDL.GetWindowFlags(sdl_window);
 
             if (current_window_flags.HasFlag(SDLWindowFlags.Minimized)) {
                 SDL.Delay(10);
@@ -164,7 +166,7 @@ internal sealed unsafe class Program {
             ImGui           .NewFrame();
 
             // Draw the mod manager UI
-            ModManager.UI();
+            ModManager.render();
 
             // Rendering
             ImGui.Render();
@@ -187,7 +189,7 @@ internal sealed unsafe class Program {
                 SDL.GLMakeCurrent(current_window, current_context);
             }
 
-            SDL.GLSwapWindow(_sdl_window);
+            SDL.GLSwapWindow(sdl_window);
         }
 
         // Cleanup
@@ -197,7 +199,7 @@ internal sealed unsafe class Program {
         ImGui.DestroyContext();
 
         SDL.GLDestroyContext(_sdl_context);
-        SDL.DestroyWindow   (_sdl_window);
+        SDL.DestroyWindow   (sdl_window);
         SDL.Quit();
     }
 }

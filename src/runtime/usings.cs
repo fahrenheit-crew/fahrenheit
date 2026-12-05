@@ -15,6 +15,7 @@ global using System.Buffers.Binary;           // BinaryPrimitives et al.
 global using System.Collections.Generic;      // List<T>, Dictionary<T,U> and others
 global using System.Diagnostics;              // UnreachableException
 global using System.Diagnostics.CodeAnalysis; // [NotNullWhen] contract
+global using System.Globalization;            // CultureInfo
 global using System.IO;                       // Path, File, and similar
 global using System.Numerics;                 // Vector2, et al.
 global using System.Runtime.CompilerServices; // [InlineArray], [CallConvStdcall] et al.

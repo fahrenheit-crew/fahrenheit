@@ -7,7 +7,8 @@ In the event that any are missing, please bring it to our attention by
 posting an issue in the repository at https://github.com/fahrenheit-crew/fahrenheit.
 We will rectify the omission immediately.
 
-This document was last updated on: Dec 5th, 2026
+You can find the latest copy of this document at 
+https://github.com/fahrenheit-crew/fahrenheit/blob/main/THIRD-PARTY-NOTICES.md.
 
 ## Noto Sans
 The Noto Sans font family is used as our primary font in ImGui displays.
@@ -191,6 +192,60 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Windows SDK / Debugging Tools for Windows
+We redistribute unmodified copies of `dbgcore`, `dbghelp`, and `symsrv`.
+
+https://learn.microsoft.com/en-us/legal/windows-sdk/redist#debugging-tools-for-windows
+```
+You may distribute these files as part of your program.
+
+- Dbgeng.dll
+- Dbgcore.dll
+- Dbgmodel.dll
+- Dbghelp.dll
+- Srcsrv.dll
+- Symsrv.dll
+- Symchk.exe
+- Symbolcheck.dll
+- Symstore.exe
+- Program Files\Windows Kits\10\Debuggers\Redist\X86 Debuggers and Tools-x86_en-us.msi
+- Program Files\Windows Kits\10\Debuggers\Redist\X64 Debuggers and Tools-x64_en-us.msi
+- App Verifier
+```
+
+You may obtain a copy of the broader Windows SDK license with the Windows SDK.
+
+## .NET Runtime
+We use `nethost` to locate the system Host FX Resolver 
+and `hostfxr` to load .NET into the target process.
+
+https://github.com/dotnet/runtime/blob/main/LICENSE.TXT
+```
+The MIT License (MIT)
+
+Copyright (c) .NET Foundation and Contributors
+
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## .NET Samples
 The .NET samples were used as an example of writing a modern .NET host,
 and for locating `nethost` and `hostfxr` headers from the system .NET SDK.
@@ -214,6 +269,37 @@ NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPO
 IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
 WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+## .NET Diagnostics
+We use and distribute the `dbgshim` library and other headers included in .NET Diagnostics
+for .NET debugging and mixed stack walking. See `src/stage0/inc/dbgshim/README.md`.
+
+https://raw.githubusercontent.com/dotnet/diagnostics/refs/heads/main/LICENSE.TXT
+```
+The MIT License (MIT)
+
+Copyright (c) .NET Foundation and Contributors
+
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```
 
 ## drmingw

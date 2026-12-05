@@ -2,7 +2,7 @@
 
 This guide elaborates on Fahrenheit's versioning, what you can expect support for, and how to report issues.
 
-## Support
+## Supported game versions
 Fahrenheit only works with **genuine, original Steam copies** of the [Final Fantasy X/X-2 HD Remaster](https://store.steampowered.com/app/359870/).
 
 We offer **no support**, and provide **no guarantee of functionality** for any other variants of this game.
@@ -13,9 +13,7 @@ We offer **no support**, and provide **no guarantee of functionality** for any o
 > Thus, any modified binaries will naturally cause errors that we **cannot** and **will not** fix.
 
 ## Identifying Fahrenheit versions
-Fahrenheit follows a modified [semantic versioning](https://semver.org/) scheme.
-
-All publicly released Fahrenheit versions are labeled as follows:
+Fahrenheit follows a modified [semantic versioning](https://semver.org/) scheme as follows:
 
 `{GAME_VERSION}.{API_LEVEL}.{HOTFIX}`
 

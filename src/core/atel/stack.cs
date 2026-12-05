@@ -8,7 +8,7 @@ namespace Fahrenheit.Atel;
 public enum AtelStackType : byte {
     I32  = 0x01,
     F32  = 0x02,
-    None = 0xCD,
+    NULL = 0xCD,
 }
 
 [InlineArray(20)]
@@ -38,7 +38,9 @@ public struct AtelStack {
     public AtelStackTypeArray  types;
 
     public int pop_int() {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(size, nameof(size));
+        if (size <= 0) {
+            throw new InvalidOperationException("Attempted to pop from an empty ATEL stack.");
+        }
 
         int i = size - 1;
 
@@ -50,13 +52,15 @@ public struct AtelStack {
             _                 => 0
         };
 
-        types[i] = AtelStackType.None;
+        types[i] = AtelStackType.NULL;
         size -= 1;
         return x;
     }
 
     public float pop_float() {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(size, nameof(size));
+        if (size <= 0) {
+            throw new InvalidOperationException("Attempted to pop from an empty ATEL stack.");
+        }
 
         int i = size - 1;
 
@@ -68,13 +72,15 @@ public struct AtelStack {
             _                 => 0
         };
 
-        types[i] = AtelStackType.None;
+        types[i] = AtelStackType.NULL;
         size -= 1;
         return x;
     }
 
     public void push_int(int value) {
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(size, MAX_SIZE, nameof(size));
+        if (size >= MAX_SIZE) {
+            throw new InvalidOperationException("Attempted to push to a full ATEL stack.");
+        }
 
         types[size] = AtelStackType.I32;
         values.as_int()[size] = value;
@@ -82,7 +88,9 @@ public struct AtelStack {
     }
 
     public void push_float(float value) {
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(size, MAX_SIZE, nameof(size));
+        if (size >= MAX_SIZE) {
+            throw new InvalidOperationException("Attempted to push to a full ATEL stack.");
+        }
 
         types[size] = AtelStackType.F32;
         values.as_float()[size] = value;
@@ -103,7 +111,7 @@ public struct AtelStack {
                     return (return_value, AtelStackType.F32);
                 default:
                     return_value.as_int = 0;
-                    return (return_value, AtelStackType.None);
+                    return (return_value, AtelStackType.NULL);
             }
         }
     }

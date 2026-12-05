@@ -14,7 +14,7 @@ internal static partial class ModManager {
 
     private static class Log {
         public static void add(FhLogLevel level, string message) {
-            log.Add((level, $"[{level}] {message}"));
+            log.Insert(0, (level, $"[{level}] {message}"));
         }
 
         public static void info(string message) {

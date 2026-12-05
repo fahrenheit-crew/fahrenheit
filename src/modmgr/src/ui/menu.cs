@@ -4,16 +4,44 @@
 // It is licensed to you under the GNU Lesser General Public License, version 3.0 or later. See COPYING, COPYING.LESSER.
 
 using System.Diagnostics;
-using System.Text;
+using System.IO;
 
 namespace Fahrenheit.Tools.ModManager;
 
-internal static partial class ModManager {
+internal static unsafe partial class ModManager {
     private static void _render_menu_bar() {
         if (!ImGui.BeginMenuBar()) return;
 
         if (ImGui.BeginMenu("Mods")) {
-            ImGui.MenuItem("Install External Mod");
+            if (ImGui.MenuItem("Install External Mod")) {
+                //TODO: Localize these filter names
+                fixed (byte* zip_name         = "Mod archive (*.zip)"u8)
+                fixed (byte* zip_pattern      = "zip"u8)
+                fixed (byte* manifest_name    = "Mod manifest (*.manifest.json)"u8)
+                fixed (byte* manifest_pattern = "manifest.json"u8) {
+                    Span<SDLDialogFileFilter> filters = [
+                        new() {
+                            Name    = zip_name,
+                            Pattern = zip_pattern,
+                        },
+                        new() {
+                            Name    = manifest_name,
+                            Pattern = manifest_pattern,
+                        },
+                    ];
+
+                    SDL.ShowOpenFileDialog(
+                        cb_install_mods,
+                        null,
+                        Program.sdl_window,
+                        ref filters[0],
+                        2,
+                        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                        true
+                    );
+                }
+            }
+
             ImGui.MenuItem("Import EFL Mod");
             ImGui.Separator();
 
@@ -60,6 +88,30 @@ internal static partial class ModManager {
         }
 
         ImGui.EndMenuBar();
+    }
+
+    private static void cb_install_mods(
+        void*  userdata,
+        byte** filelist,
+        int    filter
+    ) {
+        if (filelist == null) {
+            string error = Marshal.PtrToStringUTF8((nint)SDL.GetError())!;
+            Log.error(error);
+            return;
+        }
+
+        while (*filelist != null) {
+            string filepath = Marshal.PtrToStringUTF8((nint)(*filelist))!;
+
+            if (filepath.EndsWith(".manifest.json")) {
+                filepath = new FileInfo(filepath).Directory!.FullName;
+            }
+
+            install_mod(filepath);
+
+            filelist += 1;
+        }
     }
 
     private static List<string> get_args_for_play(FhGameId game, bool debug) {

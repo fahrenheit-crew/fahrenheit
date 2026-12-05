@@ -11,10 +11,6 @@ using ColumnFlags = Hexa.NET.ImGui.ImGuiTableColumnFlags;
 namespace Fahrenheit.Tools.ModManager;
 
 internal static partial class ModManager {
-    public static void show_mod_failures() {
-
-    }
-
     public static void render_modlist() {
         ImGui.Begin("Mods");
         render_mod_table();

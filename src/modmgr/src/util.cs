@@ -21,4 +21,17 @@ public static class ModManagerUtil {
 
         return size;
     }
+
+    public static void Copy(this DirectoryInfo source, DirectoryInfo destination) {
+        Directory.CreateDirectory(destination.FullName);
+
+        foreach (FileInfo file in source.GetFiles()) {
+            file.CopyTo(Path.Join(destination.FullName, file.Name), true);
+        }
+
+        foreach (DirectoryInfo sub_dir in source.GetDirectories()) {
+            DirectoryInfo sub_dest = new(Path.Join(destination.FullName, sub_dir.Name));
+            sub_dir.Copy(sub_dest);
+        }
+    }
 }

@@ -257,10 +257,10 @@ public sealed partial class FhSaves {
 
     private const int SLOTS_PER_SET = 101;
 
-    private static readonly string _sets_path_base;
-    private static readonly string _sets_path_default;
-    private static readonly string _sets_name_default = "default";
-    private static          string _sets_name_active; // The active set's name.
+    private static readonly string  _sets_path_base;
+    private static readonly string? _sets_path_default;
+    private static readonly string  _sets_name_default = "default";
+    private static          string  _sets_name_active; // The active set's name.
 
     private readonly Dictionary<string, FhSaveSet> _sets; // The available save sets.
     private readonly Dictionary<string, FhSaveUi>  _ui;   // The available save user interfaces.
@@ -270,9 +270,12 @@ public sealed partial class FhSaves {
     private readonly HashSet<int> _slots; // The slots occupied in the active set.
 
     static FhSaves() {
-        _sets_path_base    = Path.Join(FhEnvironment.Finder.Saves.FullName, FhInternal.Hasher.SaveSetHash);
-        _sets_path_default = Path.Join(_sets_path_base, _sets_name_default, pal_get_save_subfolder());
-        _sets_name_active  = _sets_name_default;
+        _sets_path_base   = Path.Join(FhEnvironment.Finder.Saves.FullName, FhInternal.Hasher.SaveSetHash);
+        _sets_name_active = _sets_name_default;
+
+        if (FhGlobal.game_id is not FhGameId.NULL) {
+            _sets_path_default = Path.Join(_sets_path_base, _sets_name_default, pal_get_save_subfolder());
+        }
     }
 
     public FhSaves() {
@@ -295,6 +298,9 @@ public sealed partial class FhSaves {
     ///     Ensures the default save set exists.
     /// </summary>
     private void _sets_create_default() {
+        if (_sets_path_default == null)
+            return;
+
         _ = Directory.CreateDirectory(_sets_path_default);
     }
 

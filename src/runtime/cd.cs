@@ -49,15 +49,15 @@ public unsafe sealed class FhCdInterfaceModule : FhModule {
     /* [fkelava 27/01/26 17:14]
      * We shorten this function compared to the base game.
      *
-     * FFX.exe+36D77A (in `check_ex_file_size`):
+     * In `check_ex_file_size`:
      * > if (DAT_01128ab8 == 0) {
      * >     return 0;
      * > }
      *
-     * FFX.exe+36CD04 (in `CdEnvInit`):
+     * In `CdEnvInit`:
      * > DAT_01128ab8 = hdd_install_check(DAT_01128ae4);
      *
-     * FFX.exe+379373 (in `hdd_install_check`):
+     * In `hdd_install_check`:
      * > dbgPrintf("ffx_hddmode=%d  hdd_tbl_cnt=%d\n",(int)ffx_hddmode,hdd_tbl_cnt);
      * > return hdd_tbl_cnt;
      *
@@ -70,27 +70,13 @@ public unsafe sealed class FhCdInterfaceModule : FhModule {
     }
 
     /* [fkelava 27/01/26 19:04]
-     * FFX.exe+642957 (in `CDfileSize_PC`):
-     * > if (pCVar1->ptr_cdrom_fnd != 0 && FUN_00a42c00(iVar3 + param_1) != 0))
-     * > && (cd_read.module != [ 0xE, 0x10, 0x1A, 0x1C, 0x1D, 0x1E, 0x1F, 0x20, 0x21, 0x22, 0x28, 0x29 ])
-     * > || (CDfileSize_CD_EX(param_1) == -1)
-     * > {
-     * >     iVar4 = sceOpen(iVar3,1);
-     * >     if (iVar4 == 0) {
-     * >         dbgPrintf("BUZZ: CDfileSize_PC: MISSING? [%s]\n",iVar3);
-     * >         return 0;
-     * >     }
-     * >     iVar3 = sceFileSize(iVar4);
-     * >     uVar2 = (iVar3 + 0xf >> 0x1f & 0xfU) + iVar3 + 0xf & 0xfffffff0;
-     * >     sceClose(iVar4);
-     * > }
+     * See `CDfileSize_PC`. If `GetCD()->module` is not 0xE, 0x10, 0x1A, 0x1C-0x1F, 0x20-0x22, or 0x28-0x29,
+     * execution goes to `CDfileSize_CD_EX`. It looks up the fixed values in `sizetbl.vita.bin`.
      *
-     * `CDfileSize_CD_EX` looks up the fixed values in `sizetbl.vita.bin`. Our goal is to avoid it,
-     * or rather that execution falls through to `sceOpen`/`sceFileSize`. These functions call Phyre's
-     * PStreamFile constructor, which is hooked by EFL to return users' modded files on disk when
-     * needed. The resulting FS I/O returns the correct size of the modded file.
+     * Our goal is to force execution to fall through to `sceOpen`/`sceFileSize`. These are hooked by EFL to
+     * return users' modded files on disk. The resulting FS I/O returns the correct size of the modded file.
      *
-     * So we set the module to always meet the conditional and restore it after the function call.
+     * So we force `GetCD()->module` to zero and restore it after the function call.
      */
 
     [UnmanagedCallConv(CallConvs = [ typeof(CallConvCdecl) ] )]

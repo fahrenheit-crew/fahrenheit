@@ -46,4 +46,14 @@ Do not modify or unload it. See `src/stage0/inc/dbgshim/README.md`, `src/stage1/
         <Copy SourceFiles="$(NetHostInc);$(NetHostLibStatic)" DestinationFolder="$(DestDirSetup)" />
         <Copy SourceFiles="$(NetHostDll)" DestinationFolder="$(_FhOutDirBin)" />
     </Target>
+
+    <Target Name="__FhCopyDistLicenses" BeforeTargets="Build">
+        <PropertyGroup>
+            <_FhLicense>$(_FhRootDir)/COPYING;$(_FhRootDir)/COPYING.LESSER</_FhLicense>
+            <_FhLicenseThirdParty>$(_FhRootDir)/THIRD-PARTY-NOTICES.md</_FhLicenseThirdParty>
+        </PropertyGroup>
+
+        <Copy SourceFiles="$(_FhLicense);$(_FhLicenseThirdParty)" DestinationFolder="$(_FhOutDir)" />
+    </Target>
+
 </Project>

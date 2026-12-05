@@ -37,17 +37,15 @@ internal static class FhEnvironment {
     internal static readonly string[]     LoadOrder;
     internal static readonly FhModPaths[] ModPaths;
     internal static readonly FhManifest[] Manifests;
-    internal static readonly bool         LargeAddressAware;
 
     static FhEnvironment() {
         // ExceptionHandling.SetFatalErrorHandler(FhExceptionHandler.eh_fatal); // Uncomment when added in .NET 11/12.
 
-        Finder            = new();
-        BaseAddr          = NativeLibrary.GetMainProgramHandle();
-        LoadOrder         = _init_load_order();
-        ModPaths          = _init_mod_paths();
-        Manifests         = _init_manifests();
-        LargeAddressAware = _init_laa();
+        Finder    = new();
+        BaseAddr  = NativeLibrary.GetMainProgramHandle();
+        LoadOrder = _init_load_order();
+        ModPaths  = _init_mod_paths();
+        Manifests = _init_manifests();
     }
 
     /* [fkelava 25/4/24 18:47]
@@ -93,6 +91,13 @@ internal static class FhEnvironment {
     ///     Reads the load order for this session from disk.
     /// </summary>
     private static string[] _init_load_order() {
+        /* [fkelava 05/12/26 00:55]
+         * In an out-of-process scenario, there is nothing to load.
+         * This suppresses the manifest loading, path generation, etc.
+         */
+        if (FhGlobal.game_id is FhGameId.NULL)
+            return [];
+
         try {
             string load_order_path = Path.Join(Finder.Mods.FullName, "loadorder");
             return [ .. File.ReadAllLines(load_order_path), "fhr" ];
@@ -137,15 +142,6 @@ internal static class FhEnvironment {
         }
 
         return result;
-    }
-
-    /// <summary>
-    ///     Probes whether the game binary has an extended, 4GB address space.
-    /// </summary>
-    private static bool _init_laa() {
-        IMAGE_FILE_HEADER image_header = FhUtil.get_at<IMAGE_FILE_HEADER>(0x15C);
-
-        return (image_header.Characteristics & IMAGE.IMAGE_FILE_LARGE_ADDRESS_AWARE) == IMAGE.IMAGE_FILE_LARGE_ADDRESS_AWARE;
     }
 }
 

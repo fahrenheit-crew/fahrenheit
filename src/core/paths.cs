@@ -46,8 +46,17 @@ internal sealed class FhFinder {
     internal readonly DirectoryInfo Saves;
 
     internal FhFinder() {
-        // Stage 1 sets up APPCONTEXT_BASEDIRECTORY for us to retrieve here.
-        string path_fh_bin  = AppContext.BaseDirectory;
+        /* [fkelava 05/12/26 13:18]
+         * Stage 1 sets up APPCONTEXT_BASEDIRECTORY for us to retrieve here.
+         *
+         * In an out of process scenario, AppContext.BaseDirectory comes with a trailing dir separator.
+         * Directory.GetParent won't do its job properly unless it's trimmed.
+         *
+         * See https://learn.microsoft.com/en-us/dotnet/api/system.io.directory.getparent?view=net-10.0
+         * > The string returned by this method consists of all characters in the path up to,
+         * > but not including, the last DirectorySeparatorChar or AltDirectorySeparatorChar.
+         */
+        string path_fh_bin  = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
         string path_fh_base = Directory.GetParent(path_fh_bin)!.FullName;
 
         DateTimeOffset dt              = TimeProvider.System.GetUtcNow();

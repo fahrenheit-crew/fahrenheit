@@ -12,7 +12,7 @@ We offer **no support**, and provide **no guarantee of functionality** for any o
 >
 > Thus, any modified binaries will naturally cause errors that we **cannot** and **will not** fix.
 
-## Identifying Fahrenheit versions
+## Fahrenheit versioning and support
 Fahrenheit follows a modified [semantic versioning](https://semver.org/) scheme as follows:
 
 `{GAME_VERSION}.{API_LEVEL}.{HOTFIX}`
@@ -43,9 +43,9 @@ Support is typically only provided for the latest Fahrenheit and game version. W
 
 ✔ **Always** specify all mods and third-party tools you use when reporting an issue.
 
-❌ **Never** report issues for customized game versions. We will not provide support.
+✔ **Always** read the [error reporting guide](guide-error-reporting.md) and provide crash dumps and logs.
 
-❌ **Never** report issues for customized Fahrenheit versions. We will not provide support.
+❌ **Never** report issues for customized game or Fahrenheit versions. We will not provide support.
 
 ### For users
 ✔ **Always** carefully read the modder's instructions on which Fahrenheit version(s) is/are supported, and follow it precisely.
@@ -62,6 +62,4 @@ Support is typically only provided for the latest Fahrenheit and game version. W
 
 ✔ **Always** reach out when you have issues updating your mod, concerns about API deprecation, or a feature request.
 
-❌ **Never** distribute or rely on customized forks to get around API deprecation.
-
-❌ **Never** rely on internal API or details. It is subject to change without notice.
+❌ **Never** rely on internal API or details, or customized forks.

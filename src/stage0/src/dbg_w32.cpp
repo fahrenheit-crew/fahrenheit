@@ -25,7 +25,7 @@
 #include <pathcch.h>
 
 inline wchar_t g_path_dir_cache[MAX_PATH] = { 0 }; // The full path to the 'cache' directory, used to store symbols.
-inline wchar_t g_path_dir_crash[MAX_PATH] = { 0 }; // The full path to the 'crash' directory, used to store core dumps.
+inline wchar_t g_path_dir_crash[MAX_PATH] = { 0 }; // The full path to the 'crash' directory, used to store crash dumps.
 
 inline std::vector<S0_FRAME_DATA> g_frames; // The frames on the stack at the time of exception.
 
@@ -119,6 +119,7 @@ static S0_FRAME_DATA s0_dbg_w32_stack_frame(
 
     /* [fkelava 16/09/26 18:57]
      * This struct is not documented anywhere.
+     *
      * It is a SYMBOL_INFOW whose symbol name buffer is of size MAX_SYM_NAME, for ease of use.
      * https://learn.microsoft.com/en-us/windows/win32/api/dbghelp/ns-dbghelp-symbol_infow
      */
@@ -153,12 +154,42 @@ static S0_FRAME_DATA s0_dbg_w32_stack_frame(
     return frame;
 }
 
+// Writes a line to the crash log. Only available in the exception handler.
+static void s0_dbg_w32_write_log(
+    HANDLE  h_crash_log, // A handle to the crash log file.
+    LPCWSTR ptr_string   // The string to write into the crash log.
+) {
+    fwprintf_s(stdout, L"%s", ptr_string);
+
+    DWORD bytes_written;
+    if (!WriteFile(
+        h_crash_log,
+        ptr_string,
+        lstrlenW(ptr_string) * sizeof(wchar_t),
+        &bytes_written,
+        nullptr
+    )) {
+        fwprintf_s(stderr, L"[!] WriteFile(h_crash_log) failed with code 0x%X.\n", GetLastError());
+        return;
+    }
+}
+
 // Prints the register state at the time an exception was caught.
 static void s0_dbg_w32_print_context(
-    CONTEXT* ptr_context // A pointer to the faulting thread's context.
+    HANDLE   h_crash_log, // A handle to the crash log file.
+    CONTEXT* ptr_context  // A pointer to the faulting thread's context.
 ) {
-    fwprintf_s(
-        stdout,
+    s0_dbg_w32_write_log(
+        h_crash_log,
+        L"\n---- EXCEPTION CONTEXT ----\n"
+    );
+
+    wchar_t regs_1[256] = { 0 };
+    wchar_t regs_2[256] = { 0 };
+    wchar_t regs_3[256] = { 0 };
+
+    swprintf_s(
+        regs_1,
         L"eax=%08X ebx=%08X ecx=%08X edx=%08X\n",
         ptr_context->Eax,
         ptr_context->Ebx,
@@ -166,8 +197,8 @@ static void s0_dbg_w32_print_context(
         ptr_context->Edx
     );
 
-    fwprintf_s(
-        stdout,
+    swprintf_s(
+        regs_2,
         L"esi=%08X edi=%08X ebp=%08X eip=%08X esp=%08X\n",
         ptr_context->Esi,
         ptr_context->Edi,
@@ -176,8 +207,8 @@ static void s0_dbg_w32_print_context(
         ptr_context->Esp
     );
 
-    fwprintf_s(
-        stdout,
+    swprintf_s(
+        regs_3,
         L" cs=    %04hX  ds=    %04hX  es=    %04hX  fs=    %04hX  gs=    %04hX ss=    %04hX efl=%04hX\n",
         ptr_context->SegCs,
         ptr_context->SegDs,
@@ -187,12 +218,49 @@ static void s0_dbg_w32_print_context(
         ptr_context->SegSs,
         ptr_context->EFlags
     );
+
+    s0_dbg_w32_write_log(h_crash_log, regs_1);
+    s0_dbg_w32_write_log(h_crash_log, regs_2);
+    s0_dbg_w32_write_log(h_crash_log, regs_3);
 }
 
 // Prints the stack trace with any available data we have.
-static void s0_dbg_w32_print_stack_trace() {
+static void s0_dbg_w32_print_stack_trace(
+    HANDLE h_crash_log // A handle to the crash log file.
+) {
+    s0_dbg_w32_write_log(
+        h_crash_log,
+        L"\n---- STACK TRACE ----\n"
+    );
+
     for (const S0_FRAME_DATA& frame : g_frames) {
-        fwprintf_s(stdout, L"%s", frame.frame_name);
+        s0_dbg_w32_write_log(h_crash_log, frame.frame_name);
+    }
+}
+
+// Prints all modules loaded into the process at fault time.
+static void s0_dbg_w32_print_modules(
+    HANDLE h_crash_log // A handle to the crash log file.
+) {
+    s0_dbg_w32_write_log(
+        h_crash_log,
+        L"\n---- LOADED MODULES ----\n"
+    );
+
+    wchar_t temp[1024] = { 0 };
+
+    for (const auto& module : g_modules) {
+        RtlSecureZeroMemory(temp, sizeof(temp));
+
+        swprintf_s(
+            temp,
+            L"[0x%p:0x%-8X] | %s\n",
+            module.second.module_base,
+            module.second.module_size,
+            module.second.module_name
+        );
+
+        s0_dbg_w32_write_log(h_crash_log, temp);
     }
 }
 
@@ -234,23 +302,21 @@ static void s0_dbg_w32_stack_walk(
     }
 }
 
-// Writes a core dump to disk.
-static void s0_dbg_w32_create_dump(
-    HANDLE            h_process,           // The handle to the process being dumped.
-    DWORD             id_process,          // The ID of the process being dumped.
-    DWORD             id_thread,           // The ID of the faulting thread in the process being dumped.
-    CONTEXT*          ptr_context,         // A pointer to the context of the faulting thread.
-    EXCEPTION_RECORD* ptr_exception_record // A pointer to the record of the exception bringing the process down.
+// Prepares the crash dump and log files for EH to write into.
+static bool s0_dbg_w32_create_files(
+    HANDLE& handle_crash_dump, // [out] If successful, a handle to the crash dump file.
+    HANDLE& handle_crash_log   // [out] If successful, a handle to the crash log file.
 ) {
-    wchar_t crash_dump_name[128     ] = { 0 };
-    wchar_t crash_dump_path[MAX_PATH] = { 0 };
+    wchar_t crash_name     [128]      = { 0 };
+    wchar_t path_crash_dump[MAX_PATH] = { 0 };
+    wchar_t path_crash_log [MAX_PATH] = { 0 };
 
     SYSTEMTIME time = { 0 };
     GetSystemTime(&time);
 
     swprintf_s(
-        crash_dump_name,
-        L"\\%02hu%02hu%02hu_%02hu%02hu%02hu.dmp",
+        crash_name,
+        L"%02hu%02hu%02hu_%02hu%02hu%02hu",
         time.wDay,
         time.wMonth,
         time.wYear,
@@ -259,26 +325,68 @@ static void s0_dbg_w32_create_dump(
         time.wSecond
     );
 
-    if (FAILED(PathCchAppendEx(crash_dump_path, MAX_PATH, g_path_dir_crash, PATHCCH_NONE)) ||
-        FAILED(PathCchAppendEx(crash_dump_path, MAX_PATH, crash_dump_name , PATHCCH_NONE))
+    if (FAILED(PathCchAppendEx    (path_crash_dump, MAX_PATH, g_path_dir_crash, PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx    (path_crash_dump, MAX_PATH, crash_name,       PATHCCH_NONE)) ||
+        FAILED(PathCchAddExtension(path_crash_dump, MAX_PATH, L".dmp"))
     ) {
-        fwprintf_s(stderr, L"[!] PathCchAppendEx() failed.\n");
-        return;
+        fwprintf_s(stderr, L"[!] PathCchAppendEx(path_crash_dump) failed.\n");
+        return false;
     }
 
-    HANDLE dump_handle = CreateFileW(
-        crash_dump_path,
+    if (FAILED(PathCchAppendEx    (path_crash_log, MAX_PATH, g_path_dir_crash, PATHCCH_NONE)) ||
+        FAILED(PathCchAppendEx    (path_crash_log, MAX_PATH, crash_name,       PATHCCH_NONE)) ||
+        FAILED(PathCchAddExtension(path_crash_log, MAX_PATH, L".log"))
+    ) {
+        fwprintf_s(stderr, L"[!] PathCchAppendEx(path_crash_log) failed.\n");
+        return false;
+    }
+
+    handle_crash_dump = CreateFileW(
+        path_crash_dump,
         GENERIC_READ | GENERIC_WRITE,
         0,
         nullptr,
         CREATE_ALWAYS,
         FILE_ATTRIBUTE_NORMAL,
-        nullptr);
+        nullptr
+    );
 
-    if (dump_handle == nullptr || dump_handle == INVALID_HANDLE_VALUE) {
-        fwprintf_s(stderr, L"Failed to open a file to write the core dump to.\n");
-        return;
+    if (handle_crash_dump == nullptr || handle_crash_dump == INVALID_HANDLE_VALUE) {
+        fwprintf_s(stderr, L"Failed to open crash dump file with error code 0x%X.\n", GetLastError());
+        return false;
     }
+
+    handle_crash_log = CreateFileW(
+        path_crash_log,
+        GENERIC_READ | GENERIC_WRITE,
+        0,
+        nullptr,
+        CREATE_ALWAYS,
+        FILE_ATTRIBUTE_NORMAL,
+        nullptr
+    );
+
+    if (handle_crash_log == nullptr || handle_crash_log == INVALID_HANDLE_VALUE) {
+        fwprintf_s(stderr, L"Failed to open crash log file with error code 0x%X.\n", GetLastError());
+        return false;
+    }
+
+    fwprintf_s(stdout, L"Crash dump will be written to %s.\n", path_crash_dump);
+    fwprintf_s(stdout, L"Crash log will be written to %s.\n",  path_crash_log);
+    return true;
+}
+
+// Writes a crash dump to disk.
+static void s0_dbg_w32_create_dump(
+    HANDLE            h_process,           // The handle to the process being dumped.
+    HANDLE            h_crash_dump,        // The handle to the crash dump file.
+    HANDLE            h_crash_log,         // The handle to the crash log file.
+    DWORD             id_process,          // The ID of the process being dumped.
+    DWORD             id_thread,           // The ID of the faulting thread in the process being dumped.
+    CONTEXT*          ptr_context,         // A pointer to the context of the faulting thread.
+    EXCEPTION_RECORD* ptr_exception_record // A pointer to the record of the exception bringing the process down.
+) {
+    s0_dbg_w32_write_log(h_crash_log, L"\n---- CRASH DUMP ----\n");
 
     MINIDUMP_TYPE dump_type = (MINIDUMP_TYPE)(
         MiniDumpNormal
@@ -317,24 +425,22 @@ static void s0_dbg_w32_create_dump(
     info_dump_exception.ExceptionPointers = &exception_pointers;
     info_dump_exception.ClientPointers    = FALSE;
 
-    fwprintf_s(stderr, L"Core dump in progress. Please wait.\n");
+    s0_dbg_w32_write_log(h_crash_log, L"Crash dump in progress. Please wait.\n");
 
     if (!MiniDumpWriteDump(
         h_process,
         id_process,
-        dump_handle,
+        h_crash_dump,
         dump_type,
         &info_dump_exception,
         nullptr,
         nullptr
     )) {
-        fwprintf_s(stderr, L"Core dump failed.\n");
+        s0_dbg_w32_write_log(h_crash_log, L"Crash dump failed.\n");
     }
     else {
-        fwprintf_s(stdout, L"Core dump written to %s.\n", crash_dump_path);
+        s0_dbg_w32_write_log(h_crash_log, L"Crash dump succeeded.\n");
     }
-
-    CloseHandle(dump_handle);
 }
 
 // Returns whether to treat exception as fatal or not.
@@ -414,29 +520,44 @@ static DWORD s0_dbg_w32_exception(
             return DBG_EXCEPTION_NOT_HANDLED;
         }
 
-        fwprintf_s(stdout, L"\n---- EXCEPTION CONTEXT ----\n");
-
-        s0_dbg_w32_print_context(&faulting_thread_context);
-
-        fwprintf_s(stdout, L"\n---- CORE DUMP ----\n");
-
         /* [fkelava 13/09/26 13:49]
          * https://learn.microsoft.com/en-us/windows/win32/api/dbghelp/nf-dbghelp-stackwalk64
          * > This context may be modified, so do not pass a context record that should not be modified.
          *
-         * The stack walk will modify the context, so we must do that last.
+         * The stack walk will modify the context. We therefore make a copy for other activities.
          */
+        CONTEXT copy_context = { 0 };
+        errno_t copy_errno   = memcpy_s(&copy_context, sizeof(CONTEXT), &faulting_thread_context, sizeof(CONTEXT));
+
+        if (copy_errno != 0) {
+            fwprintf_s(stderr, L"[!] Failed to copy thread context with code 0x%X.\n", copy_errno);
+            return DBG_EXCEPTION_NOT_HANDLED;
+        }
+
+        HANDLE h_crash_dump;
+        HANDLE h_crash_log;
+
+        if (!s0_dbg_w32_create_files(h_crash_dump, h_crash_log)) {
+            fwprintf_s(stderr, L"[!] Failed to open crash dump and log files. Aborting.\n");
+            return DBG_EXCEPTION_NOT_HANDLED;
+        }
+
+        s0_dbg_w32_print_context(
+            h_crash_log,
+            &copy_context
+        );
+
         s0_dbg_w32_create_dump(
             h_process,
+            h_crash_dump,
+            h_crash_log,
             id_process,
             id_thread,
-            &faulting_thread_context,
+            &copy_context,
             &ptr_info_exception->ExceptionRecord
         );
 
         g_frames.clear();
-
-        fwprintf_s(stdout, L"\n---- STACK TRACE ----\n");
 
         s0_dbg_w32_stack_walk(
             h_process,
@@ -449,7 +570,12 @@ static DWORD s0_dbg_w32_exception(
             id_thread
         );
 
-        s0_dbg_w32_print_stack_trace();
+        s0_dbg_w32_print_stack_trace(h_crash_log);
+        s0_dbg_w32_print_modules    (h_crash_log);
+
+        if (!CloseHandle(h_crash_dump) || !CloseHandle(h_crash_log)) {
+            fwprintf_s(stderr, L"[!] Failed to close crash dump and log files with error code 0x%X.\n", GetLastError());
+        }
 
         return DBG_EXCEPTION_NOT_HANDLED;
     }

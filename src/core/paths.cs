@@ -12,7 +12,8 @@ internal sealed record FhModulePaths(
     string        GlobalStatePath,
     string        GlobalConfigPath,
     string        LocalConfigPath,
-    DirectoryInfo LangDir);
+    DirectoryInfo LangDir
+);
 
 /// <summary>
 ///     Provides access to a mod's essential files and directories.
@@ -22,7 +23,8 @@ public sealed record FhModPaths(
     DirectoryInfo ModDir,
     DirectoryInfo ResourcesDir,
     DirectoryInfo EflDir,
-    DirectoryInfo LangDir);
+    DirectoryInfo LangDir
+);
 
 /// <summary>
 ///     Resolves the paths of directories and files required by the framework.
@@ -136,6 +138,6 @@ internal sealed class FhFinder {
             GlobalConfigPath: path_cfg_global,
             LocalConfigPath:  path_cfg_local,
             LangDir:          Directory.CreateDirectory(path_dir_lang)
-            );
+        );
     }
 }

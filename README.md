@@ -30,12 +30,12 @@ Also check out:
 - The [Archipelago](https://github.com/FFX-AP/Archipelago-FFX-Client/wiki) mod.
 
 ## License
-Fahrenheit source code is licensed under the [LGPL 3.0 or later](https://github.com/fahrenheit-crew/fahrenheit/blob/main/COPYING.LESSER) license.
+Fahrenheit is licensed under the [LGPL 3.0 or later](https://github.com/fahrenheit-crew/fahrenheit/blob/main/COPYING.LESSER) license, with one exception.
 
-Assets (the contents of the ``assets`` folder) may be used in forks of Fahrenheit, but _not_ for any other purpose!
+The contents of the `assets` folder are, unless stated otherwise, for the sole use or representation
+of the Fahrenheit project. All rights to them are reserved. They may not be used to represent forks or other projects.
 
-For third-party code license notices, please see
-[THIRD-PARTY-NOTICES](https://github.com/fahrenheit-crew/fahrenheit/blob/main/THIRD-PARTY-NOTICES).
+For third-party code license notices, see [THIRD-PARTY-NOTICES](https://github.com/fahrenheit-crew/fahrenheit/blob/main/THIRD-PARTY-NOTICES.md).
 
 ## Disclaimers
 Fahrenheit does not accept contributions (issues or PRs) generated with or assisted by AI.
@@ -43,3 +43,13 @@ We may decline such contributions at any time without further explanation.
 
 You are welcome to open issues and PRs without such assistance, regardless of your technical ability
 or ability to speak English. We are willing to assist you in reporting problems, creating feature requests, or making contributions.
+
+---
+
+##### FINAL FANTASY X|X-2 HD Remaster © 2001, 2003, 2019 SQUARE ENIX CO., LTD. All Rights Reserved.
+
+##### CHARACTER DESIGN: TETSUYA NOMURA
+
+##### LOGO ILLUSTRATION: © 2001, 2003 YOSHITAKA AMANO
+
+##### We are not affiliated with SQUARE ENIX CO., LTD. in any way.

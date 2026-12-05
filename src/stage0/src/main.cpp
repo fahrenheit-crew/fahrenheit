@@ -25,7 +25,7 @@
 #include <detours/detours.h>
 
 inline wchar_t g_path_dir_cache[MAX_PATH] = { 0 }; // The full path to the 'cache' directory, used to store symbols.
-inline wchar_t g_path_dir_crash[MAX_PATH] = { 0 }; // The full path to the 'crash' directory, used to store core dumps.
+inline wchar_t g_path_dir_crash[MAX_PATH] = { 0 }; // The full path to the 'crash' directory, used to store crash dumps.
 
 static wchar_t g_target     [MAX_PATH] = { 0 }; // The path to the target binary.
 static wchar_t g_args_target[1024]     = { 0 }; // The command-line arguments to pass to the target.
@@ -394,7 +394,7 @@ int __cdecl wmain(
     if (exit_code != 0) {
         fwprintf_s(stdout, L"\n");
         fwprintf_s(stdout, L"Process exited with code 0x%X.\n", exit_code);
-        fwprintf_s(stdout, L"If reporting an issue, please include the core dump (*.dmp) from the location mentioned above.\n");
+        fwprintf_s(stdout, L"If reporting an issue, please include the crash dump (*.dmp) from the location mentioned above.\n");
     }
 
     return exit_code;

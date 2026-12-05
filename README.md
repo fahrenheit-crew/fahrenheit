@@ -44,6 +44,8 @@ We may decline such contributions at any time without further explanation.
 You are welcome to open issues and PRs without such assistance, regardless of your technical ability
 or ability to speak English. We are willing to assist you in reporting problems, creating feature requests, or making contributions.
 
+---
+
 ##### FINAL FANTASY X|X-2 HD Remaster © 2001, 2003, 2019 SQUARE ENIX CO., LTD. All Rights Reserved.
 
 ##### CHARACTER DESIGN: TETSUYA NOMURA

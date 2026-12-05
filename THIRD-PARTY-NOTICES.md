@@ -13,6 +13,13 @@ https://github.com/fahrenheit-crew/fahrenheit/blob/main/THIRD-PARTY-NOTICES.md.
 ## Noto Sans
 The Noto Sans font family is used as our primary font in ImGui displays.
 
+This covers the files:
+- `assets\NotoSansJP-Regular.ttf`
+- `assets\NotoSansKR-Regular.ttf`
+- `assets\NotoSans-Regular.ttf`
+- `assets\NotoSansSC-Regular.ttf`
+- `assets\NotoSansTC-Regular.ttf`
+
 https://github.com/notofonts/latin-greek-cyrillic/blob/main/OFL.txt
 ```
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)

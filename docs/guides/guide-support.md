@@ -36,7 +36,9 @@ The minor version (the "API level") **is not reset** when the game version chang
 
 Support is typically only provided for the latest Fahrenheit and game version. We do not backport fixes except in exceptional circumstances.
 
-## For everyone
+## Reporting issues
+
+### For everyone
 ✔ **Always** specify the precise Fahrenheit version when reporting an issue.
 
 ✔ **Always** specify all mods and third-party tools you use when reporting an issue.
@@ -45,7 +47,7 @@ Support is typically only provided for the latest Fahrenheit and game version. W
 
 ❌ **Never** report issues for customized Fahrenheit versions. We will not provide support.
 
-## For users
+### For users
 ✔ **Always** carefully read the modder's instructions on which Fahrenheit version(s) is/are supported, and follow it precisely.
 
 > [!TIP]
@@ -53,7 +55,7 @@ Support is typically only provided for the latest Fahrenheit and game version. W
 >
 > Thus, you can always continue enjoying your existing setups while you wait for mods to be updated.
 
-## For modders
+### For modders
 ✔ **Always** clearly inform users which Fahrenheit version(s) your mod supports.
 
 ✔ **Always** check the Fahrenheit release notes to determine whether any API changes affect your mod.

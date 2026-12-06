@@ -40,6 +40,9 @@ You **must not** use this switch in production.
 > This mode may be removed or altered in the future without advance warning.
 
 ## Reporting issues
+Issues can be reported in the {TBD} channel in the [Cid's Salvage Ship](https://discord.gg/AGx2grw9nD) Discord. 
+
+We prefer that you do not file GitHub issues in advance. We will file one if we determine the issue merits it.
 
 ### For everyone
 ✔ **Always** specify the precise Fahrenheit version when reporting an issue.

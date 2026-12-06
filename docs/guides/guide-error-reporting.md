@@ -44,6 +44,9 @@ Issues can be reported in the {TBD} channel in the [Cid's Salvage Ship](https://
 
 We prefer that you do not file GitHub issues in advance. We will file one if we determine the issue merits it.
 
+Please read the [support and versioning guide](guide-support.md) to see whether something 
+is reasonably expected to work depending on your Fahrenheit version.
+
 ### For everyone
 ✔ **Always** specify the precise Fahrenheit version when reporting an issue.
 

@@ -63,12 +63,6 @@ internal static unsafe partial class FhPInvoke {
     [LibraryImport("kernel32.dll", EntryPoint = "GetModuleHandleW", StringMarshalling = StringMarshalling.Utf16)]
     internal static partial nint GetModuleHandle(string? lpModuleName);
 
-    /// <summary>
-    ///     Determines whether the calling process is being debugged by a user-mode debugger.
-    /// </summary>
-    [LibraryImport("kernel32.dll", EntryPoint = "IsDebuggerPresent")]
-    internal static partial BOOL IsDebuggerPresent();
-
 #if DEBUG
     private const string hook_lib_name = "minhook.x32d.dll";
 #else

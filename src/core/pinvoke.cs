@@ -28,10 +28,10 @@ internal static unsafe partial class FhPInvoke {
     }
 
     [LibraryImport("fhstage1.dll")]
-    internal static partial void s1_dbg_link_set_load_cb  (delegate* unmanaged[Stdcall]<DBG_MODULE_LOAD*,   void> fnptr_cb);
+    internal static partial int s1_dbg_link_set_load_cb  (delegate* unmanaged[Stdcall]<DBG_MODULE_LOAD*,   void> fnptr_cb);
 
     [LibraryImport("fhstage1.dll")]
-    internal static partial void s1_dbg_link_set_unload_cb(delegate* unmanaged[Stdcall]<DBG_MODULE_UNLOAD*, void> fnptr_cb);
+    internal static partial int s1_dbg_link_set_unload_cb(delegate* unmanaged[Stdcall]<DBG_MODULE_UNLOAD*, void> fnptr_cb);
 
     /* [fkelava 07/05/26 17:10]
      * https://github.com/TsudaKageyu/minhook/blob/master/include/MinHook.h
@@ -62,6 +62,12 @@ internal static unsafe partial class FhPInvoke {
     /// </summary>
     [LibraryImport("kernel32.dll", EntryPoint = "GetModuleHandleW", StringMarshalling = StringMarshalling.Utf16)]
     internal static partial nint GetModuleHandle(string? lpModuleName);
+
+    /// <summary>
+    ///     Determines whether the calling process is being debugged by a user-mode debugger.
+    /// </summary>
+    [LibraryImport("kernel32.dll", EntryPoint = "IsDebuggerPresent")]
+    internal static partial BOOL IsDebuggerPresent();
 
 #if DEBUG
     private const string hook_lib_name = "minhook.x32d.dll";

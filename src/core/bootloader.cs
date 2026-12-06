@@ -37,8 +37,9 @@ internal static class FhEnvironment {
     internal static readonly string[]     LoadOrder;
     internal static readonly FhModPaths[] ModPaths;
     internal static readonly FhManifest[] Manifests;
+    internal static readonly bool         ExtDebug;
 
-    static FhEnvironment() {
+    unsafe static FhEnvironment() {
         // ExceptionHandling.SetFatalErrorHandler(FhExceptionHandler.eh_fatal); // Uncomment when added in .NET 11/12.
 
         Finder    = new();
@@ -46,6 +47,8 @@ internal static class FhEnvironment {
         LoadOrder = _init_load_order();
         ModPaths  = _init_mod_paths();
         Manifests = _init_manifests();
+        ExtDebug  = FhPInvoke.s1_dbg_link_set_load_cb  (&FhCallLocation.s1_load)   != 0
+                 && FhPInvoke.s1_dbg_link_set_unload_cb(&FhCallLocation.s1_unload) != 0;
     }
 
     /* [fkelava 25/4/24 18:47]

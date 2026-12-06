@@ -1,6 +1,6 @@
-# Support and issue reporting guide
+# Support and versioning guide
 
-This guide elaborates on Fahrenheit's versioning, what you can expect support for, and how to report issues.
+This guide elaborates on Fahrenheit's versioning, and what you can expect support for.
 
 ## Supported game versions
 Fahrenheit only works with **genuine, original Steam copies** of the [Final Fantasy X/X-2 HD Remaster](https://store.steampowered.com/app/359870/).
@@ -36,30 +36,3 @@ The minor version (the "API level") **is not reset** when the game version chang
 
 Support is typically only provided for the latest Fahrenheit and game version. We do not backport fixes except in exceptional circumstances.
 
-## Reporting issues
-
-### For everyone
-✔ **Always** specify the precise Fahrenheit version when reporting an issue.
-
-✔ **Always** specify all mods and third-party tools you use when reporting an issue.
-
-✔ **Always** read the [error reporting guide](guide-error-reporting.md) and provide crash dumps and logs.
-
-❌ **Never** report issues for customized game or Fahrenheit versions. We will not provide support.
-
-### For users
-✔ **Always** carefully read the modder's instructions on which Fahrenheit version(s) is/are supported, and follow it precisely.
-
-> [!TIP]
-> Remember that you can have multiple installations of Fahrenheit on a system. They are all self-contained.
->
-> Thus, you can always continue enjoying your existing setups while you wait for mods to be updated.
-
-### For modders
-✔ **Always** clearly inform users which Fahrenheit version(s) your mod supports.
-
-✔ **Always** check the Fahrenheit release notes to determine whether any API changes affect your mod.
-
-✔ **Always** reach out when you have issues updating your mod, concerns about API deprecation, or a feature request.
-
-❌ **Never** rely on internal API or details, or customized forks.

@@ -77,6 +77,6 @@ Select `Fahrenheit.Stage0` as your startup project, then:
 - Click `Fahrenheit.Stage0 Debug Properties`.
 - Make sure `All Configurations` is set under `Configuration`.
 - Set `Working Directory` to `$(_FhOutDirBin)`.
-- Set `Command Arguments` to `{ABSOLUTE_PATH_TO_GAME_BINARY}` and optionally add `--extdbg` and `--wait`.
+- Set `Command Arguments` to the absolute path to the game binary and optionally add `--extdbg` and `--wait`.
 
 You can now use the play button in Visual Studio to launch.

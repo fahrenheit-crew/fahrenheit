@@ -22,7 +22,9 @@ To build them all:
 
 Errors relating to the 'Stage 0' and 'Stage 1' loader projects may be ignored.
 
-You can use a copy of the Stage 0 and Stage 1 loaders from the latest [release](https://github.com/fahrenheit-crew/fahrenheit/releases) on systems that cannot build them to compose a complete build.
+You can use a copy of the Stage 0 and Stage 1 loaders from the latest 
+[release](https://github.com/fahrenheit-crew/fahrenheit/releases) on 
+systems that cannot build them to compose a complete build.
 
 ## Full build prerequisites
 
@@ -54,14 +56,27 @@ Alternatively, `Build Solution` in the IDE performs everything for you.
 For a Debug build, change the `Configuration` parameter to `Debug`.
 
 ## Deploying/installing and debugging a local build
-
 To install/test your development build, in the folder in which you cloned Fahrenheit:
-- Navigate to ``artifacts\deploy``, then ``dbg`` or ``rel`` depending on build type (Debug or Release).
-- Create a ``mods`` directory if it does not exist.
-- Create an empty, extensionless file called `loadorder` in the `mods` directory.
-- In that file, add the mod IDs of mods you wish to load, each on their own line.
-- Open a terminal in ``bin``, then issue ``.\fhstage0.exe {ABSOLUTE_PATH_TO_GAME_BINARY}``.
-- Debugging can be performed from Visual Studio. Pass ``--extdbg`` and optionally ``--wait`` to Stage 0, attach to either ``fhstage0.exe`` or ``FFX.exe``,
+- Navigate to `artifacts\deploy`, then `dbg` or `rel` depending on build type (Debug or Release).
+- Open a terminal in `bin`, then issue `.\fhstage0.exe {ABSOLUTE_PATH_TO_GAME_BINARY}`.
+- Debugging can be performed from Visual Studio. Pass `--extdbg` and optionally `--wait` to Stage 0, attach to either `fhstage0.exe` or `FFX.exe`,
 and make sure to enable [mixed-mode debugging](https://learn.microsoft.com/en-us/visualstudio/debugger/how-to-debug-managed-and-native-code?view=vs-2022).
 
+To load mods:
+- Create a `mods` directory under `dbg` or `rel` if it does not exist.
+- Create an empty, extensionless file called `loadorder` in the `mods` directory.
+- In that file, add the mod IDs of mods you wish to load, each on their own line.
+
 Remember that `deploy/**` is not cleaned up automatically on rebuild. You may have to clean it yourself depending on the circumstances. 
+
+### Helpful tips
+A launch profile in Visual Studio can be used to speed this process up.
+
+Select `Fahrenheit.Stage0` as your startup project, then:
+- Click the arrow next to `Local Windows Debugger`.
+- Click `Fahrenheit.Stage0 Debug Properties`.
+- Make sure `All Configurations` is set under `Configuration`.
+- Set `Working Directory` to `$(_FhOutDirBin)`.
+- Set `Command Arguments` to `{ABSOLUTE_PATH_TO_GAME_BINARY}` and optionally add `--extdbg` and `--wait`.
+
+You can now use the play button in Visual Studio to launch.

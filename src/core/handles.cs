@@ -72,33 +72,60 @@ public readonly ref struct FhCallLocation {
 
     private readonly nint _ptr_target;
 
-    unsafe static FhCallLocation() {
-        FhPInvoke.s1_dbg_link_set_load_cb  (&s1_load);
-        FhPInvoke.s1_dbg_link_set_unload_cb(&s1_unload);
-    }
-
     /* [fkelava 11/10/26 22:05]
      * Callback invokes are serialized by Stage 1, so we only need
      * to lock with respect to `get_module_addr` and `get_export`.
      */
 
+    /// <summary>
+    ///     Processes a Stage 0/1 "DLL load" notification.
+    /// </summary>
     [UnmanagedCallersOnly(CallConvs = [ typeof(CallConvStdcall) ] )]
-    private unsafe static void s1_load(FhPInvoke.DBG_MODULE_LOAD* ptr_data_load) {
-        Interlocked.Increment(ref _lock);
-
+    internal unsafe static void s1_load(FhPInvoke.DBG_MODULE_LOAD* ptr_data_load) {
         // The char* cast is to call the null-terminated string ctor. ROS<char> ctor would copy the \0s.
-        string module_name = Path.GetFileName( new((char*) &ptr_data_load->module_name) );
-        nint   module_base = ptr_data_load->module_base;
+        string module_name = new((char*) &ptr_data_load->module_name);
+
+        module_load(ptr_data_load->module_base, ptr_data_load->module_size, module_name);
+    }
+
+    /// <summary>
+    ///     Processes a Stage 0/1 "DLL unload" notification.
+    /// </summary>
+    [UnmanagedCallersOnly(CallConvs = [ typeof(CallConvStdcall) ] )]
+    internal unsafe static void s1_unload(FhPInvoke.DBG_MODULE_UNLOAD* ptr_data_unload) {
+        module_unload(ptr_data_unload->dll_base);
+    }
+
+    /// <summary>
+    ///     Caches a module's details.
+    /// </summary>
+    /// <param name="module_base">The base address of the module.</param>
+    /// <param name="module_size">The size of the module.</param>
+    /// <param name="module_name">The absolute path or filename of the given module.</param>
+    internal unsafe static void module_load(
+        nint   module_base,
+        uint   module_size,
+        string module_name
+    ) {
+        Interlocked.Increment(ref _lock);
+        module_name = Path.GetFileName(module_name);
+
+        if (module_size == 0) {
+            module_size = _get_module_size((void*) module_base);
+        }
 
         _s_modules[module_name] = module_base;
-        _s_sizes  [module_base] = ptr_data_load->module_size;
+        _s_sizes  [module_base] = module_size;
         FhInternal.Log.Info($"Module cached: {module_name} @ 0x{module_base:X8}");
 
         Interlocked.Decrement(ref _lock);
     }
 
-    [UnmanagedCallersOnly(CallConvs = [ typeof(CallConvStdcall) ] )]
-    private unsafe static void s1_unload(FhPInvoke.DBG_MODULE_UNLOAD* ptr_data_unload) {
+    /// <summary>
+    ///     Purges a module's details from the cache, invalidating hook chains in that space.
+    /// </summary>
+    /// <param name="unloaded_module_base">The base address of the module.</param>
+    internal unsafe static void module_unload(nint unloaded_module_base) {
         Interlocked.Increment(ref _lock);
 
         /* [fkelava 13/10/26 13:05]
@@ -106,7 +133,6 @@ public readonly ref struct FhCallLocation {
          * > The only mutating methods which do not invalidate enumerators are Remove and Clear.
          */
 
-        nint unloaded_module_base = ptr_data_unload->dll_base;
         uint unloaded_module_size = 0;
 
         foreach ((string module_name, nint module_base) in _s_modules) {
@@ -149,14 +175,14 @@ public readonly ref struct FhCallLocation {
         string module_name = is_ffx ? "FFX.exe" : "FFX-2.exe";
         nint   offset      = is_ffx ? offset_x  : offset_x2;
 
-        _ptr_target = calc_addr(module_name, offset);
+        _ptr_target = _calc_addr(module_name, offset);
     }
 
     /// <summary>
     ///     Define a location of a named export in an external library.
     /// </summary>
     public FhCallLocation(string module_name, string fn_name) {
-        _ptr_target = calc_addr(module_name, fn_name);
+        _ptr_target = _calc_addr(module_name, fn_name);
     }
 
     /// <summary>
@@ -164,7 +190,7 @@ public readonly ref struct FhCallLocation {
     ///     or an unexported function in an external library.
     /// </summary>
     public FhCallLocation(string module_name, nint offset) {
-        _ptr_target = calc_addr(module_name, offset);
+        _ptr_target = _calc_addr(module_name, offset);
     }
 
     /// <summary>
@@ -186,10 +212,35 @@ public readonly ref struct FhCallLocation {
     /// </summary>
     /// <param name="module_name">The name of the module to get the address of.</param>
     /// <returns>The address of the specified module, or zero if it is not loaded.</returns>
-    private static nint get_module_addr(string module_name) {
+    private static nint _get_module_addr(string module_name) {
         return _lock == 0 && _s_modules.TryGetValue(module_name, out nint ptr_module)
             ? ptr_module
             : FhPInvoke.GetModuleHandle(module_name);
+    }
+
+    /// <summary>
+    ///     Determines the size of a given module from its base address.
+    /// </summary>
+    /// <param name="ptr_base">The base address of the module.</param>
+    /// <returns>The size of the given module, or zero if an error occurs.</returns>
+    private static unsafe uint _get_module_size(void* ptr_base) {
+        nuint size = 0;
+
+        while (true) {
+            void* ptr_current = (byte*) ptr_base + size;
+
+            MEMORY_BASIC_INFORMATION mem_info;
+            if (Windows.VirtualQuery(ptr_current, &mem_info, (nuint) sizeof(MEMORY_BASIC_INFORMATION)) == 0) {
+                throw new Exception($"VirtualQuery() failed with code 0x{Windows.GetLastError():X}.");
+            }
+
+            if (mem_info.AllocationBase != ptr_base)
+                break;
+
+            size += mem_info.RegionSize;
+        }
+
+        return uint.CreateChecked(size);
     }
 
     /// <summary>
@@ -199,7 +250,7 @@ public readonly ref struct FhCallLocation {
     /// <param name="export">The name of the exported symbol.</param>
     /// <param name="ptr_fn">A pointer to the export, or zero if it does not exist.</param>
     /// <returns>Whether the export exists.</returns>
-    private static bool get_export(nint module_addr, string export, out nint ptr_fn) {
+    private static bool _get_export(nint module_addr, string export, out nint ptr_fn) {
         if (_lock != 0) {
             return NativeLibrary.TryGetExport(module_addr, export, out ptr_fn);
         }
@@ -224,9 +275,9 @@ public readonly ref struct FhCallLocation {
     /// <param name="module_name">The name of the module to search.</param>
     /// <param name="export">The name of the exported symbol.</param>
     /// <returns>The export's address, or zero if the export or its module cannot be found.</returns>
-    private static nint calc_addr(string module_name, string export) {
-        nint module_addr = get_module_addr(module_name);
-        return module_addr != 0 && get_export(module_addr, export, out nint fn_addr)
+    private static nint _calc_addr(string module_name, string export) {
+        nint module_addr = _get_module_addr(module_name);
+        return module_addr != 0 && _get_export(module_addr, export, out nint fn_addr)
             ? fn_addr
             : 0;
     }
@@ -237,8 +288,8 @@ public readonly ref struct FhCallLocation {
     /// <param name="module_name">The name of the module the function is contained in.</param>
     /// <param name="offset">The offset at which the function is located in the target module.</param>
     /// <returns>The function's address, or zero if its module is not loaded.</returns>
-    private static nint calc_addr(string module_name, nint offset) {
-        nint module_addr = get_module_addr(module_name);
+    private static nint _calc_addr(string module_name, nint offset) {
+        nint module_addr = _get_module_addr(module_name);
         return module_addr != 0
             ? (module_addr + offset)
             : 0;

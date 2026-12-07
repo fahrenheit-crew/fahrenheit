@@ -47,46 +47,50 @@ static void s1_dbg_link_drain_queue() {
     }
 }
 
-void s1_dbg_link_set_load_cb(
+int s1_dbg_link_set_load_cb(
     fn_s1_load fnptr_cb // A pointer to the callback to invoke.
 ) {
     if (g_lock_cb == nullptr || g_lock_cb == INVALID_HANDLE_VALUE) {
         fwprintf_s(stderr, L"[!] Load callbacks do not execute in --extdbg mode.\n");
-        return;
+        return 1;
     }
 
     if (WaitForSingleObject(g_lock_cb, INFINITE) != WAIT_OBJECT_0) {
         fwprintf_s(stderr, L"[!] WaitForSingleObject failed with code 0x%X.\n", GetLastError());
-        return;
+        return 1;
     }
 
     g_fnptr_load_cb = fnptr_cb;
 
     if (!SetEvent(g_lock_cb)) {
         fwprintf_s(stderr, L"SetEvent() failed with code 0x%X while setting load callback.\n", GetLastError());
-        return;
+        return 1;
     }
+
+    return 0;
 }
 
-void s1_dbg_link_set_unload_cb(
+int s1_dbg_link_set_unload_cb(
     fn_s1_unload fnptr_cb
 ) {
     if (g_lock_cb == nullptr || g_lock_cb == INVALID_HANDLE_VALUE) {
         fwprintf_s(stderr, L"[!] Unload callbacks do not execute in --extdbg mode.\n");
-        return;
+        return 1;
     }
 
     if (WaitForSingleObject(g_lock_cb, INFINITE) != WAIT_OBJECT_0) {
         fwprintf_s(stderr, L"[!] WaitForSingleObject failed with code 0x%X.\n", GetLastError());
-        return;
+        return 1;
     }
 
     g_fnptr_unload_cb = fnptr_cb;
 
     if (!SetEvent(g_lock_cb)) {
         fwprintf_s(stderr, L"SetEvent() failed with code 0x%X while setting unload callback.\n", GetLastError());
-        return;
+        return 1;
     }
+
+    return 0;
 }
 
 /* [fkelava 11/10/26 01:03]

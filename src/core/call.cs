@@ -41,6 +41,21 @@ public static unsafe partial class FhCall {
      * circumvent it. We simply refuse to support any such scenario.
      */
 
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public unsafe delegate int d_MagicFile_Load();
+    public static FhCallHandle<d_MagicFile_Load> MagicFile_Load =>
+        new( new FhCallLocation(0x5DA430, 0x4572A0) );
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public unsafe delegate int d_MagicFile_Unload();
+    public static FhCallHandle<d_MagicFile_Unload> MagicFile_Unload =>
+        new( new FhCallLocation(0x5DA960, 0x457980) );
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public unsafe delegate int d_onMagicDLLLoaded(HMODULE arg1);
+    public static FhCallHandle<d_onMagicDLLLoaded> onMagicDLLLoaded =>
+        new( new FhCallLocation(0x5DB110, 0x457DC0) );
+
     // Seymour
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]

@@ -44,12 +44,12 @@ typedef void (__stdcall* fn_s1_unload) (FH_DBG_MOD_UNLOAD* ptr_data_unload);
 bool s1_dbg_link_init();
 
 // Sets the function to be invoked when a library is loaded.
-void s1_dbg_link_set_load_cb(
+int s1_dbg_link_set_load_cb(
     fn_s1_load fnptr_cb // A pointer to the callback to invoke.
 );
 
 // Sets the function to be invoked when a library is freed.
-void s1_dbg_link_set_unload_cb(
+int s1_dbg_link_set_unload_cb(
     fn_s1_unload fnptr_cb // A pointer to the callback to invoke.
 );
 

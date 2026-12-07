@@ -17,9 +17,9 @@ public class Settings : FhSettingProvider<MyModule> {
     public FhSettingToggle show_some_stuff = new("show_stuff", true);
 
     internal protected override IEnumerable<FhSetting> get() {
-        return [ 
-		    show_some_stuff 
-	    ];
+        return [
+            show_some_stuff
+        ];
     }
 }
 
@@ -58,9 +58,9 @@ public class Settings : FhSettingProvider<MyModule> {
     public FhSettingToggle show_some_stuff = new("show_stuff", true);
 
     internal protected override IEnumerable<FhSetting> get() {
-        return [ 
-		    show_some_stuff 
-	    ];
+        return [
+            show_some_stuff
+        ];
     }
 }
 
@@ -76,7 +76,7 @@ The setting ID of `show_some_stuff` would be `MyMod.MyModule.settings.show_some_
 > The following localization entries are required to properly display your settings.
 > - `{SETTING_ID}.name`
 > - `{SETTING_ID}.desc`
-> 
+>
 > For choices, you additionally require:
 > - `{SETTING_ID}.values.{VALUE}.name`
 >

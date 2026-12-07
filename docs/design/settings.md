@@ -19,9 +19,9 @@ Fahrenheit offers several basic derivations out of the box.
 
 ### Parameters
 
-`def_value`
-
-The default value. Must be explicitly specified.
+| Name            | Purpose                                          |
+| --------------- | ------------------------------------------------ |
+| `def_value`     | The default value. Must be explicitly specified. |
 
 ## Numeric inputs (`FhSettingNumber`)
 ![Preview of a numeric input in Fahrenheit's default FF X style.](../assets/setting-number-x.png)
@@ -29,30 +29,14 @@ The default value. Must be explicitly specified.
 
 ### Parameters
 
-`def_value`
-
-The default value. Must be explicitly specified.
-
-`min`
-
-The minimum allowed value.
-
-`max`
-
-The maximum allowed value.
-
-`step`
-
-The amount the number changes by when pressing the left or right arrows.
-
-`integers_only`
-
-Whether the setting should only step between integral values.
-
-`precision`
-
-The amount of decimal places that will be visible when rendering.
-- Individual UIs may further constrain this value when rendering.
+| Name            | Purpose                                                                                                    |
+| --------------- | ---------------------------------------------------------------------------------------------------------- |
+| `def_value`     | The default value. Must be explicitly specified.                                                           |
+| `min`           | The minimum allowed value.                                                                                 |
+| `max`           | The maximum allowed value.                                                                                 |
+| `step`          | The amount the number changes by when pressing the left or right arrows.                                   |
+| `integers_only` | Whether the setting should only step between integral values.                                              |
+| `precision`     | The amount of decimal places that will be visible when rendering. Individual UIs may constrain this value. |
 
 ## Static and dynamic choices (`FhSettingEnumChoice<T>`, `FhSettingDynamicChoice<T>`)
 ![Preview of a choice carousel in Fahrenheit's default FF X style.](../assets/setting-choice-x.png)
@@ -60,9 +44,9 @@ The amount of decimal places that will be visible when rendering.
 
 ### Parameters
 
-`def_value`
-
-The default value. Must be explicitly specified.
+| Name            | Purpose                                          |
+| --------------- | ------------------------------------------------ |
+| `def_value`     | The default value. Must be explicitly specified. |
 
 ### Static and dynamic choice behavior
 

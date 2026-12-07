@@ -13,21 +13,21 @@ Fahrenheit offers several basic derivations out of the box.
 | [`FhSettingEnumChoice<T>`](https://github.com/fahrenheit-crew/fahrenheit/blob/82dae6eab5d4fdbdc9542fbe997e912baf58776f/src/core/settings.cs#L426)    | A set of choices initialized at compile-time |
 | [`FhSettingDynamicChoice<T>`](https://github.com/fahrenheit-crew/fahrenheit/blob/82dae6eab5d4fdbdc9542fbe997e912baf58776f/src/core/settings.cs#L479) | A set of choices initialized at runtime      |
 
-### Toggles (`FhSettingToggle`)
+## Toggles (`FhSettingToggle`)
 ![Preview of a toggle in Fahrenheit's default FF X style.](../assets/setting-toggle-x.png)
 ![Preview of a toggle in Fahrenheit's default FF X-2 style.](../assets/setting-toggle-x2.png)
 
-#### Parameters
+### Parameters
 
 `def_value`
 
 The default value. Must be explicitly specified.
 
-### Numeric inputs (`FhSettingNumber`)
+## Numeric inputs (`FhSettingNumber`)
 ![Preview of a numeric input in Fahrenheit's default FF X style.](../assets/setting-number-x.png)
 ![Preview of a numeric input in Fahrenheit's default FF X-2 style.](../assets/setting-number-x2.png)
 
-#### Parameters
+### Parameters
 
 `def_value`
 
@@ -54,17 +54,17 @@ Whether the setting should only step between integral values.
 The amount of decimal places that will be visible when rendering.
 - Individual UIs may further constrain this value when rendering.
 
-### Static and dynamic choices (`FhSettingEnumChoice<T>`, `FhSettingDynamicChoice<T>`)
+## Static and dynamic choices (`FhSettingEnumChoice<T>`, `FhSettingDynamicChoice<T>`)
 ![Preview of a choice carousel in Fahrenheit's default FF X style.](../assets/setting-choice-x.png)
 ![Preview of a choice carousel in Fahrenheit's default FF X-2 style.](../assets/setting-choice-x2.png)
 
-#### Parameters
+### Parameters
 
 `def_value`
 
 The default value. Must be explicitly specified.
 
-#### Static and dynamic choice behavior
+### Static and dynamic choice behavior
 
 Static choices are used to select from `Enum`s. Their choices are equal to the possible values of `T`.
 

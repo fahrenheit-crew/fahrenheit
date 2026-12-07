@@ -15,8 +15,9 @@ namespace Fahrenheit;
 /// </remarks>
 [SupportedOSPlatform("windows5.1.2600")]
 public unsafe readonly ref struct FhVirtualProtectScope<T> where T : unmanaged {
-    private readonly T*   _address;
-    private readonly uint _protection_flags_old;
+    private readonly T*    _address;
+    private readonly nuint _size;
+    private readonly uint  _protection_flags_old;
 
     /// <summary>
     ///     Changes the memory protection mode beginning at the given address.
@@ -27,11 +28,15 @@ public unsafe readonly ref struct FhVirtualProtectScope<T> where T : unmanaged {
     /// </remarks>
     /// <param name="address">The address to start changing the memory protection mode from.</param>
     /// <param name="protection_mode">The memory protection mode to set for the targeted memory region.</param>
-    public FhVirtualProtectScope(T* address, uint protection_mode) {
+    public FhVirtualProtectScope(T* address, nuint size, uint protection_mode) {
         uint flOldProtect;
-        Windows.VirtualProtect(address, (nuint) sizeof(T), protection_mode, &flOldProtect);
+        if (!Windows.VirtualProtect(address, size, protection_mode, &flOldProtect)) {
+            FhInternal.Log.Error($"While changing memory protection at 0x{(nint) address:X}(+{size:X}) to {protection_mode}:");
+            throw new InvalidOperationException($"VirtualProtect failed with code 0x{Windows.GetLastError():X}.");
+        }
 
         _address              = address;
+        _size                 = size;
         _protection_flags_old = flOldProtect;
     }
 
@@ -40,7 +45,7 @@ public unsafe readonly ref struct FhVirtualProtectScope<T> where T : unmanaged {
     /// </summary>
     public void Dispose() {
         uint discard;
-        Windows.VirtualProtect(_address, (nuint) sizeof(T), _protection_flags_old, &discard);
+        Windows.VirtualProtect(_address, _size, _protection_flags_old, &discard);
     }
 }
 

@@ -613,6 +613,6 @@ internal struct PStreamFile {
  * PClassDescriptor<PApplication> -> +8C9D20
  */
 
-[ExtendedLayout(ExtendedLayoutKind.CStruct)]
+[StructLayout(LayoutKind.Explicit, Size = 0x3A0)]
 public struct PApplication { }
 // this class (descriptor) has a parent; PClassDescriptor<PBase (sz 0x0, align 0x1)>

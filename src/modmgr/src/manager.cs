@@ -32,7 +32,7 @@ internal static partial class ModManager {
 
         Log.info("Searching for installed mods...");
 
-        foreach (DirectoryInfo mod_dir in Paths.Mods.EnumerateDirectories()) {
+        foreach (DirectoryInfo mod_dir in FhEnvironment.Finder.Mods.EnumerateDirectories()) {
             string mod_name = mod_dir.Name;
 
             Log.info($"Trying to load mod {mod_name}...");
@@ -104,7 +104,7 @@ internal static partial class ModManager {
                 throw new Exception("Invalid manifest");
             }
 
-            DirectoryInfo dest_dir = new(Path.Join(Paths.Mods.FullName, manifest.Id));
+            DirectoryInfo dest_dir = new(Path.Join(FhEnvironment.Finder.Mods.FullName, manifest.Id));
             mod_dir.Copy(dest_dir);
         }
         catch (Exception e) {
@@ -121,7 +121,7 @@ internal static partial class ModManager {
     }
 
     internal static (FhManifest? manifest, ModLoadResult result) try_load_mod(string mod_name) {
-        string manifest_fn = Path.Join(Paths.Mods.FullName, mod_name, $"{mod_name}.manifest.json");
+        string manifest_fn = Path.Join(FhEnvironment.Finder.Mods.FullName, mod_name, $"{mod_name}.manifest.json");
 
         if (!File.Exists(manifest_fn)) {
             return (null, ModLoadResult.MISSING_MANIFEST);

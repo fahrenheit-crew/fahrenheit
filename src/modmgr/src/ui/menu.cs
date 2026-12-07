@@ -142,7 +142,7 @@ internal static unsafe partial class ModManager {
     [SupportedOSPlatform("windows")]
     private static void play_windows(FhGameId game, bool debug) {
         ProcessStartInfo info = new() {
-            WorkingDirectory = Paths.Binaries.FullName,
+            WorkingDirectory = FhEnvironment.Finder.Binaries.FullName,
             FileName         = "fhstage0.exe",
         };
 
@@ -163,7 +163,7 @@ internal static unsafe partial class ModManager {
     [SupportedOSPlatform("linux")]
     private static void play_linux(FhGameId game, bool debug) {
         ProcessStartInfo info = new() {
-            WorkingDirectory = Paths.Binaries.FullName,
+            WorkingDirectory = FhEnvironment.Finder.Binaries.FullName,
             FileName         = Config.path_proton_exe,
             Environment = {
                 { "STEAM_COMPAT_DATA_PATH",           Config.path_proton_prefix },

@@ -17,39 +17,58 @@ Fahrenheit offers several basic derivations out of the box.
 ![Preview of a toggle in Fahrenheit's default FF X style.](../assets/setting-toggle-x.png)
 ![Preview of a toggle in Fahrenheit's default FF X-2 style.](../assets/setting-toggle-x2.png)
 
-Toggles take the following parameters:
+#### Parameters
 
-##### `def_value`
+`def_value`
+
 The default value. Must be explicitly specified.
 
 ### Numeric inputs (`FhSettingNumber`)
 ![Preview of a numeric input in Fahrenheit's default FF X style.](../assets/setting-number-x.png)
 ![Preview of a numeric input in Fahrenheit's default FF X-2 style.](../assets/setting-number-x2.png)
 
-Numeric inputs take the following parameters:
+#### Parameters
 
-##### `def_value`
+`def_value`
+
 The default value. Must be explicitly specified.
 
-##### `min`
+`min`
+
 The minimum allowed value.
 
-##### `max`
+`max`
+
 The maximum allowed value.
 
-##### `step`
+`step`
+
 The amount the number changes by when pressing the left or right arrows.
 
-##### `integers_only`
+`integers_only`
+
 Whether the setting should only step between integral values.
 
-##### `precision`
+`precision`
+
 The amount of decimal places that will be visible when rendering.
 - Individual UIs may further constrain this value when rendering.
 
 ### Static and dynamic choices (`FhSettingEnumChoice<T>`, `FhSettingDynamicChoice<T>`)
 ![Preview of a choice carousel in Fahrenheit's default FF X style.](../assets/setting-choice-x.png)
 ![Preview of a choice carousel in Fahrenheit's default FF X-2 style.](../assets/setting-choice-x2.png)
+
+#### Parameters
+
+`def_value`
+
+The default value. Must be explicitly specified.
+
+#### Static and dynamic choice behavior
+
+Static choices are used to select from `Enum`s. Their choices are equal to the possible values of `T`.
+
+Dynamic choices are initialized in the setting's `init` method.
 
 ## For users
 Raise the mod configuration UI by pressing `F7`.

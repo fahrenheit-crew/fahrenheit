@@ -18,11 +18,13 @@ internal enum ModLoadResult {
 }
 
 internal static partial class ModManager {
-    //internal static FhGui Gui = new();
+    internal static Gui.FhGui Gui = new();
 
     internal static LinkedList<ModData> installed_mods = [];
 
     internal static void init() {
+        Gui.init();
+
         load_config();
         populate_installed_mods();
     }

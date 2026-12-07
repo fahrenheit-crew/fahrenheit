@@ -6,18 +6,25 @@ Settings are configurable, persistent, strongly typed values a mod can refer to 
 Settings derive from [`FhSetting<T>`](https://github.com/fahrenheit-crew/fahrenheit/blob/ee0d0f9dc3d8e4ca7315cec3ebc834445721ee05/src/core/settings.cs#L240), where `T` is the type of value they contain.
 
 Fahrenheit offers several basic derivations out of the box.
-| Type name                    | Primitive type            |
-| ---------------------------- | ------------------------- |
+| Type name                                                                                                                                            | Primitive type                               |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | [`FhSettingToggle`](https://github.com/fahrenheit-crew/fahrenheit/blob/82dae6eab5d4fdbdc9542fbe997e912baf58776f/src/core/settings.cs#L409)           | `bool`                                       |
 | [`FhSettingNumber`](https://github.com/fahrenheit-crew/fahrenheit/blob/82dae6eab5d4fdbdc9542fbe997e912baf58776f/src/core/settings.cs#L344)           | A numeric value                              |
 | [`FhSettingEnumChoice<T>`](https://github.com/fahrenheit-crew/fahrenheit/blob/82dae6eab5d4fdbdc9542fbe997e912baf58776f/src/core/settings.cs#L426)    | A set of choices initialized at compile-time |
 | [`FhSettingDynamicChoice<T>`](https://github.com/fahrenheit-crew/fahrenheit/blob/82dae6eab5d4fdbdc9542fbe997e912baf58776f/src/core/settings.cs#L479) | A set of choices initialized at runtime      |
 
+## Setting IDs
+
+
 ## Categories (`FhSettingCategory`)
+Categories serve to group related settings and give them an ID prefix.
+
 ![Preview of a category in Fahrenheit's default FF X style.](../assets/setting-category-x.png)
 ![Preview of a category in Fahrenheit's default FF X-2 style.](../assets/setting-category-x2.png)
 
-
+| Name            | Purpose                                                              |
+| --------------- | -------------------------------------------------------------------- |
+| `id`            | The category's ID. Prepended to the IDs of all subordinate settings. |
 
 ## Toggles (`FhSettingToggle`)
 ![Preview of a toggle in Fahrenheit's default FF X style.](../assets/setting-toggle-x.png)
@@ -45,6 +52,10 @@ Fahrenheit offers several basic derivations out of the box.
 | `precision`     | The amount of decimal places that will be visible when rendering. Individual UIs may constrain this value. |
 
 ## Static and dynamic choices (`FhSettingEnumChoice<T>`, `FhSettingDynamicChoice<T>`)
+Static choices are used to select from `Enum`s. Their choices are equal to the possible values of the enumeration.
+
+Dynamic choices are initialized in the setting's `init` method.
+
 ![Preview of a choice carousel in Fahrenheit's default FF X style.](../assets/setting-choice-x.png)
 ![Preview of a choice carousel in Fahrenheit's default FF X-2 style.](../assets/setting-choice-x2.png)
 
@@ -53,11 +64,6 @@ Fahrenheit offers several basic derivations out of the box.
 | Name            | Purpose                                          |
 | --------------- | ------------------------------------------------ |
 | `def_value`     | The default value. Must be explicitly specified. |
-
-### Static and dynamic choice behavior
-Static choices are used to select from `Enum`s. Their choices are equal to the possible values of `T`.
-
-Dynamic choices are initialized in the setting's `init` method.
 
 ## For users
 Raise the mod configuration UI by pressing `F7`.

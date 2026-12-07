@@ -69,7 +69,7 @@ public sealed class MyModule : FhModule {
 // ...
 ```
 
-The setting ID of `show_some_stuff` would be `MyMod.MyModule.settings.show_some_stuff`.
+The setting ID of `show_some_stuff` would be `MyMod.MyModule.settings.show_stuff`.
 
 > [!IMPORTANT]
 > The following localization entries are required to properly display your settings.

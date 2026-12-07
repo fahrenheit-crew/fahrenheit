@@ -76,8 +76,7 @@ public sealed record FhTexture(string path, FhTextureType type) {
     ///     Unlocks the texture, enabling other operations on it to proceed.
     /// </summary>
     /// <remarks>
-    ///     Only valid if <see cref="try_lock"/> has succeeded.
-    ///     A spurious unlock will throw.
+    ///     Throws if the texture is already unlocked.
     /// </remarks>
     internal void unlock() {
         if (Interlocked.CompareExchange(ref _tex_lock, 0, 1) != 1) {
@@ -90,10 +89,12 @@ public sealed record FhTexture(string path, FhTextureType type) {
     ///     which can then be passed to ImGui for rendering.
     /// </summary>
     /// <remarks>
-    ///     Only valid if the texture is not already loaded.
-    ///     A spurious load will throw.
+    ///     Throws if the texture is already loaded.
     /// </remarks>
-    internal void load(ImTextureRef texture_ref, FhTextureMetadata texture_metadata) {
+    internal void load(
+        ImTextureRef      texture_ref,
+        FhTextureMetadata texture_metadata
+    ) {
         _tex_ref      = texture_ref;
         _tex_metadata = texture_metadata;
 
@@ -105,8 +106,7 @@ public sealed record FhTexture(string path, FhTextureType type) {
     ///     disabling its use in ImGui rendering.
     /// </summary>
     /// <remarks>
-    ///     Only valid if the texture is not already unloaded.
-    ///     A spurious unload will throw.
+    ///     Throws if the texture is already unloaded.
     /// </remarks>
     [SupportedOSPlatform("windows6.1")]
     internal void unload() {
@@ -120,7 +120,7 @@ public sealed record FhTexture(string path, FhTextureType type) {
              * Testing the return value of Release is meaningless because it is not guaranteed to be precise.
              * If you believe you're leaking textures, turn on the D3D debug layer instead.
              */
-            ((ID3D11ShaderResourceView*)(void*)_tex_ref.TexID)->Release();
+            ((ID3D11ShaderResourceView*) _tex_ref.TexID)->Release();
         }
 
         _tex_ref      = default;
@@ -132,7 +132,10 @@ public sealed record FhTexture(string path, FhTextureType type) {
     /// <summary>
     ///     Obtains platform-specific data and metadata which can be passed to ImGui for rendering.
     /// </summary>
-    public bool try_use([NotNullWhen(true)] out ImTextureRef texture_ref, [NotNullWhen(true)] out FhTextureMetadata? texture_metadata) {
+    public bool try_use(
+        [NotNullWhen(true)] out ImTextureRef       texture_ref,
+        [NotNullWhen(true)] out FhTextureMetadata? texture_metadata
+    ) {
         texture_ref      = _tex_ref;
         texture_metadata = _tex_metadata;
 

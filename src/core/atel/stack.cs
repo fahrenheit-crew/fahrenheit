@@ -5,16 +5,10 @@
 
 namespace Fahrenheit.Atel;
 
-public class AtelStackOverflowException : Exception {
-    public AtelStackOverflowException()                                         : base()                        { }
-    public AtelStackOverflowException(string message)                           : base(message)                 { }
-    public AtelStackOverflowException(string message, Exception innerException) : base(message, innerException) { }
-}
-
 public enum AtelStackType : byte {
     I32  = 0x01,
     F32  = 0x02,
-    None = 0xCD,
+    NULL = 0xCD,
 }
 
 [InlineArray(20)]
@@ -30,10 +24,10 @@ public struct AtelStackValueArray {
     [UnscopedRef] public Span<float> as_float() { return MemoryMarshal.Cast<byte, float>((Span<byte>)this); }
 }
 
-[StructLayout(LayoutKind.Explicit, Pack = 1, Size = 0x4)]
-public unsafe struct AtelStackVar {
-    [FieldOffset(0x0)] public int   as_int;
-    [FieldOffset(0x0)] public float as_float;
+[ExtendedLayout(ExtendedLayoutKind.CUnion)]
+public struct AtelStackVar {
+    public int   as_int;
+    public float as_float;
 }
 
 public struct AtelStack {
@@ -44,7 +38,10 @@ public struct AtelStack {
     public AtelStackTypeArray  types;
 
     public int pop_int() {
-        if (size <= 0) throw new AtelStackOverflowException("Attempted to pop from an empty stack");
+        if (size <= 0) {
+            throw new InvalidOperationException("Attempted to pop from an empty ATEL stack.");
+        }
+
         int i = size - 1;
 
         AtelStackVar value = this[i].var;
@@ -55,13 +52,16 @@ public struct AtelStack {
             _                 => 0
         };
 
-        types[i] = AtelStackType.None;
+        types[i] = AtelStackType.NULL;
         size -= 1;
         return x;
     }
 
     public float pop_float() {
-        if (size <= 0) throw new AtelStackOverflowException("Attempted to pop from an empty stack");
+        if (size <= 0) {
+            throw new InvalidOperationException("Attempted to pop from an empty ATEL stack.");
+        }
+
         int i = size - 1;
 
         AtelStackVar value = this[i].var;
@@ -72,13 +72,15 @@ public struct AtelStack {
             _                 => 0
         };
 
-        types[i] = AtelStackType.None;
+        types[i] = AtelStackType.NULL;
         size -= 1;
         return x;
     }
 
     public void push_int(int value) {
-        if (size >= MAX_SIZE) throw new AtelStackOverflowException("Attempted to push onto a full stack");
+        if (size >= MAX_SIZE) {
+            throw new InvalidOperationException("Attempted to push to a full ATEL stack.");
+        }
 
         types[size] = AtelStackType.I32;
         values.as_int()[size] = value;
@@ -86,7 +88,9 @@ public struct AtelStack {
     }
 
     public void push_float(float value) {
-        if (size >= MAX_SIZE) throw new AtelStackOverflowException("Attempted to push onto a full stack");
+        if (size >= MAX_SIZE) {
+            throw new InvalidOperationException("Attempted to push to a full ATEL stack.");
+        }
 
         types[size] = AtelStackType.F32;
         values.as_float()[size] = value;
@@ -107,7 +111,7 @@ public struct AtelStack {
                     return (return_value, AtelStackType.F32);
                 default:
                     return_value.as_int = 0;
-                    return (return_value, AtelStackType.None);
+                    return (return_value, AtelStackType.NULL);
             }
         }
     }

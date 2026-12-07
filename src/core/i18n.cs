@@ -24,7 +24,6 @@ public sealed partial class FhLocalization {
 
     private static readonly string[] _s_locale_ids;
     private static readonly string   _s_locale_default = _init_locale_default();
-    private static readonly string   _s_loc_kit_path   = _init_loc_kit_path();
 
     private static readonly Dictionary<string, LocaleData> _s_locales = [];
 
@@ -52,28 +51,6 @@ public sealed partial class FhLocalization {
             FhLangId.Korean   => "ko-KR",
             _                 => "en-US"
         };
-    }
-
-    /// <summary>
-    ///     Gets the path of the LocKit binary for the active game and language.
-    /// </summary>
-    /// <returns>The relative path of the active LocKit binary file in the VBF.</returns>
-    private static string _init_loc_kit_path() {
-        ReadOnlySpan<char> game = FhUtil.select("ffx", "ffx2", "ffx2");
-        ReadOnlySpan<char> lang = FhGlobal.lang_id switch {
-            FhLangId.English  => "us",
-            FhLangId.French   => "fr",
-            FhLangId.Spanish  => "sp",
-            FhLangId.German   => "de",
-            FhLangId.Italian  => "it",
-            FhLangId.Japanese or
-            FhLangId.Debug    => "jp",
-            FhLangId.Chinese  => "ch",
-            FhLangId.Korean   => "kr",
-            _                 => "us"
-        };
-
-        return $"/{game}_data/gamedata/ps3data/lockit/{game}_loc_kit_ps3_{lang}.bin";
     }
 
     /// <summary>

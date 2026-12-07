@@ -368,7 +368,7 @@ public sealed partial class FhSaves {
         byte chr  = data.x2.extend_party[slot];
 
         if (chr == 0xFF) {
-            return null;
+            return (_cache_icon_chr[(chr, 0)] = new FhTexture($"{DIR_CHR_ICON_X2}/mface_000.dds.phyre", FhTextureType.GAME_PHYRE_2D));
         }
 
         if (chr >= FFX2.Ids.PlySaveId.PC_CREATURE1 && chr <= FFX2.Ids.PlySaveId.PC_CREATURE8) {

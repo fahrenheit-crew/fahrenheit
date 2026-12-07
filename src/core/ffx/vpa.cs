@@ -12,7 +12,7 @@ public enum VpaTriCollisionGroup {
     BlockPlayer = 14,
 }
 
-[StructLayout(LayoutKind.Sequential)]
+[ExtendedLayout(ExtendedLayoutKind.CStruct)]
 public unsafe struct VpaTri {
     public  InlineArray3<short> vertex_indices;
     public  InlineArray3<short> neighbour_indices;
@@ -38,6 +38,7 @@ public unsafe struct VpaTri {
     public int                  upper           { readonly get { return data.get_bits(17, 15);                     } set { data.set_bits(17, 15, value);      } }
 }
 
+[ExtendedLayout(ExtendedLayoutKind.CStruct)]
 public struct VpaVertex {
     public  short x;
     public  short y;

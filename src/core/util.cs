@@ -14,7 +14,7 @@ public unsafe static class FhUtil {
             FhGameId.FFX    => ffx,
             FhGameId.FFX2   => ffx2,
             FhGameId.FFX2LM => ffx2lm,
-            _               => throw new Exception("Attempted to `select` without a game running."),
+            _               => throw new InvalidOperationException("Attempted to `select` without a game running."),
         };
     }
 

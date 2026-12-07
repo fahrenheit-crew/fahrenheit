@@ -5,6 +5,8 @@ Fahrenheit is the mod loader and framework for the [Final Fantasy X and X-2 HD R
 - [Build and deployment](guides/guide-build.md)
 - [Compatibility](guides/guide-compat.md)
 - [Modding quick-start](guides/guide-quick-start.md)
+- [Error reporting](guides/guide-error-reporting.md)
+- [Support and versioning](guides/guide-support.md)
 
 # System overview
 - [Mod structure](design/mod-structure.md)

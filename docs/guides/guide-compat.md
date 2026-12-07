@@ -1,22 +1,6 @@
 # Compatibility guide
 This page lists a number of commonly encountered issues when running Fahrenheit standalone, or with other tools.
 
-## Game version support
-Fahrenheit only works with **genuine, original Steam copies** of the [Final Fantasy X/X-2 HD Remaster](https://store.steampowered.com/app/359870/).
-
-We offer **no support**, and provide **no guarantee of functionality** for any other variants of this game.
-
-`v1.0.0-alpha11` and previous **only** support the March 27th, 2019 version.
-- The Steam manifest ID is `5168047039601173807`.
-
-`v1.0.0-alpha12` and onwards **only** support the latest Steam version (October 1st, 2026).
-- The Steam manifest ID is `1235377778411650212`.
-
-> [!IMPORTANT]
-> Fahrenheit does not check the game's version or provenance. However, it relies on the game binary's _exact_ layout.
->
-> Thus, any modified binaries will naturally cause errors that we cannot and will not fix.
-
 ## Windows systems
 Do not run either the game or Fahrenheit as an administrator. This does not work and is **strictly unsupported**.
 

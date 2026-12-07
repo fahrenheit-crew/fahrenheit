@@ -40,7 +40,8 @@ You **must not** use this switch in production.
 > This mode may be removed or altered in the future without advance warning.
 
 ## Reporting issues
-Issues can be reported in the {TBD} channel in the [Cid's Salvage Ship](https://discord.gg/AGx2grw9nD) Discord. 
+Issues can be reported in the [#mod-help](https://discord.com/channels/1328407223528853598/1579575945193332869) 
+channel in the [Cid's Salvage Ship](https://discord.gg/AGx2grw9nD) Discord. 
 
 We prefer that you do not file GitHub issues in advance. We will file one if we determine the issue merits it.
 

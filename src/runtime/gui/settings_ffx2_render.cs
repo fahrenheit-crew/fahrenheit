@@ -751,6 +751,9 @@ public partial class FhSettingsUiX2 {
                 arrow_tuv.top_left
             );
 
+            if (progress_spin[choice] != 0f || ui.focus != UiFocus.SETTINGS)
+                return;
+
             Rect hitbox_left  = new() { pos = value_bounds.left  };
             Rect hitbox_right = new() { pos = value_bounds.right };
 

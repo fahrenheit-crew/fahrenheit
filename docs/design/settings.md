@@ -13,7 +13,7 @@ You may arrange this class as you deem fit and control the visibility of both it
 
 For example:
 ```cs
-public class Settings : FhSettingProvider<MyModule> {
+public class MyModuleSettings : FhSettingProvider<MyModule> {
     public FhSettingToggle show_some_stuff = new("show_stuff", true);
 
     internal protected override IEnumerable<FhSetting> get() {
@@ -25,7 +25,7 @@ public class Settings : FhSettingProvider<MyModule> {
 
 [FhLoad(FhGameId.FFX)]
 public sealed class MyModule : FhModule {
-    private readonly Settings _settings = new();
+    private readonly MyModuleSettings _settings = new();
 // ...
 ```
 There are three requirements for setting providers:
@@ -53,7 +53,7 @@ In the following example:
 ```cs
 namespace MyMod;
 
-public class Settings : FhSettingProvider<MyModule> {
+public class MyModuleSettings : FhSettingProvider<MyModule> {
     public FhSettingToggle show_some_stuff = new("show_stuff", true);
 
     internal protected override IEnumerable<FhSetting> get() {
@@ -65,11 +65,11 @@ public class Settings : FhSettingProvider<MyModule> {
 
 [FhLoad(FhGameId.FFX)]
 public sealed class MyModule : FhModule {
-    private readonly Settings _settings = new();
+    private readonly MyModuleSettings _settings = new();
 // ...
 ```
 
-The setting ID of `show_some_stuff` would be `MyMod.MyModule.settings.show_stuff`.
+The ID of the setting `show_some_stuff` would be `MyMod.MyModule.settings.show_stuff`.
 
 > [!IMPORTANT]
 > The following localization entries are required to properly display your settings.

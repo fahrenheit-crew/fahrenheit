@@ -13,8 +13,57 @@ Fahrenheit offers several basic derivations out of the box.
 | [`FhSettingEnumChoice<T>`](https://github.com/fahrenheit-crew/fahrenheit/blob/82dae6eab5d4fdbdc9542fbe997e912baf58776f/src/core/settings.cs#L426)    | A set of choices initialized at compile-time |
 | [`FhSettingDynamicChoice<T>`](https://github.com/fahrenheit-crew/fahrenheit/blob/82dae6eab5d4fdbdc9542fbe997e912baf58776f/src/core/settings.cs#L479) | A set of choices initialized at runtime      |
 
-## Setting providers
-To use settings, create a class inheriting [`FhSettingProvider<T>`](https://github.com/fahrenheit-crew/fahrenheit/blob/ee0d0f9dc3d8e4ca7315cec3ebc834445721ee05/src/core/settings.cs#L29), where `T` is the type of your module. See [Modules](modules.md).
+### Toggles (`FhSettingToggle`)
+![Preview of a toggle in Fahrenheit's default FF X style.](../assets/setting-toggle-x.png)
+![Preview of a toggle in Fahrenheit's default FF X-2 style.](../assets/setting-toggle-x2.png)
+
+Toggles take the following parameters:
+
+##### `def_value`
+The default value. Must be explicitly specified.
+
+### Numeric inputs (`FhSettingNumber`)
+![Preview of a numeric input in Fahrenheit's default FF X style.](../assets/setting-number-x.png)
+![Preview of a numeric input in Fahrenheit's default FF X-2 style.](../assets/setting-number-x2.png)
+
+Numeric inputs take the following parameters:
+
+##### `def_value`
+The default value. Must be explicitly specified.
+
+##### `min`
+The minimum allowed value.
+- Default: `0`.
+
+##### `max`
+The maximum allowed value.
+- Default: `1`
+
+##### `step`
+The amount the number changes by when pressing the left or right arrows.
+- Default: `1`
+
+##### `integers_only`
+Whether the setting should only step between integral values.
+- Default: `false`
+
+##### `precision`
+The amount of decimal places that will be visible when rendering.
+- Maximum: `15`
+- Default: `1`
+- Individual UIs may further constrain this value when rendering.
+
+### Static and dynamic choices (`FhSettingEnumChoice<T>`, `FhSettingDynamicChoice<T>`)
+![Preview of a choice carousel in Fahrenheit's default FF X style.](../assets/setting-choice-x.png)
+![Preview of a choice carousel in Fahrenheit's default FF X-2 style.](../assets/setting-choice-x2.png)
+
+## For users
+Raise the mod configuration UI by pressing `F7`.
+
+Settings are saved when the UI closes.
+
+## For modders
+To use settings, create a class inheriting [`FhSettingProvider<T>`](https://github.com/fahrenheit-crew/fahrenheit/blob/82dae6eab5d4fdbdc9542fbe997e912baf58776f/src/core/settings.cs#L32), where `T` is the type of your module. See [Modules](modules.md).
 
 You may arrange this class as you deem fit and control the visibility of both it and its individual settings.
 
@@ -37,20 +86,13 @@ There are three requirements for setting providers:
 - An instance of that class **must** be created in the module's constructor. See [Startup](startup.md).
 - In the `get` method, it **must** return the settings it wishes to expose through the mod configuration UI, in display order.
 
-## The mod configuration UI
-At any point, the user may raise the mod configuration UI by pressing F7.
-
-## Toggles (`FhSettingToggle`)
-
-![Preview of a toggle in Fahrenheit's default FF X style.](../assets/setting-toggle-x.png)
-![Preview of a toggle in Fahrenheit's default FF X-2 style.](../assets/setting-toggle-x2.png)
-
-## Numeric inputs (`FhSettingNumber`)
-
-![Preview of a numeric input in Fahrenheit's default FF X style.](../assets/setting-number-x.png)
-![Preview of a numeric input in Fahrenheit's default FF X-2 style.](../assets/setting-number-x2.png)
-
-## Static and dynamic choices (`FhSettingEnumChoice<T>`, `FhSettingDynamicChoice<T>`)
-
-![Preview of a choice carousel in Fahrenheit's default FF X style.](../assets/setting-choice-x.png)
-![Preview of a choice carousel in Fahrenheit's default FF X-2 style.](../assets/setting-choice-x2.png)
+> [!IMPORTANT]
+> The following localization entries are required to properly display your settings.
+>
+> -
+> -
+> -
+> -
+> -
+>
+> See [Localization](localization.md#localization-folder).

@@ -33,24 +33,18 @@ The default value. Must be explicitly specified.
 
 ##### `min`
 The minimum allowed value.
-- Default: `0`.
 
 ##### `max`
 The maximum allowed value.
-- Default: `1`
 
 ##### `step`
 The amount the number changes by when pressing the left or right arrows.
-- Default: `1`
 
 ##### `integers_only`
 Whether the setting should only step between integral values.
-- Default: `false`
 
 ##### `precision`
 The amount of decimal places that will be visible when rendering.
-- Maximum: `15`
-- Default: `1`
 - Individual UIs may further constrain this value when rendering.
 
 ### Static and dynamic choices (`FhSettingEnumChoice<T>`, `FhSettingDynamicChoice<T>`)

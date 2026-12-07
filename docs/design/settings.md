@@ -17,28 +17,21 @@ public class Settings : FhSettingProvider<MyModule> {
     public FhSettingToggle show_some_stuff = new("show_stuff", true);
 
     internal protected override IEnumerable<FhSetting> get() {
-        return [ show_some_stuff ];
+        return [ 
+		    show_some_stuff 
+	    ];
     }
 }
 
 [FhLoad(FhGameId.FFX)]
-public sealed class MyModule : FhModule
+public sealed class MyModule : FhModule {
+    private readonly Settings _settings = new();
 // ...
 ```
 There are three requirements for setting providers:
 - `FhSettingProvider` **must** be derived by only one class for a given module.
 - An instance of that class **must** be created in the module's constructor. See [Startup](startup.md).
 - In the `get` method, it **must** return the settings it wishes to expose through the mod configuration UI, in display order.
-
-> [!IMPORTANT]
-> The following localization entries are required to properly display your settings.
-> - `{SETTING_ID}.name`
-> - `{SETTING_ID}.desc`
-> 
-> For choices, you additionally require:
-> - `{SETTING_ID}.values.{VALUE}.name`
->
-> See [Localization](localization.md#localization-folder).
 
 ## Settings API
 Settings derive from [`FhSetting<T>`](https://github.com/fahrenheit-crew/fahrenheit/blob/ee0d0f9dc3d8e4ca7315cec3ebc834445721ee05/src/core/settings.cs#L240), where `T` is the type of value they contain.
@@ -54,7 +47,40 @@ Fahrenheit offers several basic derivations out of the box.
 ## Setting IDs
 Each setting has an ID, which **must be globally unique**.
 
-Each module's settings (the output of 
+Each module's settings (the output of its `FhSettingProvider<T>`'s `get` method) are wrapped
+in a category whose ID is equal to `{MODULE_FULL_TYPE_NAME}.settings`.
+
+In the following example:
+```cs
+namespace MyMod;
+
+public class Settings : FhSettingProvider<MyModule> {
+    public FhSettingToggle show_some_stuff = new("show_stuff", true);
+
+    internal protected override IEnumerable<FhSetting> get() {
+        return [ 
+		    show_some_stuff 
+	    ];
+    }
+}
+
+[FhLoad(FhGameId.FFX)]
+public sealed class MyModule : FhModule {
+    private readonly Settings _settings = new();
+// ...
+```
+
+The setting ID of `show_some_stuff` would be `MyMod.MyModule.settings.show_some_stuff`.
+
+> [!IMPORTANT]
+> The following localization entries are required to properly display your settings.
+> - `{SETTING_ID}.name`
+> - `{SETTING_ID}.desc`
+> 
+> For choices, you additionally require:
+> - `{SETTING_ID}.values.{VALUE}.name`
+>
+> See [Localization](localization.md#localization-folder).
 
 ## Categories (`FhSettingCategory`)
 Categories serve to group related settings and give them an ID prefix.

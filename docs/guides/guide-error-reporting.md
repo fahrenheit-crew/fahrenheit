@@ -8,7 +8,7 @@ When your game crashes, Stage 0 will create a crash log and crash dump.
 > [!IMPORTANT]
 > When you crash, Stage 0 attempts to retrieve symbols from the Microsoft and Proton symbol servers. 
 >
-> This can take up to 15-20 seconds, during which time it may look frozen. Allow it to finish.
+> This can take up to 20-60 seconds, during which time it may look frozen. Allow it to finish.
 
 The crash log contains:
 - An exception context, including all registers.

@@ -85,11 +85,10 @@ There are three requirements for setting providers:
 
 > [!IMPORTANT]
 > The following localization entries are required to properly display your settings.
->
-> -
-> -
-> -
-> -
-> -
+> - `{SETTING_ID}.name`
+> - `{SETTING_ID}.desc`
+> 
+> For choices, you additionally require:
+> - `{SETTING_ID}.values.{VALUE}.name`
 >
 > See [Localization](localization.md#localization-folder).

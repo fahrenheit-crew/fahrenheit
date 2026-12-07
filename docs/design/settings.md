@@ -47,8 +47,7 @@ Fahrenheit offers several basic derivations out of the box.
 ## Setting IDs
 Each setting has an ID, which **must be globally unique**.
 
-Each module's settings (the output of its `FhSettingProvider<T>`'s `get` method) are wrapped
-in a category whose ID is equal to `{MODULE_FULL_TYPE_NAME}.settings`.
+Each module's settings are wrapped in a category whose ID is equal to `{MODULE_FULL_TYPE_NAME}.settings`.
 
 In the following example:
 ```cs

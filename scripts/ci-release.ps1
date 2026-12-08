@@ -107,7 +107,7 @@ try {
     #>
     
     # Sign all Fahrenheit artifacts.
-    $ArtifactsToSign = Get-ChildItem -Path $DirArtifactsBin -Recurse -Include "fh*.dll", "fh*.exe"
+    $ArtifactsToSign = Get-ChildItem -Path $DirDeploy -Recurse -Include "fh*.dll", "fh*.exe"
     signtool sign /sha1 $certFingerprint /tr http://time.certum.pl /fd sha1 /td sha256 /v $ArtifactsToSign
     
     # ZIP up the signed release artifacts.

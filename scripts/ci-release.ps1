@@ -1,12 +1,12 @@
 <# [fkelava 06/03/26 13:33]
     This script is used to generate release assets for Fahrenheit.
-    
+
     We used to perform this fully on CI, but the code-signing solution
     in use sadly does not have the ability to integrate with it.
-    
+
     Thus we still perform build checks on CI, but releases are created
     and signed locally using this script.
-    
+
 PREREQUISITES:
     - Git
     - GitHub CLI
@@ -14,14 +14,14 @@ PREREQUISITES:
         - MSVC latest
         - .NET SDK latest
     - 7-Zip or equivalent
-    
+
 THIS SCRIPT MUST BE RUN AT A DEVELOPER POWERSHELL TERMINAL.
 #>
 
 <# [fkelava 06/03/26 13:47]
     Large parts of this script, as with many other build system details,
     were adapted from TerraFX.Interop.Windows, © Tanner Gooding and Contributors.
-    
+
     See THIRD-PARTY-NOTICES.
 #>
 
@@ -32,6 +32,7 @@ Param(
     [Parameter(Mandatory)]                                                [string]   $certFingerprint,
     [Parameter(Mandatory)]                                                [string]   $nugetApiKey,
     [Parameter(Mandatory)]                                                [string]   $tag,
+    [ValidateSet("linux", "windows")]                                     [string]   $platform,
     [ValidateSet("debug", "release")]                                     [string]   $configuration = "release",
     [ValidateSet("quiet", "minimal", "normal", "detailed", "diagnostic")] [string]   $verbosity     = "normal",
     [Parameter(ValueFromRemainingArguments=$true)]                        [String[]] $properties
@@ -42,11 +43,12 @@ $ErrorActionPreference = "Stop"
 
 function Help() {
     Write-Host -Object "Common settings:"
-   
+
     Write-Host -Object "  -certFingerprint <value> SHA-1 thumbprint of certificate to sign binaries"
     Write-Host -Object "  -nugetApiKey <value>     NuGet API key for package publication"
     Write-Host -Object "  -tag <value>             Build tag/version ID"
     Write-Host -Object "  -configuration <value>   Build configuration (Debug, Release)"
+    Write-Host -Object "  -platform <value>        Build configuration (Linux, Windows)"
     Write-Host -Object "  -verbosity <value>       MSBuild verbosity (q[uiet], m[inimal], n[ormal], d[etailed], and diag[nostic])"
     Write-Host -Object "  -help                    Print help and exit"
     Write-Host -Object "  -dryRun                  Abort before actually publishing the package. For local testing purposes."
@@ -69,61 +71,63 @@ try {
         Write-Host -Object "This script must be run from a Visual Studio Developer PowerShell."
         exit 0
     }
-    
+
     if ($help) {
         Help
         exit 0
     }
-   
+
     # Find the solution
-    $Root         = Join-Path -Path $PSScriptRoot -ChildPath ".."
-    $Solution     = Join-Path -Path $Root         -ChildPath "Fahrenheit.slnx"
-    
+    $FH_ROOT = Join-Path -Path $PSScriptRoot -ChildPath ".."
+    $FH_SLNX = Join-Path -Path $FH_ROOT      -ChildPath "Fahrenheit.slnx"
+
     # Well known build directories
-    $DirArtifactFlavor = $configuration -eq "debug" ? "dbg" : "rel"
-    
-    $DirArtifacts    = Join-Path -Path $Root         -ChildPath "artifacts"
-    $DirLog          = Join-Path -Path $DirArtifacts -ChildPath "log"
-    $DirPkg          = Join-Path -Path $DirArtifacts -ChildPath "pkg" $DirArtifactFlavor
-    $DirDeploy       = Join-Path -Path $DirArtifacts -ChildPath "deploy" $DirArtifactFlavor
-    $DirArtifactsBin = Join-Path -Path $DirDeploy    -ChildPath "bin"
-    
+    $FH_DIR_FLAVOR = $configuration -eq "debug" ? "dbg" : "rel"
+
+    $FH_DIR_ARTIFACTS     = Join-Path -Path $FH_ROOT          -ChildPath "artifacts"
+    $FH_DIR_LOG           = Join-Path -Path $FH_DIR_ARTIFACTS -ChildPath "log"
+    $FH_DIR_PKG           = Join-Path -Path $FH_DIR_ARTIFACTS -ChildPath "pkg"    $FH_DIR_FLAVOR
+    $FH_DIR_DEPLOY        = Join-Path -Path $FH_DIR_ARTIFACTS -ChildPath "deploy" $FH_DIR_FLAVOR
+    $FH_DIR_ARTIFACTS_BIN = Join-Path -Path $FH_DIR_DEPLOY    -ChildPath "bin"
+
     # Actual artifact and package locations
-    $Artifacts    = Join-Path -Path $DirDeploy -ChildPath "**"
-    $Packages     = Join-Path -Path $DirPkg    -ChildPath "*.nupkg"
-    
-    Create-Directory -Path $DirArtifacts
-    Create-Directory -Path $DirLog
-    
-    $LogFileRestore = Join-Path -Path $DirLog -ChildPath "$($configuration)\restore.binlog"
-    $LogFileBuild   = Join-Path -Path $DirLog -ChildPath "$($configuration)\build.binlog"
-    
+    $FH_ARTIFACTS = Join-Path -Path $FH_DIR_DEPLOY -ChildPath "**"
+    $FH_NUPKGS    = Join-Path -Path $FH_DIR_PKG    -ChildPath "*.nupkg"
+
+    Create-Directory -Path $FH_DIR_ARTIFACTS
+    Create-Directory -Path $FH_DIR_LOG
+
+    $FH_BINLOG_RESTORE = Join-Path -Path $FH_DIR_LOG -ChildPath "$($configuration)\restore.binlog"
+    $FH_BINLOG_BUILD   = Join-Path -Path $FH_DIR_LOG -ChildPath "$($configuration)\build.binlog"
+
     # Build everything.
-    msbuild /m /p:ContinuousIntegrationBuild=true /p:Configuration=$configuration /bl:$LogFileRestore /t:Restore $Solution
-    msbuild /m /p:ContinuousIntegrationBuild=true /p:Configuration=$configuration /bl:$LogFileBuild              $Solution
+    $FH_APPHOST_RID = $platform -eq "linux" ? "linux-x64" : "win-x64"
+
+    msbuild /m /p:ContinuousIntegrationBuild=true /p:Configuration=$configuration /p:DefaultAppHostRuntimeIdentifier=$FH_APPHOST_RID /bl:$FH_BINLOG_RESTORE /t:Restore $FH_SLNX
+    msbuild /m /p:ContinuousIntegrationBuild=true /p:Configuration=$configuration /p:DefaultAppHostRuntimeIdentifier=$FH_APPHOST_RID /bl:$FH_BINLOG_BUILD              $FH_SLNX
 
     <# [fkelava 06/03/26 14:09]
         The NuGet packages are generated implicitly on successful build.
     #>
-    
+
     # Sign all Fahrenheit artifacts.
-    $ArtifactsToSign = Get-ChildItem -Path $DirDeploy -Recurse -Include "fh*.dll", "fh*.exe"
-    signtool sign /sha1 $certFingerprint /tr http://time.certum.pl /fd sha1 /td sha256 /v $ArtifactsToSign
-    
+    $FH_ARTIFACTS_TO_SIGN = Get-ChildItem -Path $FH_DIR_DEPLOY -Recurse -Include "fh*.dll", "fh*.exe"
+    signtool sign /sha1 $certFingerprint /tr http://time.certum.pl /fd sha1 /td sha256 /v $FH_ARTIFACTS_TO_SIGN
+
     # ZIP up the signed release artifacts.
-    7z a -tzip "fahrenheit_$($configuration)_$($tag).zip" $Artifacts
-    
+    7z a -tzip "fahrenheit_$($configuration)_$($platform)_$($tag).zip" $FH_ARTIFACTS
+
     if ($dryRun) {
         Write-Host "Dry run complete. Exiting."
         exit 0
     }
-    
+
     # Attach the generated release ZIP to the appropriate GH tag.
-    gh release upload $tag "fahrenheit_$($configuration)_$($tag).zip"
-    
+    gh release upload $tag "fahrenheit_$($tag)_$($platform).zip"
+
     # Push the NuGet packages.
     # They are currently not signed pending a support thread with Certum wrt. inability to sign SHA-256.
-    dotnet nuget push $Packages --api-key $nugetApiKey --source https://api.nuget.org/v3/index.json
+    dotnet nuget push $FH_NUPKGS --api-key $nugetApiKey --source https://api.nuget.org/v3/index.json
 }
 catch {
     Write-Host -Object $_

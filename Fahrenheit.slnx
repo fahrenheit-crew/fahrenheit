@@ -19,6 +19,7 @@
   <Project Path="src/dedit/Fahrenheit.Tools.DEdit.csproj" />
   <Project Path="src/modmgr/Fahrenheit.Tools.ModManager.csproj" />
   <Project Path="src/runtime/Fahrenheit.Runtime.csproj" />
+  <Project Path="src/setup/Fahrenheit.Setup.csproj" />
   <Project Path="src/sdk/Fahrenheit.Sdk.csproj" />
   <Project Path="src/Fahrenheit.NativeDeps.csproj" />
   <Project Path="src/stage0/Fahrenheit.Stage0.vcxproj" Id="287d8ee5-e211-4cd5-923c-3e82ad4be07d">

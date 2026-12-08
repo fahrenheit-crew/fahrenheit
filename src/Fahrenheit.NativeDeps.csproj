@@ -27,23 +27,19 @@ Do not modify or unload it. See `src/stage0/inc/dbgshim/README.md`, `src/stage1/
     <Target Name="__FhCopyNethost" Condition="$([MSBuild]::IsOsPlatform('Windows'))" BeforeTargets="Build">
         <PropertyGroup>
             <NetHostDirX86>$(NetCoreTargetingPackRoot)/Microsoft.NETCore.App.Host.win-x86/$(BundledNETCoreAppPackageVersion)/runtimes/win-x86/native</NetHostDirX86>
-            <NetHostDirX64>$(NetCoreTargetingPackRoot)/Microsoft.NETCore.App.Host.win-x64/$(BundledNETCoreAppPackageVersion)/runtimes/win-x64/native</NetHostDirX64>
         </PropertyGroup>
 
         <PropertyGroup>
-            <NetHostInc>$(NetHostDirX64)/nethost.h;$(NetHostDirX64)/coreclr_delegates.h;$(NetHostDirX64)/hostfxr.h</NetHostInc>
-            <NetHostLibStatic>$(NetHostDirX64)/libnethost.lib;$(NetHostDirX64)/libnethost.pdb</NetHostLibStatic>
+            <NetHostInc>$(NetHostDirX86)/nethost.h;$(NetHostDirX86)/coreclr_delegates.h;$(NetHostDirX86)/hostfxr.h</NetHostInc>
             <NetHostLib>$(NetHostDirX86)/nethost.lib</NetHostLib>
             <NetHostDll>$(NetHostDirX86)/nethost.dll</NetHostDll>
 
             <DestDirStage1>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', 'stage1', 'inc', 'nethost'))</DestDirStage1>
-            <DestDirSetup>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', 'setup', 'inc', 'nethost'))</DestDirSetup>
         </PropertyGroup>
 
         <MakeDir Directories="$(DestDir)" />
 
         <Copy SourceFiles="$(NetHostInc);$(NetHostLib)" DestinationFolder="$(DestDirStage1)" />
-        <Copy SourceFiles="$(NetHostInc);$(NetHostLibStatic)" DestinationFolder="$(DestDirSetup)" />
         <Copy SourceFiles="$(NetHostDll)" DestinationFolder="$(_FhOutDirBin)" />
     </Target>
 

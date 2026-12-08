@@ -32,7 +32,7 @@ Param(
     [Parameter(Mandatory)]                                                [string]   $certFingerprint,
     [Parameter(Mandatory)]                                                [string]   $nugetApiKey,
     [Parameter(Mandatory)]                                                [string]   $tag,
-    [ValidateSet("linux", "windows")]                                     [string]   $platform,
+    [Parameter(Mandatory)] [ValidateSet("linux", "windows")]              [string]   $platform,
     [ValidateSet("debug", "release")]                                     [string]   $configuration = "release",
     [ValidateSet("quiet", "minimal", "normal", "detailed", "diagnostic")] [string]   $verbosity     = "normal",
     [Parameter(ValueFromRemainingArguments=$true)]                        [String[]] $properties

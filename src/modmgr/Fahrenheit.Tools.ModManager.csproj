@@ -14,7 +14,6 @@
     <PropertyGroup>
         <AssemblyName>fhmodmgr</AssemblyName>
         <AssemblyTitle>Fahrenheit Mod Manager</AssemblyTitle>
-        <Product>Fahrenheit Mod Manager</Product>
     </PropertyGroup>
 
     <!-- PUBLISH SETTINGS -->

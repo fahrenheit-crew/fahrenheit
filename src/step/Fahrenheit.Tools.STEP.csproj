@@ -13,7 +13,6 @@
     <PropertyGroup>
         <AssemblyName>fhstep</AssemblyName>
         <AssemblyTitle>Fahrenheit Symbol Table Parser</AssemblyTitle>
-        <Product>Fahrenheit Symbol Table Parser</Product>
     </PropertyGroup>
 
     <!-- PUBLISH SETTINGS -->

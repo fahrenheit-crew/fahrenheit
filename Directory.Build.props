@@ -47,6 +47,7 @@
         <Company>https://github.com/fahrenheit-crew/fahrenheit</Company>
         <Copyright>Copyright © The Fahrenheit contributors</Copyright>
         <Version>1.0.0-alpha13</Version>
+        <Product>Fahrenheit</Product>
 
     </PropertyGroup>
 

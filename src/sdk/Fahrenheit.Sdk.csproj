@@ -44,7 +44,6 @@
     <PropertyGroup>
         <AssemblyName>fhsdk</AssemblyName>
         <AssemblyTitle>Fahrenheit SDK</AssemblyTitle>
-        <Product>Fahrenheit SDK</Product>
     </PropertyGroup>
 
     <!-- SHARED FILE LINKS -->

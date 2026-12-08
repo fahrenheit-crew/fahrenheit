@@ -48,8 +48,7 @@
     <!-- ASSEMBLY ADDITIONAL PROPERTIES -->
     <PropertyGroup>
         <AssemblyName>fh</AssemblyName>
-        <AssemblyTitle>Fahrenheit Mod Framework</AssemblyTitle>
-        <Product>Fahrenheit Mod Framework</Product>
+        <AssemblyTitle>Fahrenheit Core Library</AssemblyTitle>
     </PropertyGroup>
 
     <!-- CODE ANALYSIS CONTROLS -->

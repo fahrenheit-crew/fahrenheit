@@ -61,7 +61,7 @@
     <ItemGroup>
         <PackageReference Include="Blake3" Version="3.0.2" />
         <PackageReference Include="Hexa.NET.ImGui.Backends" Version="3.1.0-experimental" />
-        <PackageReference Include="TerraFX.Interop.Windows" Version="10.0.26100.6" />
+        <PackageReference Include="TerraFX.Interop.Windows" Version="10.0.28000" />
     </ItemGroup>
 
     <!-- NATIVE SOURCE GENERATION FILES -->

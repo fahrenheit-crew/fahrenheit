@@ -123,7 +123,7 @@ try {
     }
 
     # Attach the generated release ZIP to the appropriate GH tag.
-    gh release upload $tag "fahrenheit_$($tag)_$($platform).zip"
+    gh release upload $tag "fahrenheit_$($configuration)_$($platform)_$($tag).zip"
 
     # Push the NuGet packages.
     # They are currently not signed pending a support thread with Certum wrt. inability to sign SHA-256.

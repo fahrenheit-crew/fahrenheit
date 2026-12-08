@@ -38,6 +38,12 @@
         <InvariantGlobalization>true</InvariantGlobalization>
     </PropertyGroup>
 
+    <!-- NAOT SIZE DIAGNOSTICS -->
+    <PropertyGroup>
+        <IlcGenerateMstatFile>true</IlcGenerateMstatFile>
+        <IlcGenerateDgmlFile>true</IlcGenerateDgmlFile>
+    </PropertyGroup>
+
     <!-- APPLICATION ASSETS -->
     <PropertyGroup>
         <ApplicationIcon>..\..\assets\fh_base_256.ico</ApplicationIcon>

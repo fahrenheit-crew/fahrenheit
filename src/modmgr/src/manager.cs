@@ -18,9 +18,9 @@ internal enum ModLoadResult {
 }
 
 internal static partial class ModManager {
-    internal static Gui.FhGui Gui = new();
+    internal static readonly Gui.FhGui Gui = new();
 
-    internal static LinkedList<ModData> installed_mods = [];
+    internal static readonly LinkedList<ModData> installed_mods = [];
 
     internal static void init() {
         Gui.init();
@@ -30,9 +30,11 @@ internal static partial class ModManager {
     }
 
     internal static void populate_installed_mods() {
-        installed_mods = [];
+        installed_mods.Clear();
 
         Log.info("Searching for installed mods...");
+
+        //TODO: Fix issue wherein the mod order is not kept between sessions
 
         foreach (DirectoryInfo mod_dir in FhEnvironment.Finder.Mods.EnumerateDirectories()) {
             string mod_name = mod_dir.Name;
@@ -44,6 +46,7 @@ internal static partial class ModManager {
             if (load_result.result == ModLoadResult.OK) {
                 ModData mod = new() {
                     manifest = load_result.manifest!,
+                    path = mod_dir.FullName,
                     enabled = false,
                     size_on_disk = ModManagerUtil.get_folder_size(mod_dir),
                 };
@@ -57,9 +60,25 @@ internal static partial class ModManager {
                 Log.error($"  Failed to load mod: {load_result.result.ToString()}");
             }
         }
+
+        try {
+            string loadorder_path = Path.Join(FhEnvironment.Finder.Mods.FullName, "loadorder");
+            string[] loadorder = File.ReadAllLines(loadorder_path);
+
+            LinkedListNode<ModData>? mod = installed_mods.First;
+
+            while (mod != null) {
+                if (loadorder.Contains(mod.Value.manifest.Id)) {
+                    mod.ValueRef.enabled = true;
+                }
+
+                mod = mod.Next;
+            }
+        }
+        catch { }
     }
 
-    internal static void install_mod(string path) {
+    internal static bool install_mod(string path) {
         if (File.Exists(path)) {
             try {
                 ZipArchive file = ZipFile.OpenRead(path);
@@ -78,7 +97,7 @@ internal static partial class ModManager {
             }
             catch (Exception e) {
                 Log.error($"Failed to install mod: {e.Message}");
-                return;
+                return false;
             }
         }
 
@@ -108,9 +127,12 @@ internal static partial class ModManager {
 
             DirectoryInfo dest_dir = new(Path.Join(FhEnvironment.Finder.Mods.FullName, manifest.Id));
             mod_dir.Copy(dest_dir);
+
+            Log.info($"Installed mod: {manifest.Id}");
         }
         catch (Exception e) {
             Log.error($"Failed to install mod: {e.Message}");
+            return false;
         }
 
         try {
@@ -119,7 +141,61 @@ internal static partial class ModManager {
         }
         catch { }
 
+        return true;
+    }
+
+    internal static void import_modpack(string path) {
+        Log.info($"Importing modpack: {Path.GetFileNameWithoutExtension(path)}");
+
+        try {
+            ZipArchive file = ZipFile.OpenRead(path);
+
+            DirectoryInfo pack = new("./tmp_pack");
+
+            file.ExtractToDirectory(pack.FullName);
+
+            // We automatically handle manual zips of the 'mods' folder
+            // instead of manager-exported packs
+            if (pack.GetDirectories().Length == 1 && pack.GetDirectories()[0].GetFiles().Length == 0) {
+                pack = pack.GetDirectories()[0];
+            }
+
+            foreach (DirectoryInfo mod in pack.EnumerateDirectories()) {
+                install_mod(mod.FullName);
+            }
+
+            pack.Delete(true);
+        }
+        catch (Exception e) {
+            Log.error($"Failed to import modpack: {e.Message}");
+            return;
+        }
+
         populate_installed_mods();
+    }
+
+    internal static void export_modpack(string pack_path) {
+        List<string> mod_paths = [];
+
+        foreach (ModData data in installed_mods) {
+            if (data.enabled) {
+                mod_paths.Add(data.path);
+            }
+        }
+
+        try {
+            ZipArchive pack = ZipFile.Open(pack_path, ZipArchiveMode.Update);
+
+            foreach (string mod in mod_paths) {
+                pack.CreateEntryFromFile(mod, Path.GetDirectoryName(mod)!);
+            }
+        }
+        catch (Exception e) {
+            Log.error($"Failed to export modpack: {e.Message}");
+            return;
+        }
+
+        Log.info($"Exported modpack to {pack_path}");
     }
 
     internal static (FhManifest? manifest, ModLoadResult result) try_load_mod(string mod_name) {

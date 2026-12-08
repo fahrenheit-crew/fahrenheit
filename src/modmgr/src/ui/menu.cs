@@ -45,8 +45,59 @@ internal static unsafe partial class ModManager {
             ImGui.MenuItem("Import EFL Mod");
             ImGui.Separator();
 
-            ImGui.MenuItem("Import Mod Pack");
-            ImGui.MenuItem("Export Mod Pack");
+            if (ImGui.MenuItem("Import Mod Pack")) {
+                fixed (byte* pack_name    = "Fahrenheit Mod Pack (*.fhpack)"u8)
+                fixed (byte* pack_pattern = "fhpack"u8) {
+                    Span<SDLDialogFileFilter> filters = [
+                        new() {
+                            Name    = pack_name,
+                            Pattern = pack_pattern,
+                        },
+                    ];
+
+                    SDL.ShowOpenFileDialog(
+                        cb_import_pack,
+                        null,
+                        Program.sdl_window,
+                        ref filters[0],
+                        1,
+                        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                        false
+                    );
+                }
+            }
+
+            bool has_enabled_mods = false;
+
+            foreach (ModData mod in installed_mods) {
+                has_enabled_mods |= mod.enabled;
+            }
+
+            if (!has_enabled_mods) {
+                ImGui.BeginDisabled();
+                ImGui.MenuItem("Export Mod Pack");
+                ImGui.EndDisabled();
+            }
+            else if (ImGui.MenuItem("Export Mod Pack")) {
+                fixed (byte* pack_name    = "Fahrenheit Mod Pack (*.fhpack)"u8)
+                fixed (byte* pack_pattern = "fhpack"u8) {
+                    Span<SDLDialogFileFilter> filters = [
+                        new() {
+                            Name    = pack_name,
+                            Pattern = pack_pattern,
+                        },
+                    ];
+
+                    SDL.ShowSaveFileDialog(
+                        cb_export_pack,
+                        null,
+                        Program.sdl_window,
+                        ref filters[0],
+                        1,
+                        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+                    );
+                }
+            }
 
             ImGui.EndMenu();
         }
@@ -101,6 +152,8 @@ internal static unsafe partial class ModManager {
             return;
         }
 
+        bool installed_mods = false;
+
         while (*filelist != null) {
             string filepath = Marshal.PtrToStringUTF8((nint)(*filelist))!;
 
@@ -108,10 +161,54 @@ internal static unsafe partial class ModManager {
                 filepath = new FileInfo(filepath).Directory!.FullName;
             }
 
-            install_mod(filepath);
+            installed_mods |= install_mod(filepath);
 
             filelist += 1;
         }
+
+        if (installed_mods) {
+            populate_installed_mods();
+        }
+    }
+
+    private static void cb_import_pack(
+        void*  userdata,
+        byte** filelist,
+        int    filter
+    ) {
+        if (filelist == null) {
+            string error = Marshal.PtrToStringUTF8((nint)SDL.GetError())!;
+            Log.error(error);
+            return;
+        }
+
+        if (*filelist == null) {
+            return;
+        }
+
+        string filepath = Marshal.PtrToStringUTF8((nint)(*filelist))!;
+
+        import_modpack(filepath);
+    }
+
+    private static void cb_export_pack(
+        void*  userdata,
+        byte** filelist,
+        int    filter
+    ) {
+        if (filelist == null) {
+            string error = Marshal.PtrToStringUTF8((nint)SDL.GetError())!;
+            Log.error(error);
+            return;
+        }
+
+        if (*filelist == null) {
+            return;
+        }
+
+        string pack = Marshal.PtrToStringUTF8((nint)(*filelist))!;
+
+        export_modpack(pack);
     }
 
     private static List<string> get_args_for_play(FhGameId game, bool debug) {

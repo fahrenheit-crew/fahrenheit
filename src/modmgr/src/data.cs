@@ -8,6 +8,7 @@ namespace Fahrenheit.Tools.ModManager;
 /// <summary>Describes a mod, including non-manifest data.</summary>
 internal struct ModData {
     public FhManifest manifest;
+    public string path;
     public bool enabled;
     public long size_on_disk;
 

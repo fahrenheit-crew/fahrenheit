@@ -585,7 +585,7 @@ public abstract class FhSaveUiBase : FhSaveUi {
 
         scrollable_saves.max = set.count_ui_data;
 
-        if (!is_saving && set.count_saves == 0) {
+        if (!is_saving && set.count_saves == 0 && !set.has_autosave) {
             ui_no_saves();
             return;
         }

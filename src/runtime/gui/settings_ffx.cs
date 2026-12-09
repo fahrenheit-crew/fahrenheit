@@ -167,7 +167,7 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
             text_config with { align = Alignment2D.CENTER }
         );
 
-        if (mouse_hovered(plate_screen) && scrollable_mods.hovered != mod_index) {
+        if (focus == UiFocus.MODS && mouse_hovered(plate_screen) && scrollable_mods.hovered != mod_index) {
             FhApi.Audio.play_sound(SOUND_ID_MOVE, ACTION_VOLUME);
 
             scrollable_mods.hovered = mod_index;
@@ -189,7 +189,8 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
             );
         }
 
-        if (mouse_clicked(plate_screen)) {
+        if (focus == UiFocus.MODS && mouse_clicked(plate_screen)) {
+            FhApi.Audio.play_sound(SOUND_ID_ACTION, ACTION_VOLUME);
             select_mod(mod_index);
         }
     }
@@ -296,6 +297,7 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
                 return;
             }
 
+            FhApi.Audio.play_sound(SOUND_ID_ACTION, ACTION_VOLUME);
             select_module(module_index);
         }
     }

@@ -278,7 +278,7 @@ public unsafe struct SaveData {
 
     // Last Mission
     [FieldOffset(0x14730)] public byte dgn_save_data;
-    [FieldOffset(0x14840)] public uint lm_gil;
+    [FieldOffset(0x147C0)] public uint lm_gil;
 
     public bool get_met_monster(int monster_id) {
         return monster_id < 0x200 && monster_meet[monster_id / 16].get_bit(monster_id % 16);

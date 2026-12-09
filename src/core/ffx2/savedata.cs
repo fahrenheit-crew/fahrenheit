@@ -281,7 +281,7 @@ public unsafe struct SaveData {
 
     // Last Mission
     [FieldOffset(0x14730)] public byte dgn_save_data;
-    [FieldOffset(0x14740)] public uint lm_level;
+    [FieldOffset(0x14740)] public uint lm_ply_level;
     [FieldOffset(0x14744)] public int  lm_current_hp;
     [FieldOffset(0x14748)] public int  lm_max_hp;
     [FieldOffset(0x1474C)] public int  lm_current_mp;

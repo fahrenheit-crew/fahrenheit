@@ -1,9 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <!-- fkelava 08/12/26 16:52
-    It is apparently annoying to show a console behind our graphical applications.
+    It is better not to show a console behind our graphical applications.
 
-    On Windows, we sidestep this by _slightly_ lying that this is a desktop application.
+    On Windows, we have to sidestep this by _slightly_ lying that this is a desktop application.
     -->
 
     <PropertyGroup Condition="$([MSBuild]::IsOsPlatform('Windows'))">

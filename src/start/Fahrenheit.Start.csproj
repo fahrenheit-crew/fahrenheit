@@ -6,12 +6,20 @@
     On Windows, we have to sidestep this by _slightly_ lying that this is a desktop application.
     -->
 
-    <PropertyGroup Condition="$([MSBuild]::IsOsPlatform('Windows'))">
-        <OutputType>WinExe</OutputType>
+    <PropertyGroup>
+        <OutputType Condition="$([MSBuild]::IsOsPlatform('Windows'))">WinExe</OutputType>
+        <OutputType Condition="!$([MSBuild]::IsOsPlatform('Windows'))">Exe</OutputType>
     </PropertyGroup>
 
-    <PropertyGroup Condition="$([MSBuild]::IsOsPlatform('Linux'))">
-        <OutputType>Exe</OutputType>
+
+    <!-- fkelava 08/12/26 16:52
+    RID specific apps such as NAOT apps normally receive an implicit RID. See https://github.com/dotnet/sdk/pull/26143.
+
+    However this only seems to trigger on `dotnet publish`. To benefit in our mixed solution, we have to fake it.
+    -->
+
+    <PropertyGroup>
+        <RuntimeIdentifier>$(NETCoreSdkRuntimeIdentifier)</RuntimeIdentifier>
     </PropertyGroup>
 
     <!-- ASSEMBLY BASIC PROPERTIES -->
@@ -21,21 +29,6 @@
         <Nullable>enable</Nullable>
         <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    </PropertyGroup>
-
-    <!-- fkelava 08/12/26 16:52
-    This is a mess. RID specific apps such as NAOT apps should normally receive an implicit RID
-    of the platform you are currently running on, which is desirable for us. See https://github.com/dotnet/sdk/pull/26143.
-
-    However this only seems to trigger on `dotnet publish`. MSBuild doesn't benefit. So we have to fake the same functionality.
-    -->
-
-    <PropertyGroup Condition="$([MSBuild]::IsOsPlatform('Windows'))">
-        <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    </PropertyGroup>
-
-    <PropertyGroup Condition="$([MSBuild]::IsOsPlatform('Linux'))">
-        <RuntimeIdentifier>linux-x64</RuntimeIdentifier>
     </PropertyGroup>
 
     <!-- ASSEMBLY ADDITIONAL PROPERTIES -->

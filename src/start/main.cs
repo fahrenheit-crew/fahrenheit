@@ -36,16 +36,12 @@ internal class Program {
             ? "fhmodmgr.exe"
             : "fhmodmgr";
 
-        string target;
-        string target_dir;
+        string target_prefix = args.Length != 0
+            ? args[0]
+            : Directory.GetCurrentDirectory();
 
-        target = args.Length != 0
-            ? Path.Join(args[0], "bin", target_name)
-            : Path.Join(         "bin", target_name);
-
-        target_dir = args.Length != 0
-            ? Path.Join(args[0], "bin")
-            : Path.Join(         "bin");
+        string target     = Path.Join(target_prefix, "bin", target_name);
+        string target_dir = Path.Join(target_prefix, "bin");
 
         using Process proc = new() {
             StartInfo = new() {

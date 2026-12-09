@@ -40,7 +40,7 @@ public unsafe class FhModListDisplayModule : FhModule {
         ImGuiIOPtr io = ImGui.GetIO();
 
         ImGui.SetNextWindowPos (Vector2.Zero);
-        ImGui.SetNextWindowSize(new Vector2(io.DisplaySize.X, 500));
+        ImGui.SetNextWindowSize(io.DisplaySize);
 
         if (ImGui.Begin("Fh.ModList", ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoInputs)) {
             ImGui.Text($"Fahrenheit {_version} - {_mod_count} mods loaded");

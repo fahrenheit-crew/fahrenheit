@@ -22,18 +22,30 @@ namespace Fahrenheit.Start;
 
 internal class Program {
 
+    /// <summary>
+    ///     Starts the mod manager, and surfaces a missing .NET runtime error if it fails.
+    /// </summary>
     unsafe static int Main(string[] args) {
+        /* [fkelava 09/12/26 01:34]
+         * Purely for debugging purposes, you are permitted to pass
+         * a root folder as the first (and only) command-line argument.
+         *
+         * It is presumed `bin/fhmodmgr.exe` is reachable from it.
+         */
+        string target_name = OperatingSystem.IsWindows()
+            ? "fhmodmgr.exe"
+            : "fhmodmgr";
+
         string target;
         string target_dir;
 
-        if (args.Length != 0) {
-            target     = args[0];
-            target_dir = Path.GetDirectoryName(target) ?? "";
-        }
-        else {
-            target     = "bin/fhmodmgr.exe";
-            target_dir = "bin";
-        }
+        target = args.Length != 0
+            ? Path.Join(args[0], "bin", target_name)
+            : Path.Join(         "bin", target_name);
+
+        target_dir = args.Length != 0
+            ? Path.Join(args[0], "bin")
+            : Path.Join(         "bin");
 
         using Process proc = new() {
             StartInfo = new() {

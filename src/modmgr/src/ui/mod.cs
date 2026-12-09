@@ -95,7 +95,7 @@ internal static partial class ModManager {
         // Version
         {
             ImGui.TableSetColumnIndex(2);
-            ImGui.Text($"v{manifest.Version}");
+            ImGui.Text(manifest.Version);
         }
 
         // Size

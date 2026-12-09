@@ -39,8 +39,6 @@ internal static partial class ModManager {
         foreach (DirectoryInfo mod_dir in FhEnvironment.Finder.Mods.EnumerateDirectories()) {
             string mod_name = mod_dir.Name;
 
-            Log.info($"Trying to load mod {mod_name}...");
-
             (FhManifest? manifest, ModLoadResult result) load_result = try_load_mod(mod_name);
 
             if (load_result.result == ModLoadResult.OK) {
@@ -52,14 +50,12 @@ internal static partial class ModManager {
                 };
 
                 installed_mods.AddLast(mod);
-
-                (FhLogLevel level, string message) log_line = log[0];
-                log_line.message += " Loaded mod!";
-                log[0] = log_line;
             } else {
                 Log.error($"  Failed to load mod: {load_result.result.ToString()}");
             }
         }
+
+        Log.info($"Found {installed_mods.Count} mods");
 
         try {
             string loadorder_path = Path.Join(FhEnvironment.Finder.Mods.FullName, "loadorder");
@@ -235,8 +231,6 @@ internal static partial class ModManager {
 
             return;
         }
-
-        Console.WriteLine("Showing 'Import EFL Mod' popup!");
 
         show_import_efl(path);
     }

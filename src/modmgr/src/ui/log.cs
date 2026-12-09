@@ -49,7 +49,9 @@ internal static partial class ModManager {
                 _                  => ImGui.GetStyle().Colors[(int)ImGuiCol.Text],
             };
 
+            ImGui.PushTextWrapPos(0f);
             ImGui.TextColored(color, line.message);
+            ImGui.PopTextWrapPos();
         }
     }
 }

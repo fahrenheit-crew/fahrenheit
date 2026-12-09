@@ -6,11 +6,15 @@
 using System.IO;
 using System.Numerics;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Fahrenheit.Tools.ModManager;
 
 internal static unsafe partial class ModManager {
     private static bool _initialized_dockspace;
+
+    private static bool _efl_import_queue_popup;
+    private static bool _efl_import_was_open;
 
     private static string _efl_import_path    = string.Empty;
     private static string _efl_import_id      = string.Empty;
@@ -129,15 +133,32 @@ internal static unsafe partial class ModManager {
 
         _efl_import_separate_saves = false;
 
-        ImGui.OpenPopup("Import EFL Mod");
+        _efl_import_queue_popup = true;
     }
 
     public static void render_import_efl() {
-        if (!ImGui.BeginPopupModal("Import EFL Mod")) {
-            return;
+        if (_efl_import_queue_popup) {
+            _efl_import_queue_popup = false;
+            _efl_import_was_open    = true;
+
+            ImGui.OpenPopup("Import EFL Mod");
         }
 
-        Console.WriteLine("Rendering 'Import EFL Mod' popup!");
+        ImGui.SetNextWindowSize(new(350f, 306f));
+        if (!ImGui.BeginPopupModal("Import EFL Mod", ImGuiWindowFlags.NoResize)) {
+            if (!_efl_import_was_open)
+                return;
+
+            _efl_import_was_open = false;
+
+            try {
+                DirectoryInfo tmp_dir = new("./tmp_mod");
+                tmp_dir.Delete(true);
+            }
+            catch { }
+
+            return;
+        }
 
         ImGui.InputText("ID",          ref _efl_import_id,       50);
         ImGui.InputText("Name",        ref _efl_import_name,    100);
@@ -148,13 +169,18 @@ internal static unsafe partial class ModManager {
 
         ImGui.Checkbox("Separate Saves", ref _efl_import_separate_saves);
 
-        if (ImGui.Button("Import")) {
+        if (ImGui.Button("Import", new Vector2(ImGui.GetContentRegionAvail().X, 0f))) {
             try {
                 DirectoryInfo mod = new(Path.Join(FhEnvironment.Finder.Mods.FullName, _efl_import_id));
                 mod.Create();
 
+                JsonWriterOptions json_opts = new() {
+                    Indented   = true,
+                    IndentSize = 4,
+                };
+
                 using FileStream     manifest_fs     = new(Path.Join(mod.FullName, $"{_efl_import_id}.manifest.json"), FileMode.CreateNew);
-                using Utf8JsonWriter manifest_writer = new(manifest_fs);
+                using Utf8JsonWriter manifest_writer = new(manifest_fs, json_opts);
 
                 FhManifest manifest = new(
                     _efl_import_id,
@@ -169,7 +195,7 @@ internal static unsafe partial class ModManager {
                         : FhManifestFlags.NONE
                 );
 
-                JsonSerializer.Serialize(manifest_writer, manifest, JsonSerializerOptions.Default);
+                JsonSerializer.Serialize(manifest_writer, manifest, FhUtil.InternalJsonOpts);
 
                 ReadOnlySpan<string> efl_directories = [
                     "ffx_data",
@@ -188,6 +214,10 @@ internal static unsafe partial class ModManager {
                     DirectoryInfo target_dir = new(Path.Join(mod.FullName, "efl", "x", dir));
                     source_dir.Copy(target_dir);
                 }
+
+                Log.info($"Imported EFL mod: {_efl_import_id}");
+
+                populate_installed_mods();
             }
             catch (Exception e) {
                 Log.error($"Failed to import EFL mod: {e.Message}");

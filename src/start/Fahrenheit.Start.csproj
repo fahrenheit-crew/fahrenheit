@@ -1,8 +1,21 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+    <!-- fkelava 08/12/26 16:52
+    It is apparently annoying to show a console behind our graphical applications.
+
+    On Windows, we sidestep this by _slightly_ lying that this is a desktop application.
+    -->
+
+    <PropertyGroup Condition="$([MSBuild]::IsOsPlatform('Windows'))">
+        <OutputType>WinExe</OutputType>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="$([MSBuild]::IsOsPlatform('Linux'))">
+        <OutputType>Exe</OutputType>
+    </PropertyGroup>
+
     <!-- ASSEMBLY BASIC PROPERTIES -->
     <PropertyGroup>
-        <OutputType>Exe</OutputType>
         <TargetFramework>net11.0</TargetFramework>
         <ImplicitUsings>disable</ImplicitUsings>
         <Nullable>enable</Nullable>
@@ -27,7 +40,7 @@
 
     <!-- ASSEMBLY ADDITIONAL PROPERTIES -->
     <PropertyGroup>
-        <AssemblyName>fhlaunch.$(RuntimeIdentifier)</AssemblyName>
+        <AssemblyName>fhstart</AssemblyName>
         <AssemblyTitle>Fahrenheit Launcher</AssemblyTitle>
     </PropertyGroup>
 
@@ -46,12 +59,12 @@
 
     <!-- APPLICATION ASSETS -->
     <PropertyGroup>
-        <ApplicationIcon>..\..\assets\fh_base_256.ico</ApplicationIcon>
+        <ApplicationIcon>..\..\assets\fh_arrow_256.ico</ApplicationIcon>
     </PropertyGroup>
 
     <!-- EXTERNAL PROJECT REFS -->
     <ItemGroup>
-
+        <PackageReference Include="Hexa.NET.SDL3" Version="1.2.11" />
     </ItemGroup>
 
 </Project>

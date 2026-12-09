@@ -218,7 +218,10 @@ public unsafe struct SaveData {
     [FieldOffset(0x140)]   public uint                   voice_flag_2;  // meaning unknown
     [FieldOffset(0x148)]   public uint                   save_clear_counter;
     [FieldOffset(0x1EC)]   public byte                   scenario_list;
+    [FieldOffset(0x338)]   public byte                   via_infinito_floor;
     [FieldOffset(0x44D)]   public CupData                fiend_arena_cup_data;
+    [FieldOffset(0x56C)]   public byte                   lm_floor;
+    [FieldOffset(0x574)]   public ushort                 lm_job;
     [FieldOffset(0xBEC)]   public ushort                 story_progress;
     [FieldOffset(0xD60)]   public uint                   experiment_attack_level; // Experiment Boss
     [FieldOffset(0xD64)]   public uint                   experiment_defense_level;
@@ -278,6 +281,12 @@ public unsafe struct SaveData {
 
     // Last Mission
     [FieldOffset(0x14730)] public byte dgn_save_data;
+    [FieldOffset(0x14740)] public uint lm_level;
+    [FieldOffset(0x14744)] public int  lm_current_hp;
+    [FieldOffset(0x14748)] public int  lm_max_hp;
+    [FieldOffset(0x1474C)] public int  lm_current_mp;
+    [FieldOffset(0x14750)] public int  lm_max_mp;
+
     [FieldOffset(0x147C0)] public uint lm_gil;
 
     public bool get_met_monster(int monster_id) {

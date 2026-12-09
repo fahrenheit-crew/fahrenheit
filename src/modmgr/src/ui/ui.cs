@@ -3,12 +3,23 @@
 // This file is part of Fahrenheit, © 2023-2026 The Fahrenheit contributors.
 // It is licensed to you under the GNU Lesser General Public License, version 3.0 or later. See COPYING, COPYING.LESSER.
 
+using System.IO;
 using System.Numerics;
+using System.Text.Json;
 
 namespace Fahrenheit.Tools.ModManager;
 
 internal static unsafe partial class ModManager {
     private static bool _initialized_dockspace;
+
+    private static string _efl_import_path    = string.Empty;
+    private static string _efl_import_id      = string.Empty;
+    private static string _efl_import_name    = string.Empty;
+    private static string _efl_import_desc    = string.Empty;
+    private static string _efl_import_authors = string.Empty;
+    private static string _efl_import_version = string.Empty;
+    private static string _efl_import_link    = string.Empty;
+    private static bool   _efl_import_separate_saves;
 
     public static void render() {
         // ImGui.ShowDemoWindow();
@@ -40,7 +51,7 @@ internal static unsafe partial class ModManager {
         Vector2 buttons_size = ImGui.GetContentRegionAvail();
         buttons_size.Y = ImGui.GetFontSize() + ImGui.GetStyle().ItemInnerSpacing.Y * 2f;
 
-        float buttons_height = buttons_size.Y + ImGui.GetStyle().ItemSpacing.Y * 2f + ImGui.GetStyle().SeparatorSize * 2f;
+        float buttons_height = buttons_size.Y + ImGui.GetStyle().ItemSpacing.Y * 3f + ImGui.GetStyle().SeparatorSize * 2f;
 
         Vector2 dockspace_size = ImGui.GetContentRegionAvail();
         dockspace_size.Y -= buttons_height;
@@ -103,5 +114,94 @@ internal static unsafe partial class ModManager {
 
         // Additional windows
         render_config();
+        render_import_efl();
+    }
+
+    public static void show_import_efl(string path) {
+        _efl_import_path = path;
+
+        _efl_import_id      = string.Empty;
+        _efl_import_name    = string.Empty;
+        _efl_import_desc    = string.Empty;
+        _efl_import_authors = string.Empty;
+        _efl_import_version = string.Empty;
+        _efl_import_link    = string.Empty;
+
+        _efl_import_separate_saves = false;
+
+        ImGui.OpenPopup("Import EFL Mod");
+    }
+
+    public static void render_import_efl() {
+        if (!ImGui.BeginPopupModal("Import EFL Mod")) {
+            return;
+        }
+
+        Console.WriteLine("Rendering 'Import EFL Mod' popup!");
+
+        ImGui.InputText("ID",          ref _efl_import_id,       50);
+        ImGui.InputText("Name",        ref _efl_import_name,    100);
+        ImGui.InputText("Description", ref _efl_import_desc,    200);
+        ImGui.InputText("Author",      ref _efl_import_authors, 100);
+        ImGui.InputText("Version",     ref _efl_import_version,  50);
+        ImGui.InputText("Link",        ref _efl_import_link,    200);
+
+        ImGui.Checkbox("Separate Saves", ref _efl_import_separate_saves);
+
+        if (ImGui.Button("Import")) {
+            try {
+                DirectoryInfo mod = new(Path.Join(FhEnvironment.Finder.Mods.FullName, _efl_import_id));
+                mod.Create();
+
+                using FileStream     manifest_fs     = new(Path.Join(mod.FullName, $"{_efl_import_id}.manifest.json"), FileMode.CreateNew);
+                using Utf8JsonWriter manifest_writer = new(manifest_fs);
+
+                FhManifest manifest = new(
+                    _efl_import_id,
+                    _efl_import_name,
+                    _efl_import_desc,
+                    _efl_import_authors,
+                    _efl_import_version,
+                    _efl_import_link,
+                    Dependencies: [ ],
+                    _efl_import_separate_saves
+                        ? FhManifestFlags.SEPARATE_SAVES
+                        : FhManifestFlags.NONE
+                );
+
+                JsonSerializer.Serialize(manifest_writer, manifest, JsonSerializerOptions.Default);
+
+                ReadOnlySpan<string> efl_directories = [
+                    "ffx_data",
+                    "ffx_ps2",
+                    "ffx-2_data",
+                    "metamenu",
+                    "version_config",
+                ];
+
+                foreach (string dir in efl_directories) {
+                    DirectoryInfo source_dir = new(Path.Join(_efl_import_path, dir));
+
+                    if (!Directory.Exists(source_dir.FullName))
+                        continue;
+
+                    DirectoryInfo target_dir = new(Path.Join(mod.FullName, "efl", "x", dir));
+                    source_dir.Copy(target_dir);
+                }
+            }
+            catch (Exception e) {
+                Log.error($"Failed to import EFL mod: {e.Message}");
+            }
+
+            try {
+                DirectoryInfo tmp_dir = new("./tmp_mod");
+                tmp_dir.Delete(true);
+            }
+            catch { }
+
+            ImGui.CloseCurrentPopup();
+        }
+
+        ImGui.EndPopup();
     }
 }

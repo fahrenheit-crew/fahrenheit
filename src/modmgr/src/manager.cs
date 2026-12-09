@@ -97,6 +97,13 @@ internal static partial class ModManager {
             }
             catch (Exception e) {
                 Log.error($"Failed to install mod: {e.Message}");
+
+                try {
+                    DirectoryInfo tmp_dir = new("./tmp_mod");
+                    tmp_dir.Delete(true);
+                }
+                catch { }
+
                 return false;
             }
         }
@@ -132,6 +139,13 @@ internal static partial class ModManager {
         }
         catch (Exception e) {
             Log.error($"Failed to install mod: {e.Message}");
+
+            try {
+                DirectoryInfo tmp_dir = new("./tmp_mod");
+                tmp_dir.Delete(true);
+            }
+            catch { }
+
             return false;
         }
 
@@ -142,6 +156,89 @@ internal static partial class ModManager {
         catch { }
 
         return true;
+    }
+
+    internal static void import_efl(string path) {
+        ReadOnlySpan<string> valid_directories = [
+            "ffx_data",
+            "ffx_ps2",
+            "ffx-2_data",
+            "metamenu",
+            "version_config",
+        ];
+
+        if (File.Exists(path)) {
+            try {
+                ZipArchive file = ZipFile.OpenRead(path);
+
+                file.ExtractToDirectory("./tmp_mod");
+
+                DirectoryInfo mod_dir = new("./tmp_mod");
+
+                bool zip_has_valid_directory = false;
+
+                foreach (string dir in valid_directories) {
+                    if (Directory.Exists(Path.Join(mod_dir.FullName, dir))) {
+                        zip_has_valid_directory = true;
+                        break;
+                    }
+                }
+
+                if (!zip_has_valid_directory) {
+                    // We automatically handle zipping up the mod's entire folder
+                    if (mod_dir.GetDirectories().Length == 1) {
+                        mod_dir = mod_dir.GetDirectories()[0];
+                    }
+
+                    // We also automatically handle there being a 'mods' folder for ffgriever's EFL
+                    foreach (DirectoryInfo subdir in mod_dir.EnumerateDirectories()) {
+                        if (subdir.Name == "mods") {
+                            mod_dir = subdir;
+                        }
+                    }
+                }
+
+                path = mod_dir.FullName;
+            }
+            catch (Exception e) {
+                Log.error($"Failed to import EFL mod: {e.Message}");
+
+                try {
+                    DirectoryInfo tmp_dir = new("./tmp_mod");
+                    tmp_dir.Delete(true);
+                }
+                catch { }
+
+                return;
+            }
+        }
+
+        DirectoryInfo mod = new(path);
+
+        bool has_valid_directory = false;
+
+        foreach (string dir in valid_directories) {
+            if (Directory.Exists(Path.Join(mod.FullName, dir))) {
+                has_valid_directory = true;
+                break;
+            }
+        }
+
+        if (!has_valid_directory) {
+            Log.error($"No valid directory found when importing EFL mod. ({string.Join(", ", valid_directories)})");
+
+            try {
+                DirectoryInfo tmp_dir = new("./tmp_mod");
+                tmp_dir.Delete(true);
+            }
+            catch { }
+
+            return;
+        }
+
+        Console.WriteLine("Showing 'Import EFL Mod' popup!");
+
+        show_import_efl(path);
     }
 
     internal static void import_modpack(string path) {

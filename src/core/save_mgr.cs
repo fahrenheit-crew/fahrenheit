@@ -292,6 +292,7 @@ public sealed partial class FhSaves {
          */
 
         _sets_create_default();
+        _sets_query_all();
     }
 
     /// <summary>

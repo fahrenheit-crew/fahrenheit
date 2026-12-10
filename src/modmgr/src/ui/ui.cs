@@ -3,11 +3,6 @@
 // This file is part of Fahrenheit, © 2023-2026 The Fahrenheit contributors.
 // It is licensed to you under the GNU Lesser General Public License, version 3.0 or later. See COPYING, COPYING.LESSER.
 
-using System.IO;
-using System.Numerics;
-using System.Text.Json;
-using System.Text.Json.Serialization;
-
 namespace Fahrenheit.Tools.ModManager;
 
 internal static unsafe partial class ModManager {
@@ -29,15 +24,15 @@ internal static unsafe partial class ModManager {
         // ImGui.ShowDemoWindow();
 
         ImGuiWindowFlags main_window_flags =
-                ImGuiWindowFlags.MenuBar
-              | ImGuiWindowFlags.NoDecoration
-              | ImGuiWindowFlags.NoMove
-              | ImGuiWindowFlags.NoBringToFrontOnFocus;
+              ImGuiWindowFlags.MenuBar
+            | ImGuiWindowFlags.NoDecoration
+            | ImGuiWindowFlags.NoMove
+            | ImGuiWindowFlags.NoBringToFrontOnFocus;
 
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, 0f);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding,   0f);
 
-        ImGui.SetNextWindowPos(new(0, 0));
+        ImGui.SetNextWindowPos (Vector2.Zero);
         ImGui.SetNextWindowSize(ImGui.GetMainViewport().WorkSize);
 
         if (!ImGui.Begin("###Main Window", main_window_flags)) {

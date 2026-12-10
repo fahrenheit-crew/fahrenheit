@@ -3,8 +3,6 @@
 // This file is part of Fahrenheit, © 2023-2026 The Fahrenheit contributors.
 // It is licensed to you under the GNU Lesser General Public License, version 3.0 or later. See COPYING, COPYING.LESSER.
 
-using System.IO;
-
 namespace Fahrenheit.Tools.ModManager;
 
 public static class ModManagerUtil {
@@ -32,6 +30,15 @@ public static class ModManagerUtil {
         foreach (DirectoryInfo sub_dir in source.GetDirectories()) {
             DirectoryInfo sub_dest = new(Path.Join(destination.FullName, sub_dir.Name));
             sub_dir.Copy(sub_dest);
+        }
+    }
+
+    public static void TryDelete(this DirectoryInfo directory, bool recursive = false) {
+        try {
+            directory.Delete(recursive);
+        }
+        catch {
+            // Ignored
         }
     }
 }

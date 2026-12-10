@@ -104,7 +104,6 @@ internal unsafe sealed class Program {
         io.ConfigFlags |= ImGuiConfigFlags.NavEnableKeyboard; // Enable Keyboard Controls
         io.ConfigFlags |= ImGuiConfigFlags.NavEnableGamepad;  // Enable Gamepad Controls
         io.ConfigFlags |= ImGuiConfigFlags.DockingEnable;     // Enable Docking
-        io.ConfigFlags |= ImGuiConfigFlags.ViewportsEnable;   // Enable Multi-Viewport / Platform Windows
 
         // Setup Dear ImGui style
         //ModManager.Gui.init();
@@ -114,13 +113,6 @@ internal unsafe sealed class Program {
         style.FontScaleDpi = main_display_scale; // Set initial font scale.
         io.ConfigDpiScaleFonts     = true;       // [Experimental] Automatically overwrite style.FontScaleDpi in Begin() when Monitor DPI changes. This will scale fonts but _NOT_ scale sizes/padding for now.
         io.ConfigDpiScaleViewports = true;       // [Experimental] Scale Dear ImGui and Platform Windows when Monitor DPI changes.
-
-        // When viewports are enabled we tweak WindowRounding/WindowBg so platform windows can look identical to regular ones.
-        if (io.ConfigFlags.HasFlag(ImGuiConfigFlags.ViewportsEnable))
-        {
-            style.WindowRounding                   = 0.0F;
-            style.Colors[(int)ImGuiCol.WindowBg].W = 1.0F;
-        }
 
         // Setup Platform/Renderer backends
         ImGuiImplSDL3.SetCurrentContext(ctx);
@@ -176,18 +168,6 @@ internal unsafe sealed class Program {
             _gl_context.Clear     (GLClearBufferMask.ColorBufferBit);
 
             ImGuiImplOpenGL3.RenderDrawData(ImGui.GetDrawData());
-
-            // Update and Render additional Platform Windows
-            // (Platform functions may change the current OpenGL context, so we save/restore it to make it easier to paste this code elsewhere.)
-            if (io.ConfigFlags.HasFlag(ImGuiConfigFlags.ViewportsEnable)) {
-                SDLWindow*   current_window  = SDL.GLGetCurrentWindow();
-                SDLGLContext current_context = SDL.GLGetCurrentContext();
-
-                ImGui.UpdatePlatformWindows();
-                ImGui.RenderPlatformWindowsDefault();
-
-                SDL.GLMakeCurrent(current_window, current_context);
-            }
 
             SDL.GLSwapWindow(sdl_window);
         }

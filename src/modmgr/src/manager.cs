@@ -3,27 +3,21 @@
 // This file is part of Fahrenheit, © 2023-2026 The Fahrenheit contributors.
 // It is licensed to you under the GNU Lesser General Public License, version 3.0 or later. See COPYING, COPYING.LESSER.
 
-using System.IO;
-using System.IO.Compression;
-using System.Text.Json;
-
 namespace Fahrenheit.Tools.ModManager;
 
 internal enum ModLoadResult {
     OK = 0,
 
-    MISSING_MANIFEST = 1,
-    INVALID_MANIFEST = 2,
+    MANIFEST_MISSING = 1,
+    MANIFEST_INVALID = 2,
     FAILED_TO_OPEN   = 3,
 }
 
 internal static partial class ModManager {
-    internal static readonly Gui.FhGui Gui = new();
-
     internal static readonly LinkedList<ModData> installed_mods = [];
 
     internal static void init() {
-        Gui.init();
+        FhApi.Gui.init();
 
         load_config();
         populate_installed_mods();
@@ -43,9 +37,9 @@ internal static partial class ModManager {
 
             if (load_result.result == ModLoadResult.OK) {
                 ModData mod = new() {
-                    manifest = load_result.manifest!,
-                    path = mod_dir.FullName,
-                    enabled = false,
+                    manifest     = load_result.manifest!,
+                    path         = mod_dir.FullName,
+                    enabled      = false,
                     size_on_disk = ModManagerUtil.get_folder_size(mod_dir),
                 };
 
@@ -58,8 +52,8 @@ internal static partial class ModManager {
         Log.info($"Found {installed_mods.Count} mods");
 
         try {
-            string loadorder_path = Path.Join(FhEnvironment.Finder.Mods.FullName, "loadorder");
-            string[] loadorder = File.ReadAllLines(loadorder_path);
+            string   loadorder_path = Path.Join(FhEnvironment.Finder.Mods.FullName, "loadorder");
+            string[] loadorder      = File.ReadAllLines(loadorder_path);
 
             LinkedListNode<ModData>? mod = installed_mods.First;
 
@@ -75,47 +69,43 @@ internal static partial class ModManager {
     }
 
     internal static bool install_mod(string path) {
-        if (File.Exists(path)) {
-            try {
-                ZipArchive file = ZipFile.OpenRead(path);
+        DirectoryInfo? temp = null;
 
-                file.ExtractToDirectory("./tmp_mod");
+        // First, try unzipping a file. If this fails, we were given
+        // a directory instead, and can proceed as normal.
+        try {
+            ZipArchive file = ZipFile.OpenRead(path);
 
-                DirectoryInfo mod_dir = new("./tmp_mod");
+            temp = Directory.CreateTempSubdirectory();
 
-                // We automatically handle zipping up the mod's entire folder
-                // instead of only the contained files
-                if (mod_dir.GetFiles().Length == 0) {
-                    mod_dir = mod_dir.GetDirectories()[0];
-                }
+            file.ExtractToDirectory(temp.FullName);
 
-                path = mod_dir.FullName;
+            DirectoryInfo zip_dir = new(temp.FullName);
+
+            // We automatically handle zipping up the mod's entire folder
+            // instead of only the contained files
+            if (zip_dir.GetFiles().Length == 0) {
+                zip_dir = zip_dir.GetDirectories()[0];
             }
-            catch (Exception e) {
-                Log.error($"Failed to install mod: {e.Message}");
 
-                try {
-                    DirectoryInfo tmp_dir = new("./tmp_mod");
-                    tmp_dir.Delete(true);
-                }
-                catch { }
-
-                return false;
-            }
+            path = zip_dir.FullName;
+        }
+        catch {
+            temp?.TryDelete(true);
         }
 
+        // Now we can load the mod from the supplied directory.
+        // If it was unzipped, the directory will be a temporary one.
         try {
             DirectoryInfo mod_dir = new(path);
 
             string? manifest_fn = null;
 
-            foreach (FileInfo file in mod_dir.EnumerateFiles()) {
-                if (file.Name.EndsWith(".manifest.json")) {
-                    manifest_fn = file.FullName;
-                }
+            foreach (FileInfo file in mod_dir.EnumerateFiles("*.manifest.json")) {
+                manifest_fn = file.FullName;
+                break;
             }
 
-            // string manifest_fn = Path.Join(mod_dir.FullName, $"{mod_dir.Name}.manifest.json");
             if (manifest_fn == null) {
                 throw new Exception("No manifest found");
             }
@@ -135,21 +125,12 @@ internal static partial class ModManager {
         }
         catch (Exception e) {
             Log.error($"Failed to install mod: {e.Message}");
-
-            try {
-                DirectoryInfo tmp_dir = new("./tmp_mod");
-                tmp_dir.Delete(true);
-            }
-            catch { }
+            temp?.TryDelete(true);
 
             return false;
         }
 
-        try {
-            DirectoryInfo tmp_dir = new("./tmp_mod");
-            tmp_dir.Delete(true);
-        }
-        catch { }
+        temp?.TryDelete(true);
 
         return true;
     }
@@ -163,50 +144,44 @@ internal static partial class ModManager {
             "version_config",
         ];
 
-        if (File.Exists(path)) {
-            try {
-                ZipArchive file = ZipFile.OpenRead(path);
+        DirectoryInfo? temp = null;
 
-                file.ExtractToDirectory("./tmp_mod");
+        try {
+            ZipArchive file = ZipFile.OpenRead(path);
 
-                DirectoryInfo mod_dir = new("./tmp_mod");
+            temp = Directory.CreateTempSubdirectory();
 
-                bool zip_has_valid_directory = false;
+            file.ExtractToDirectory(temp.FullName);
 
-                foreach (string dir in valid_directories) {
-                    if (Directory.Exists(Path.Join(mod_dir.FullName, dir))) {
-                        zip_has_valid_directory = true;
-                        break;
-                    }
+            DirectoryInfo zip_dir = new(temp.FullName);
+
+            bool zip_has_valid_directory = false;
+
+            foreach (string dir in valid_directories) {
+                if (Directory.Exists(Path.Join(zip_dir.FullName, dir))) {
+                    zip_has_valid_directory = true;
+                    break;
                 }
-
-                if (!zip_has_valid_directory) {
-                    // We automatically handle zipping up the mod's entire folder
-                    if (mod_dir.GetDirectories().Length == 1) {
-                        mod_dir = mod_dir.GetDirectories()[0];
-                    }
-
-                    // We also automatically handle there being a 'mods' folder for ffgriever's EFL
-                    foreach (DirectoryInfo subdir in mod_dir.EnumerateDirectories()) {
-                        if (subdir.Name == "mods") {
-                            mod_dir = subdir;
-                        }
-                    }
-                }
-
-                path = mod_dir.FullName;
             }
-            catch (Exception e) {
-                Log.error($"Failed to import EFL mod: {e.Message}");
 
-                try {
-                    DirectoryInfo tmp_dir = new("./tmp_mod");
-                    tmp_dir.Delete(true);
+            if (!zip_has_valid_directory) {
+                // We automatically handle zipping up the mod's entire folder
+                if (zip_dir.GetDirectories().Length == 1) {
+                    zip_dir = zip_dir.GetDirectories()[0];
                 }
-                catch { }
 
-                return;
+                // We also automatically handle there being a 'mods' folder for ffgriever's EFL
+                foreach (DirectoryInfo subdir in zip_dir.EnumerateDirectories()) {
+                    if (subdir.Name == "mods") {
+                        zip_dir = subdir;
+                    }
+                }
             }
+
+            path = zip_dir.FullName;
+        }
+        catch {
+            temp?.TryDelete(true);
         }
 
         DirectoryInfo mod = new(path);
@@ -222,12 +197,7 @@ internal static partial class ModManager {
 
         if (!has_valid_directory) {
             Log.error($"No valid directory found when importing EFL mod. ({string.Join(", ", valid_directories)})");
-
-            try {
-                DirectoryInfo tmp_dir = new("./tmp_mod");
-                tmp_dir.Delete(true);
-            }
-            catch { }
+            temp?.TryDelete();
 
             return;
         }
@@ -235,66 +205,8 @@ internal static partial class ModManager {
         show_import_efl(path);
     }
 
-    internal static void import_modpack(string path) {
-        Log.info($"Importing modpack: {Path.GetFileNameWithoutExtension(path)}");
-
-        try {
-            ZipArchive file = ZipFile.OpenRead(path);
-
-            DirectoryInfo pack = new("./tmp_pack");
-
-            file.ExtractToDirectory(pack.FullName);
-
-            // We automatically handle manual zips of the 'mods' folder
-            // instead of manager-exported packs
-            if (pack.GetDirectories().Length == 1 && pack.GetDirectories()[0].GetFiles().Length == 0) {
-                pack = pack.GetDirectories()[0];
-            }
-
-            foreach (DirectoryInfo mod in pack.EnumerateDirectories()) {
-                install_mod(mod.FullName);
-            }
-
-            pack.Delete(true);
-        }
-        catch (Exception e) {
-            Log.error($"Failed to import modpack: {e.Message}");
-            return;
-        }
-
-        populate_installed_mods();
-    }
-
-    internal static void export_modpack(string pack_path) {
-        List<string> mod_paths = [];
-
-        foreach (ModData data in installed_mods) {
-            if (data.enabled) {
-                mod_paths.Add(data.path);
-            }
-        }
-
-        try {
-            ZipArchive pack = ZipFile.Open(pack_path, ZipArchiveMode.Update);
-
-            foreach (string mod in mod_paths) {
-                pack.CreateEntryFromFile(mod, Path.GetDirectoryName(mod)!);
-            }
-        }
-        catch (Exception e) {
-            Log.error($"Failed to export modpack: {e.Message}");
-            return;
-        }
-
-        Log.info($"Exported modpack to {pack_path}");
-    }
-
     internal static (FhManifest? manifest, ModLoadResult result) try_load_mod(string mod_name) {
         string manifest_fn = Path.Join(FhEnvironment.Finder.Mods.FullName, mod_name, $"{mod_name}.manifest.json");
-
-        if (!File.Exists(manifest_fn)) {
-            return (null, ModLoadResult.MISSING_MANIFEST);
-        }
 
         try {
             using FileStream manifest_fs = File.OpenRead(manifest_fn);
@@ -302,10 +214,13 @@ internal static partial class ModManager {
             FhManifest? manifest = JsonSerializer.Deserialize<FhManifest>(manifest_fs, FhUtil.InternalJsonOpts);
 
             if (manifest is null) {
-                return (null, ModLoadResult.INVALID_MANIFEST);
+                return (null, ModLoadResult.MANIFEST_INVALID);
             }
 
             return (manifest, ModLoadResult.OK);
+        }
+        catch (FileNotFoundException) {
+            return (null, ModLoadResult.MANIFEST_MISSING);
         }
         catch (Exception e) {
             Log.error(e.Message);

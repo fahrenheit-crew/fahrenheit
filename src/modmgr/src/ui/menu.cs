@@ -3,175 +3,133 @@
 // This file is part of Fahrenheit, © 2023-2026 The Fahrenheit contributors.
 // It is licensed to you under the GNU Lesser General Public License, version 3.0 or later. See COPYING, COPYING.LESSER.
 
-using System.Diagnostics;
-using System.IO;
-
 namespace Fahrenheit.Tools.ModManager;
 
 internal static unsafe partial class ModManager {
     private static void _render_menu_bar() {
         if (!ImGui.BeginMenuBar()) return;
 
-        if (ImGui.BeginMenu("Mods")) {
-            if (ImGui.MenuItem("Install External Mod")) {
-                //TODO: Localize these filter names
-                fixed (byte* zip_name         = "Mod archive (*.zip)"u8)
-                fixed (byte* zip_pattern      = "zip"u8)
-                fixed (byte* manifest_name    = "Mod manifest (*.manifest.json)"u8)
-                fixed (byte* manifest_pattern = "manifest.json"u8) {
+        _render_menu_mods();
+        _render_menu_play();
+        _render_menu_manager();
+
+        ImGui.EndMenuBar();
+    }
+
+    private static void _render_menu_mods() {
+        if (!ImGui.BeginMenu("Mods")) return;
+
+        if (ImGui.MenuItem("Install Mod")) {
+            //TODO: Localize these filter names
+            fixed (byte* zip_name         = "Mod archive (*.zip)"u8)
+            fixed (byte* zip_pattern      = "zip"u8)
+            fixed (byte* manifest_name    = "Mod manifest (*.manifest.json)"u8)
+            fixed (byte* manifest_pattern = "manifest.json"u8) {
+                Span<SDLDialogFileFilter> filters = [
+                    new() {
+                        Name    = zip_name,
+                        Pattern = zip_pattern,
+                    },
+                    new() {
+                        Name    = manifest_name,
+                        Pattern = manifest_pattern,
+                    },
+                ];
+
+                SDL.ShowOpenFileDialog(
+                    cb_install_mods,
+                    null,
+                    Program.sdl_window,
+                    ref filters[0],
+                    2,
+                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                    allowMany: true
+                );
+            }
+        }
+
+        if (ImGui.MenuItem("Import Legacy EFL Mod")) {
+            if (ImGui.IsKeyDown(ImGuiKey.ModShift)) {
+                SDL.ShowOpenFolderDialog(
+                    cb_import_efl,
+                    null,
+                    Program.sdl_window,
+                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                    allowMany: false
+                );
+
+            }
+            else {
+                //TODO: Localize this filter name
+                fixed (byte* zip_name    = "Mod archive (*.zip)"u8)
+                fixed (byte* zip_pattern = "zip"u8) {
                     Span<SDLDialogFileFilter> filters = [
                         new() {
                             Name    = zip_name,
                             Pattern = zip_pattern,
                         },
-                        new() {
-                            Name    = manifest_name,
-                            Pattern = manifest_pattern,
-                        },
                     ];
 
                     SDL.ShowOpenFileDialog(
-                        cb_install_mods,
-                        null,
-                        Program.sdl_window,
-                        ref filters[0],
-                        2,
-                        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                        true
-                    );
-                }
-            }
-
-            if (ImGui.MenuItem("Import EFL Mod")) {
-                if (ImGui.IsKeyDown(ImGuiKey.ModShift)) {
-                    SDL.ShowOpenFolderDialog(
                         cb_import_efl,
                         null,
                         Program.sdl_window,
+                        ref filters[0],
+                        1,
                         Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                        true
+                        allowMany: false
                     );
-
-                }
-                else {
-                    fixed (byte* zip_name    = "Mod archive (*.zip)"u8)
-                    fixed (byte* zip_pattern = "zip"u8) {
-                        Span<SDLDialogFileFilter> filters = [
-                            new() {
-                                Name    = zip_name,
-                                Pattern = zip_pattern,
-                            },
-                        ];
-
-                        SDL.ShowOpenFileDialog(
-                            cb_import_efl,
-                            null,
-                            Program.sdl_window,
-                            ref filters[0],
-                            1,
-                            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                            false
-                        );
-                    }
                 }
             }
+        }
 
+        ImGui.Separator();
+
+        if (ImGui.MenuItem("Refresh Installed Mods")) {
+            populate_installed_mods();
+        }
+
+        ImGui.EndMenu();
+    }
+
+    private static void _render_menu_play() {
+        if (!ImGui.BeginMenu("Play")) return;
+
+        if (ImGui.MenuItem("Final Fantasy X"))
+            play(FhGameId.FFX);
+
+        if (ImGui.MenuItem("Final Fantasy X-2"))
+            play(FhGameId.FFX2);
+
+        if (ImGui.MenuItem("Final Fantasy X-2 Last Mission"))
+            play(FhGameId.FFX2LM);
+
+        if (Config.show_advanced_options) {
             ImGui.Separator();
 
-            if (ImGui.MenuItem("Import Mod Pack")) {
-                fixed (byte* pack_name    = "Fahrenheit Mod Pack (*.fhpack)"u8)
-                fixed (byte* pack_pattern = "fhpack"u8) {
-                    Span<SDLDialogFileFilter> filters = [
-                        new() {
-                            Name    = pack_name,
-                            Pattern = pack_pattern,
-                        },
-                    ];
+            if (ImGui.MenuItem("Final Fantasy X (Debug)"))
+                play(FhGameId.FFX, debug: true);
 
-                    SDL.ShowOpenFileDialog(
-                        cb_import_pack,
-                        null,
-                        Program.sdl_window,
-                        ref filters[0],
-                        1,
-                        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                        false
-                    );
-                }
-            }
+            if (ImGui.MenuItem("Final Fantasy X-2 (Debug)"))
+                play(FhGameId.FFX2, debug: true);
 
-            bool has_enabled_mods = false;
-
-            foreach (ModData mod in installed_mods) {
-                has_enabled_mods |= mod.enabled;
-            }
-
-            if (!has_enabled_mods) {
-                ImGui.BeginDisabled();
-                ImGui.MenuItem("Export Mod Pack From Selected Mods");
-                ImGui.EndDisabled();
-            }
-            else if (ImGui.MenuItem("Export Mod Pack From Selected Mods")) {
-                fixed (byte* pack_name    = "Fahrenheit Mod Pack (*.fhpack)"u8)
-                fixed (byte* pack_pattern = "fhpack"u8) {
-                    Span<SDLDialogFileFilter> filters = [
-                        new() {
-                            Name    = pack_name,
-                            Pattern = pack_pattern,
-                        },
-                    ];
-
-                    SDL.ShowSaveFileDialog(
-                        cb_export_pack,
-                        null,
-                        Program.sdl_window,
-                        ref filters[0],
-                        1,
-                        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
-                    );
-                }
-            }
-
-            ImGui.EndMenu();
+            if (ImGui.MenuItem("Final Fantasy X-2 Last Mission (Debug)"))
+                play(FhGameId.FFX2LM, debug: true);
         }
 
-        if (ImGui.BeginMenu("Play")) {
-            if (ImGui.MenuItem("Final Fantasy X"))
-                play(FhGameId.FFX);
+        ImGui.EndMenu();
+    }
 
-            if (ImGui.MenuItem("Final Fantasy X-2"))
-                play(FhGameId.FFX2);
+    private static void _render_menu_manager() {
+        if (!ImGui.BeginMenu("Manager")) return;
 
-            if (ImGui.MenuItem("Final Fantasy X-2 Last Mission"))
-                play(FhGameId.FFX2LM);
+        ImGui.MenuItem("About");
 
-            if (Config.show_advanced_options) {
-                ImGui.Separator();
-
-                if (ImGui.MenuItem("Final Fantasy X (Debug)"))
-                    play(FhGameId.FFX, debug: true);
-
-                if (ImGui.MenuItem("Final Fantasy X-2 (Debug)"))
-                    play(FhGameId.FFX2, debug: true);
-
-                if (ImGui.MenuItem("Final Fantasy X-2 Last Mission (Debug)"))
-                    play(FhGameId.FFX2LM, debug: true);
-            }
-
-            ImGui.EndMenu();
+        if (ImGui.MenuItem("Settings") && !_show_config_window) {
+            show_config();
         }
 
-        if (ImGui.BeginMenu("Manager")) {
-            ImGui.MenuItem("About");
-
-            if (ImGui.MenuItem("Settings") && !_show_config_window) {
-                show_config();
-            }
-
-            ImGui.EndMenu();
-        }
-
-        ImGui.EndMenuBar();
+        ImGui.EndMenu();
     }
 
     private static void cb_install_mods(
@@ -180,8 +138,7 @@ internal static unsafe partial class ModManager {
         int    filter
     ) {
         if (filelist == null) {
-            string error = Marshal.PtrToStringUTF8((nint)SDL.GetError())!;
-            Log.error(error);
+            Log.error(SDL.GetErrorS());
             return;
         }
 
@@ -210,8 +167,7 @@ internal static unsafe partial class ModManager {
         int    filter
     ) {
         if (filelist == null) {
-            string error = Marshal.PtrToStringUTF8((nint)SDL.GetError())!;
-            Log.error(error);
+            Log.error(SDL.GetErrorS());
             return;
         }
 
@@ -222,46 +178,6 @@ internal static unsafe partial class ModManager {
 
             filelist += 1;
         }
-    }
-
-    private static void cb_import_pack(
-        void*  userdata,
-        byte** filelist,
-        int    filter
-    ) {
-        if (filelist == null) {
-            string error = Marshal.PtrToStringUTF8((nint)SDL.GetError())!;
-            Log.error(error);
-            return;
-        }
-
-        if (*filelist == null) {
-            return;
-        }
-
-        string filepath = Marshal.PtrToStringUTF8((nint)(*filelist))!;
-
-        import_modpack(filepath);
-    }
-
-    private static void cb_export_pack(
-        void*  userdata,
-        byte** filelist,
-        int    filter
-    ) {
-        if (filelist == null) {
-            string error = Marshal.PtrToStringUTF8((nint)SDL.GetError())!;
-            Log.error(error);
-            return;
-        }
-
-        if (*filelist == null) {
-            return;
-        }
-
-        string pack = Marshal.PtrToStringUTF8((nint)(*filelist))!;
-
-        export_modpack(pack);
     }
 
     private static List<string> get_args_for_play(FhGameId game, bool debug) {
@@ -316,7 +232,7 @@ internal static unsafe partial class ModManager {
             WorkingDirectory = FhEnvironment.Finder.Binaries.FullName,
             FileName         = Config.path_proton_exe,
             Environment = {
-                { "STEAM_COMPAT_DATA_PATH",           Config.path_proton_prefix },
+                { "STEAM_COMPAT_DATA_PATH",           Config.path_proton_prefix  },
                 { "STEAM_COMPAT_CLIENT_INSTALL_PATH", Config.path_proton_install },
                 { "WINEDLLOVERRIDES", "dbghelp=n,b" },
             },

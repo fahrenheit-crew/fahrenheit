@@ -16,9 +16,7 @@ By adding files to the [`efl`](../design/mod-structure.md#efl) folder of your pr
 > We, however, recommend modders also publish in Fahrenheit format. This entails simply writing a manifest. See [Manifests](../design/manifests.md).
 
 ## Mod settings
-Fahrenheit has an integrated system for mod settings, letting users adjust functionality directly at runtime.
-
-See [Settings](../design/settings.md).
+Fahrenheit has an integrated system for mod settings, letting users adjust functionality directly at runtime. See [Settings](../design/settings.md).
 
 Out of the box, you can pick between two hand-crafted interfaces inspired by the games' default designs.
 

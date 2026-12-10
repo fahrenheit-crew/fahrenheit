@@ -14,6 +14,10 @@ One of the following is required:
 - A .NET IDE such as [JetBrains Rider](https://www.jetbrains.com/rider/) or [Visual Studio](https://visualstudio.microsoft.com/).
 - The CLI [.NET SDK](https://dotnet.microsoft.com/en-us/download).
 
+Additionally, you require a native compiler.
+- On **Windows**, [Visual Studio 2022 or later, including the `Desktop development with C++` workload with all default components](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/?tabs=windows%2Cnet8#prerequisites).
+- On **Linux**, [Clang and the compiler toolchain](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/?tabs=linux-ubuntu%2Cnet8#prerequisites).
+
 ## Managed component build
 To build them all:
 - With a .NET IDE, open `Fahrenheit.Managed.slnf`, and build it.
@@ -27,19 +31,22 @@ To build them all:
 
 ## Full build prerequisites
 Requires Visual Studio 2026 on Windows (IDE or Build Tools only) with the following workloads:
-- C++ desktop development
-- .NET desktop development (if performing a full build)
+- `Desktop development with C++`
+- `.NET desktop development` (if performing a full build)
 
 ### Preparing Visual Studio
-After installing Visual Studio, two further things must be ensured. Close Visual Studio if it is open.
+> [!TIP]
+> Close Visual Studio if it is open before proceeding. 
 
-First, your Windows SDK must possess the Debugging Tools for Windows. To do so:
+After installing Visual Studio, two further things must be ensured. 
+
+**First**, your Windows SDK must possess the Debugging Tools for Windows. To do so:
 - In `System > Apps > Installed apps`, find the entry `Windows Software Development Kit - Windows {VERSION}`
 - Select `Modify > Change`
 - Ensure `Debugging Tools for Windows` is checked - **do not** change any other tick
 - Click `Change`
 
-Second, enable the `vcpkg` package manager by issuing `vcpkg integrate install` at a Developer PowerShell.
+**Second**, enable the `vcpkg` package manager by issuing `vcpkg integrate install` at a Developer PowerShell.
 
 You may then restart Visual Studio and begin working with Fahrenheit.
 

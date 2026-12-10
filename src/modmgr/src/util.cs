@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+// This file is part of Fahrenheit, © 2023-2026 The Fahrenheit contributors.
+// It is licensed to you under the GNU Lesser General Public License, version 3.0 or later. See COPYING, COPYING.LESSER.
+
+namespace Fahrenheit.Tools.ModManager;
+
+public static class ModManagerUtil {
+    public static long get_folder_size(DirectoryInfo dir) {
+        long size = 0;
+
+        foreach (FileInfo file in dir.GetFiles()) {
+            size += file.Length;
+        }
+
+        foreach (DirectoryInfo subdir in dir.GetDirectories()) {
+            size += get_folder_size(subdir);
+        }
+
+        return size;
+    }
+
+    public static void Copy(this DirectoryInfo source, DirectoryInfo destination) {
+        Directory.CreateDirectory(destination.FullName);
+
+        foreach (FileInfo file in source.GetFiles()) {
+            file.CopyTo(Path.Join(destination.FullName, file.Name), true);
+        }
+
+        foreach (DirectoryInfo sub_dir in source.GetDirectories()) {
+            DirectoryInfo sub_dest = new(Path.Join(destination.FullName, sub_dir.Name));
+            sub_dir.Copy(sub_dest);
+        }
+    }
+
+    public static void TryDelete(this DirectoryInfo directory, bool recursive = false) {
+        try {
+            directory.Delete(recursive);
+        }
+        catch {
+            // Ignored
+        }
+    }
+}

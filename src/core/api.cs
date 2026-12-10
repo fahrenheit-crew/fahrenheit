@@ -15,6 +15,7 @@
 
 [assembly: InternalsVisibleTo("fhr")]
 [assembly: InternalsVisibleTo("fhtest")]
+[assembly: InternalsVisibleTo("fhmodmgr")]
 
 namespace Fahrenheit;
 

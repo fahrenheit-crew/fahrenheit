@@ -20,7 +20,9 @@ Delete the `bin` folder from your current installation, then extract the content
 ## Running
 **Read the [compatibility guide](guide-compat.md) before running.**
 
-Start a terminal in `bin`, and execute `.\fhstage0.exe {PATH_TO_GAME_EXECUTABLE}`.
+Run the launcher (`fhstart`). Press the `Play` button for the desired game.
+
+To launch manually, run `fhstage0.exe` with the full path to the game binary as the argument.
 - On Linux, use Proton to do the same.
 - For Last Mission, `.\fhstage0.exe {PATH_TO_FFX-2.exe} FFX2_LASTMISSION`.
 

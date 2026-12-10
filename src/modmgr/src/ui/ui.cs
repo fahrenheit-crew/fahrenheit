@@ -116,6 +116,7 @@ internal static unsafe partial class ModManager {
         ImGui.End();
 
         // Additional windows
+        render_about();
         render_config();
         render_import_efl();
     }

@@ -3,9 +3,15 @@
 // This file is part of Fahrenheit, © 2023-2026 The Fahrenheit contributors.
 // It is licensed to you under the GNU Lesser General Public License, version 3.0 or later. See COPYING, COPYING.LESSER.
 
+using System.Reflection;
+
 namespace Fahrenheit.Tools.ModManager;
 
 internal static unsafe partial class ModManager {
+    private static bool   _about_popup_queued;
+    private static string _about_popup_version =
+        Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "Unknown";
+
     private static void _render_menu_bar() {
         if (!ImGui.BeginMenuBar()) return;
 
@@ -123,7 +129,9 @@ internal static unsafe partial class ModManager {
     private static void _render_menu_manager() {
         if (!ImGui.BeginMenu("Manager")) return;
 
-        ImGui.MenuItem("About");
+        if (ImGui.MenuItem("About")) {
+            _about_popup_queued = true;
+        }
 
         if (ImGui.MenuItem("Settings")) {
             show_config();
@@ -178,6 +186,32 @@ internal static unsafe partial class ModManager {
 
             filelist += 1;
         }
+    }
+
+    private static bool save_loadorder() {
+        try {
+            string loadorder = Path.Join(FhEnvironment.Finder.Mods.FullName, "loadorder");
+
+            using FileStream   loadorder_fs = File.Open(loadorder, FileMode.Create);
+            using StreamWriter writer       = new(loadorder_fs);
+
+            LinkedListNode<ModData>? mod = installed_mods.Last;
+
+            while (mod != null) {
+                if (mod.Value.enabled) {
+                    writer.WriteLine(mod.Value.manifest.Id);
+                }
+
+                mod = mod.Previous;
+            }
+        }
+        catch (Exception e) {
+            Log.error($"Could not save loadorder: {e.Message}");
+
+            return false;
+        }
+
+        return true;
     }
 
     private static List<string> get_args_for_play(FhGameId game, bool debug) {
@@ -255,32 +289,6 @@ internal static unsafe partial class ModManager {
         }
     }
 
-    private static bool save_loadorder() {
-        try {
-            string loadorder = Path.Join(FhEnvironment.Finder.Mods.FullName, "loadorder");
-
-            using FileStream   loadorder_fs = File.Open(loadorder, FileMode.Create);
-            using StreamWriter writer       = new(loadorder_fs);
-
-            LinkedListNode<ModData>? mod = installed_mods.Last;
-
-            while (mod != null) {
-                if (mod.Value.enabled) {
-                    writer.WriteLine(mod.Value.manifest.Id);
-                }
-
-                mod = mod.Previous;
-            }
-        }
-        catch (Exception e) {
-            Log.error($"Could not save loadorder: {e.Message}");
-
-            return false;
-        }
-
-        return true;
-    }
-
     private static void play(FhGameId game, bool debug = false) {
         if (!save_loadorder()) {
             return;
@@ -297,5 +305,30 @@ internal static unsafe partial class ModManager {
         }
 
         Log.error("No launch method found for current operating system.");
+    }
+
+    private static void render_about() {
+        if (_about_popup_queued) {
+            _about_popup_queued = false;
+            ImGui.OpenPopup("About");
+        }
+
+        ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), new Vector2(0.5f));
+        ImGui.SetNextWindowSize(new Vector2(315f, 145f));
+        if (!ImGui.BeginPopupModal("About", ImGuiWindowFlags.NoResize)) {
+            return;
+        }
+
+        ImGui.Text($"Fahrenheit Version {_about_popup_version}");
+        ImGui.Text( "© 2023-2026 The Fahrenheit contributors");
+
+        ImGui.Dummy(new Vector2(0f, 8f));
+
+        Vector2 button_size = ImGui.GetContentRegionAvail();
+        if (ImGui.Button("Close", button_size)) {
+            ImGui.CloseCurrentPopup();
+        }
+
+        ImGui.EndPopup();
     }
 }

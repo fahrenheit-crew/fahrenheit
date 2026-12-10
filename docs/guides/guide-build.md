@@ -1,10 +1,9 @@
 # Build and deployment guide
-
 > [!IMPORTANT]
 > Ensure the folder you cloned to does not contain special characters. This can cause build errors.
 
 Fahrenheit is generally subdivided into two parts:
-- The native (C++) components. These are the Stage 0 (`src/stage0`) and Stage 1 (`src/stage1`) loaders.
+- The native (C++) components. These are the [Stage 0](https://github.com/fahrenheit-crew/fahrenheit/tree/main/src/stage0) and [Stage 1](https://github.com/fahrenheit-crew/fahrenheit/tree/main/src/stage1) loaders.
 - The managed (.NET) components. These are the core library, SDK, runtime and tools, and any mods.
 
 All systems can build the managed components. Windows systems can perform full builds.
@@ -15,8 +14,10 @@ One of the following is required:
 - The CLI [.NET SDK](https://dotnet.microsoft.com/en-us/download).
 
 Additionally, you require a native compiler.
-- On **Windows**, [Visual Studio 2022 or later, including the `Desktop development with C++` workload with all default components](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/?tabs=windows%2Cnet8#prerequisites).
-- On **Linux**, [Clang and the compiler toolchain](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/?tabs=linux-ubuntu%2Cnet8#prerequisites).
+- On **Windows**, Visual Studio 2022 or later, including the `Desktop development with C++` workload with all default components.
+- On **Linux**, Clang.
+
+For precise instructions, see the "Prerequisites" section in the [.NET Native AOT deployment overview](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot#prerequisites).
 
 ## Managed component build
 To build them all:
@@ -27,7 +28,7 @@ To build them all:
 > You can use a copy of the Stage 0 and Stage 1 loaders from the latest [release](https://github.com/fahrenheit-crew/fahrenheit/releases) on systems that cannot build them.
 
 > [!TIP]
-> The build targets your platform. You will receive Linux tool binaries on Linux hosts, and Windows binaries on Windows hosts.
+> The build targets your current platform. Linux hosts produce Linux builds, and Windows hosts produce Windows builds.
 
 ## Full build prerequisites
 Requires Visual Studio 2026 on Windows (IDE or Build Tools only) with the following workloads:
@@ -35,7 +36,7 @@ Requires Visual Studio 2026 on Windows (IDE or Build Tools only) with the follow
 - `.NET desktop development` (if performing a full build)
 
 ### Preparing Visual Studio
-> [!TIP]
+> [!IMPORTANT]
 > Close Visual Studio if it is open before proceeding. 
 
 After installing Visual Studio, two further things must be ensured. 

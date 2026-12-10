@@ -3,8 +3,8 @@
 > Ensure the folder you cloned to does not contain special characters. This can cause build errors.
 
 Fahrenheit is subdivided into two parts:
-- The managed (.NET) components. These are the core library, SDK, runtime and tools, and any mods.
-- The native (C++) components. These are the [Stage 0](https://github.com/fahrenheit-crew/fahrenheit/tree/main/src/stage0) and [Stage 1](https://github.com/fahrenheit-crew/fahrenheit/tree/main/src/stage1) loaders.
+- The **managed** (.NET) components. These are the core library, SDK, runtime and tools, and any mods.
+- The **native** (C++) components. These are the [Stage 0](https://github.com/fahrenheit-crew/fahrenheit/tree/main/src/stage0) and [Stage 1](https://github.com/fahrenheit-crew/fahrenheit/tree/main/src/stage1) loaders.
 
 All systems can build the managed components. Windows systems can perform full builds.
 
@@ -59,7 +59,9 @@ For a Debug build, change the `Configuration` parameter to `Debug`.
 > You can also compile the native components _only_ by building `Fahrenheit.Native.slnf` instead.
 
 ## Deploying/installing and debugging a local build
-To install/test your development build, in the folder in which you cloned Fahrenheit:
+Builds are automatically installed under `artifacts/deploy`.
+
+To test your development build:
 - Navigate to `artifacts\deploy`, then `dbg` or `rel` depending on build type (Debug or Release).
 - Open a terminal in `bin`, then issue `.\fhstage0.exe {ABSOLUTE_PATH_TO_GAME_BINARY}`.
 - Debugging can be performed from Visual Studio. Pass `--extdbg` and optionally `--wait` to Stage 0, attach to either `fhstage0.exe` or `FFX.exe`,

@@ -1,5 +1,7 @@
 # Feature overview guide
-This guide is a quick overview of the user-facing features that come included with Fahrenheit.
+Fahrenheit is not merely a loader, but a batteries-included framework for modding the games.
+
+It extends or replaces several game systems. This is a quick overview of them.
 
 ## Integrated external file loader
 Fahrenheit comes with an external file loader in-box.
@@ -10,10 +12,12 @@ It overrides [ffgriever's standalone External File Loader](https://www.nexusmods
 
 By adding files to the [`efl`](../design/mod-structure.md#efl) folder of your project, they will automatically replace applicable game files.
 
+In this way, conflicts between data files are resolved in load order, just like conflicts between hooks.
+
 > [!TIP]
-> Mods in the old EFL format can usually be converted through the `Import Mod` command in the mod manager.
+> Mods in the old EFL format can usually be converted through the `Import Legacy EFL Mod` command in the mod manager.
 >
-> We, however, recommend modders also publish in Fahrenheit format. This entails simply writing a manifest. See [Manifests](../design/manifests.md).
+> **We recommend modders also publish in Fahrenheit format.** This entails simply writing a manifest. See [Manifests](../design/manifests.md).
 
 ## Mod settings
 Fahrenheit has an integrated system for mod settings, letting users adjust functionality directly at runtime. See [Settings](../design/settings.md).
@@ -28,7 +32,10 @@ Fahrenheit replaces the game's default save/load screen and system with an impro
 
 - You can now have unlimited named sets of 100 saves each.
 - You can now use the mouse to properly control the save/load interface.
-- Creatures in the party formation in FF X-2 now have their icons displayed.
+- The party formations in both games now display correctly, including creatures in FF X-2 and Seymour in FF X.
+- All save data attributes can now be used for display purposes instead of just the header.
+
+Your saves will be stored under your Fahrenheit installation's `saves` folder for easy travel between systems.
 
 As with settings, you can pick between two hand-crafted interfaces inspired by the games' default designs.
 

@@ -15,8 +15,9 @@ public sealed unsafe class FhOpeningSequenceModule : FhModule {
     private static          FhTexture? _tex_fh_x;
     private static          FhTexture? _tex_fh_x2;
 
-    private static float _time   = 4F;
-    private static bool  _active = false;
+    private static float _time    = 4F;
+    private static bool  _active  = false;
+    private static bool  _success = false;
 
     public override bool init(FhModContext mod_context, FileStream global_state_file) {
         string path_x  = Path.Join(mod_context.Paths.ResourcesDir.FullName, "fh_x_boot_512.png");
@@ -34,6 +35,17 @@ public sealed unsafe class FhOpeningSequenceModule : FhModule {
         PApplication* ptr_pa = FhCall.Phyre_PFramework_PApplication_GetApplication.fnptr!();
         FhCall.Phyre_PRendering_PRendererBase_setClearColor.fnptr!((byte*) ptr_pa + 0x124, 0, 0, 0, 1);
 
+        _success = FhApi.Resources.load_texture(_tex_se)
+                && FhApi.Resources.load_texture(_tex_fh_x!)
+                && FhApi.Resources.load_texture(_tex_fh_x2!);
+
+        if (!_success) {
+            _logger.Warning("Failed to load opening sequence textures. Aborting.");
+            FhCall.PhyreScene_beginRenderOpeningScreen.chain_from(h_open_begin).fnptr!(ptr_this);
+
+            return;
+        }
+
         /* [fkelava 06/11/26 17:09]
          * There is no opening screen Iggy UI anymore. We have to force the corresponding
          * pointer to null or the game will take an access violation.
@@ -41,18 +53,15 @@ public sealed unsafe class FhOpeningSequenceModule : FhModule {
 
         *(uint*) (ptr_this + FhUtil.select(0x10DC8, 0xFFF0, 0xFFF0)) = 0;
 
-        if (!FhApi.Resources.load_texture(_tex_se)    ||
-            !FhApi.Resources.load_texture(_tex_fh_x!) ||
-            !FhApi.Resources.load_texture(_tex_fh_x2!)
-        ) {
-            _logger.Warning("Failed to load opening sequence textures.");
-        }
-
         _active = true;
     }
 
     [UnmanagedCallConv(CallConvs = [ typeof(CallConvThiscall) ] )]
     private byte h_open_active(byte* ptr_this) {
+        if (!_success) {
+            return FhCall.PhyreScene_isOpeningScreenPlaying.chain_from(h_open_active).fnptr!(ptr_this);
+        }
+
         byte rv = (byte)(_time > 0 ? 1 : 0);
 
         if (rv == 0) {

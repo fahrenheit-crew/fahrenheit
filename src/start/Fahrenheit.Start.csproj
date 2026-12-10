@@ -52,7 +52,7 @@
 
     <!-- APPLICATION ASSETS -->
     <PropertyGroup>
-        <ApplicationIcon>..\..\assets\fh_arrow_256.ico</ApplicationIcon>
+        <ApplicationIcon>..\..\assets\fh_start.ico</ApplicationIcon>
     </PropertyGroup>
 
     <!-- EXTERNAL PROJECT REFS -->

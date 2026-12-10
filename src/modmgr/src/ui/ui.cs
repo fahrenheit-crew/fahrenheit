@@ -10,6 +10,7 @@ internal static unsafe partial class ModManager {
 
     private static bool _efl_import_queue_popup;
     private static bool _efl_import_was_open;
+    private static bool _efl_import_is_temp_dir;
 
     private static string _efl_import_path    = string.Empty;
     private static string _efl_import_id      = string.Empty;
@@ -21,8 +22,6 @@ internal static unsafe partial class ModManager {
     private static bool   _efl_import_separate_saves;
 
     public static void render() {
-        // ImGui.ShowDemoWindow();
-
         ImGuiWindowFlags main_window_flags =
               ImGuiWindowFlags.MenuBar
             | ImGuiWindowFlags.NoDecoration
@@ -91,19 +90,24 @@ internal static unsafe partial class ModManager {
         button_size.X -= ImGui.GetStyle().ItemSpacing.X * 2f;
         button_size.X /= 3f;
 
-        if (ImGui.Button("Final Fantasy X", button_size)) {
+        bool shorthand_names = ImGui.GetWindowWidth() < 750f;
+        string ffx    = shorthand_names ? "FFX"      : "Final Fantasy X";
+        string ffx2   = shorthand_names ? "FFX-2"    : "Final Fantasy X-2";
+        string ffx2lm = shorthand_names ? "FFX-2 LM" : "Final Fantasy X-2 LAST MISSION";
+
+        if (ImGui.Button($"{ffx}###FFX", button_size)) {
             play(FhGameId.FFX);
         }
 
         ImGui.SameLine();
 
-        if (ImGui.Button("Final Fantasy X-2", button_size)) {
+        if (ImGui.Button($"{ffx2}###FFX2", button_size)) {
             play(FhGameId.FFX2);
         }
 
         ImGui.SameLine();
 
-        if (ImGui.Button("Final Fantasy X-2 LAST MISSION", button_size)) {
+        if (ImGui.Button($"{ffx2lm}###FFX2LM", button_size)) {
             play(FhGameId.FFX2LM);
         }
 
@@ -116,8 +120,9 @@ internal static unsafe partial class ModManager {
         render_import_efl();
     }
 
-    public static void show_import_efl(string path) {
-        _efl_import_path = path;
+    public static void show_import_efl(string path, bool is_temp) {
+        _efl_import_path        = path;
+        _efl_import_is_temp_dir = is_temp;
 
         _efl_import_id      = string.Empty;
         _efl_import_name    = string.Empty;
@@ -140,17 +145,17 @@ internal static unsafe partial class ModManager {
         }
 
         ImGui.SetNextWindowSize(new(350f, 306f));
+        ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), new Vector2(0.5f));
         if (!ImGui.BeginPopupModal("Import EFL Mod", ImGuiWindowFlags.NoResize)) {
             if (!_efl_import_was_open)
                 return;
 
-            _efl_import_was_open = false;
-
-            try {
-                DirectoryInfo tmp_dir = new("./tmp_mod");
-                tmp_dir.Delete(true);
+            if (_efl_import_is_temp_dir) {
+                DirectoryInfo temp = new(_efl_import_path);
+                temp.TryDelete(true);
             }
-            catch { }
+
+            _efl_import_was_open = false;
 
             return;
         }
@@ -210,6 +215,11 @@ internal static unsafe partial class ModManager {
                     source_dir.Copy(target_dir);
                 }
 
+                if (_efl_import_is_temp_dir) {
+                    DirectoryInfo temp = new(_efl_import_path);
+                    temp.TryDelete(true);
+                }
+
                 Log.info($"Imported EFL mod: {_efl_import_id}");
 
                 populate_installed_mods();
@@ -217,12 +227,6 @@ internal static unsafe partial class ModManager {
             catch (Exception e) {
                 Log.error($"Failed to import EFL mod: {e.Message}");
             }
-
-            try {
-                DirectoryInfo tmp_dir = new("./tmp_mod");
-                tmp_dir.Delete(true);
-            }
-            catch { }
 
             ImGui.CloseCurrentPopup();
         }

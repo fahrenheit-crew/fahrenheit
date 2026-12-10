@@ -202,7 +202,7 @@ internal static partial class ModManager {
             return;
         }
 
-        show_import_efl(path);
+        show_import_efl(path, temp != null);
     }
 
     internal static (FhManifest? manifest, ModLoadResult result) try_load_mod(string mod_name) {

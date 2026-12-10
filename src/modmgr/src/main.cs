@@ -94,6 +94,7 @@ internal unsafe sealed class Program {
         SDL.SetWindowPosition(sdl_window,
             (int)SDL.SDL_WINDOWPOS_CENTERED_MASK,
             (int)SDL.SDL_WINDOWPOS_CENTERED_MASK);
+        SDL.SetWindowMinimumSize(sdl_window, 375, 400);
         SDL.ShowWindow       (sdl_window);
 
         // Setup Dear ImGui context
@@ -127,7 +128,7 @@ internal unsafe sealed class Program {
          * See comment beneath main loop body.
          */
 
-        _gl_context = new (new FhGlContext(sdl_window, _sdl_context));
+        _gl_context = new(new FhGlContext(sdl_window, _sdl_context));
 
         // Main loop
         bool     quit = false;

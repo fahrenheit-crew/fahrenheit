@@ -10,24 +10,22 @@ Fahrenheit is generally subdivided into two parts:
 All systems can build the managed components. Windows systems can perform full builds.
 
 ## Managed component prerequisites
-
 One of the following is required:
 - A .NET IDE such as [JetBrains Rider](https://www.jetbrains.com/rider/) or [Visual Studio](https://visualstudio.microsoft.com/).
 - The CLI [.NET SDK](https://dotnet.microsoft.com/en-us/download).
 
 ## Managed component build
-
 To build them all:
-- With a .NET IDE, build the solution.
-- With the .NET SDK, run `dotnet build -c {Debug|Release} .\Fahrenheit.slnx` in the folder you cloned Fahrenheit to.
-
-Errors relating to the 'Stage 0' and 'Stage 1' loader projects may be ignored.
+- With a .NET IDE, open `Fahrenheit.Managed.slnf`, and build it.
+- With the .NET SDK, run `dotnet build -c {Debug|Release} .\Fahrenheit.Managed.slnf` in the folder you cloned Fahrenheit to.
 
 > [!TIP]
 > You can use a copy of the Stage 0 and Stage 1 loaders from the latest [release](https://github.com/fahrenheit-crew/fahrenheit/releases) on systems that cannot build them to compose a complete build.
 
-## Full build prerequisites
+> [!TIP]
+> The build automatically targets the platform you are building on. You will receive Linux tool binaries on Linux hosts, and Windows binaries on Windows hosts.
 
+## Full build prerequisites
 Requires Visual Studio 2026 on Windows (IDE or Build Tools only) with the following workloads:
 - C++ desktop development
 - .NET desktop development (if performing a full build)
@@ -54,6 +52,9 @@ msbuild .\Fahrenheit.slnx /p:Configuration=Release
 Alternatively, `Build Solution` in the IDE performs everything for you.
 
 For a Debug build, change the `Configuration` parameter to `Debug`.
+
+> [!TIP]
+> You can also compile the native components _only_ by building `Fahrenheit.Native.slnf` instead.
 
 ## Deploying/installing and debugging a local build
 To install/test your development build, in the folder in which you cloned Fahrenheit:

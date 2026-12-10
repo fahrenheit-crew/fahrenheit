@@ -24,16 +24,13 @@ Fahrenheit has an integrated system for mod settings, letting users adjust funct
 
 Out of the box, you can pick between two hand-crafted interfaces inspired by the games' default designs.
 
-{IMAGE_X_HERE}
-{IMAGE_X2_HERE}
-
 ## Improved save system
-Fahrenheit replaces the game's default save/load screen and system with an improved, customizable version.
-
+Fahrenheit replaces the game's default save/load screen and system. It fixes a myriad bugs and adds new features:
 - You can now have unlimited named sets of 100 saves each.
 - You can now use the mouse to properly control the save/load interface.
-- The party formations in both games now display correctly, including creatures in FF X-2 and Seymour in FF X.
 - All save data attributes can now be used for display purposes instead of just the header.
+- The party formations in both games now display correctly, including creatures in FF X-2 and Seymour in FF X.
+- Character names in languages other than the active one now display properly.
 
 Your saves will be stored under your Fahrenheit installation's `saves` folder for easy travel between systems.
 
@@ -41,5 +38,4 @@ As with settings, you can pick between two hand-crafted interfaces inspired by t
 
 You can also devise your own customized save/load interfaces.
 
-{IMAGE_X_HERE}
-{IMAGE_X2_HERE}
+![Preview of the modified save/load system in Fahrenheit's default styles.](../assets/setting-cross.png)

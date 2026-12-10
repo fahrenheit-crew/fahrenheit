@@ -20,10 +20,10 @@ To build them all:
 - With the .NET SDK, run `dotnet build -c {Debug|Release} .\Fahrenheit.Managed.slnf` in the folder you cloned Fahrenheit to.
 
 > [!TIP]
-> You can use a copy of the Stage 0 and Stage 1 loaders from the latest [release](https://github.com/fahrenheit-crew/fahrenheit/releases) on systems that cannot build them to compose a complete build.
+> You can use a copy of the Stage 0 and Stage 1 loaders from the latest [release](https://github.com/fahrenheit-crew/fahrenheit/releases) on systems that cannot build them.
 
 > [!TIP]
-> The build automatically targets the platform you are building on. You will receive Linux tool binaries on Linux hosts, and Windows binaries on Windows hosts.
+> The build targets your platform. You will receive Linux tool binaries on Linux hosts, and Windows binaries on Windows hosts.
 
 ## Full build prerequisites
 Requires Visual Studio 2026 on Windows (IDE or Build Tools only) with the following workloads:

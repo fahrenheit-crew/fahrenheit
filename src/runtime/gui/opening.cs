@@ -19,8 +19,8 @@ public sealed unsafe class FhOpeningSequenceModule : FhModule {
     private static bool  _active = false;
 
     public override bool init(FhModContext mod_context, FileStream global_state_file) {
-        string path_x  = Path.Join(mod_context.Paths.ResourcesDir.FullName, "fh_base_500.png");
-        string path_x2 = Path.Join(mod_context.Paths.ResourcesDir.FullName, "fh_base_500.png");
+        string path_x  = Path.Join(mod_context.Paths.ResourcesDir.FullName, "fh_x_boot_512.png");
+        string path_x2 = Path.Join(mod_context.Paths.ResourcesDir.FullName, "fh_x2_boot_512.png");
 
         _tex_fh_x  = new(path_x,  FhTextureType.DISK);
         _tex_fh_x2 = new(path_x2, FhTextureType.DISK);

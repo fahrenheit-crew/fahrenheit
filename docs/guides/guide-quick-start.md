@@ -9,7 +9,9 @@ This guide will ensure you are ready to build Fahrenheit mods by guiding you thr
 > Always read notes marked 'Important'. They are critical to your understanding of a page's subject.
 
 ## Preparation
-Follow the 'Managed component prerequisites' section of the [build and deployment guide](guide-build.md#managed-component-prerequisites).
+One of the following is required:
+- A .NET IDE such as [JetBrains Rider](https://www.jetbrains.com/rider/) or [Visual Studio](https://visualstudio.microsoft.com/).
+- The command-line [.NET SDK](https://dotnet.microsoft.com/en-us/download).
 
 ## Building the template mod
 Navigate to the [template mod](https://github.com/fahrenheit-crew/fh-mods-template), then:

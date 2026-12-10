@@ -255,7 +255,37 @@ internal static unsafe partial class ModManager {
         }
     }
 
+    private static bool save_loadorder() {
+        try {
+            string loadorder = Path.Join(FhEnvironment.Finder.Mods.FullName, "loadorder");
+
+            using FileStream   loadorder_fs = File.Open(loadorder, FileMode.Create);
+            using StreamWriter writer       = new(loadorder_fs);
+
+            LinkedListNode<ModData>? mod = installed_mods.Last;
+
+            while (mod != null) {
+                if (mod.Value.enabled) {
+                    writer.WriteLine(mod.Value.manifest.Id);
+                }
+
+                mod = mod.Previous;
+            }
+        }
+        catch (Exception e) {
+            Log.error($"Could not save loadorder: {e.Message}");
+
+            return false;
+        }
+
+        return true;
+    }
+
     private static void play(FhGameId game, bool debug = false) {
+        if (!save_loadorder()) {
+            return;
+        }
+
         if (OperatingSystem.IsWindows()) {
             play_windows(game, debug);
             return;

@@ -31,25 +31,19 @@ To build them all:
 > The build targets your current platform. Linux hosts produce Linux builds, and Windows hosts produce Windows builds.
 
 ## Full build prerequisites
-Requires **Visual Studio 2026 on Windows** with the following workloads:
-- `Desktop development with C++`
-- `.NET desktop development`
+All of the following is required:
+- **Visual Studio 2026** with the `Desktop development with C++` and `.NET desktop development` workloads.
+- **Debugging Tools for Windows**.
+- The `vcpkg` package manager.
 
-### Preparing Visual Studio
-> [!IMPORTANT]
-> Close Visual Studio if it is open before proceeding. 
-
-After installing Visual Studio, two further things must be ensured. 
-
-**First**, your Windows SDK must possess the Debugging Tools for Windows. To do so:
-- In `System > Apps > Installed apps`, find the entry `Windows Software Development Kit - Windows {VERSION}`
-- Select `Modify > Change`
-- Ensure `Debugging Tools for Windows` is checked - **do not** change any other tick
-- Click `Change`
-
-**Second**, enable the `vcpkg` package manager by issuing `vcpkg integrate install` at a Developer PowerShell.
-
-You may then restart Visual Studio and begin working with Fahrenheit.
+> [!TIP]
+> The best way to obtain these is to install Visual Studio first. Then:
+> - In `System > Apps > Installed apps`, find the entry `Windows Software Development Kit - Windows {VERSION}`
+> - Select `Modify > Change`
+> - Ensure `Debugging Tools for Windows` is checked - **do not** change any other tick
+> - Click `Change`
+>
+> `vcpkg` also comes with Visual Studio. Enable it by issuing `vcpkg integrate install` at a Developer PowerShell.
 
 ## Full build
 To build at a Developer PowerShell:

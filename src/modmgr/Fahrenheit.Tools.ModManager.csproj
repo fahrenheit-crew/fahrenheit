@@ -24,7 +24,7 @@
 
     <!-- APPLICATION ASSETS -->
     <PropertyGroup>
-        <ApplicationIcon>..\..\assets\fh_base_256.ico</ApplicationIcon>
+        <ApplicationIcon>..\..\assets\fh.ico</ApplicationIcon>
     </PropertyGroup>
 
     <!-- PROJECT REFERENCES -->

@@ -2,16 +2,16 @@
 > [!IMPORTANT]
 > Ensure the folder you cloned to does not contain special characters. This can cause build errors.
 
-Fahrenheit is generally subdivided into two parts:
-- The native (C++) components. These are the [Stage 0](https://github.com/fahrenheit-crew/fahrenheit/tree/main/src/stage0) and [Stage 1](https://github.com/fahrenheit-crew/fahrenheit/tree/main/src/stage1) loaders.
+Fahrenheit is subdivided into two parts:
 - The managed (.NET) components. These are the core library, SDK, runtime and tools, and any mods.
+- The native (C++) components. These are the [Stage 0](https://github.com/fahrenheit-crew/fahrenheit/tree/main/src/stage0) and [Stage 1](https://github.com/fahrenheit-crew/fahrenheit/tree/main/src/stage1) loaders.
 
 All systems can build the managed components. Windows systems can perform full builds.
 
 ## Managed component prerequisites
 One of the following is required:
 - A .NET IDE such as [JetBrains Rider](https://www.jetbrains.com/rider/) or [Visual Studio](https://visualstudio.microsoft.com/).
-- The CLI [.NET SDK](https://dotnet.microsoft.com/en-us/download).
+- The command-line [.NET SDK](https://dotnet.microsoft.com/en-us/download).
 
 Additionally, you require a native compiler.
 - On **Windows**, Visual Studio 2022 or later, including the `Desktop development with C++` workload with all default components.
@@ -31,9 +31,9 @@ To build them all:
 > The build targets your current platform. Linux hosts produce Linux builds, and Windows hosts produce Windows builds.
 
 ## Full build prerequisites
-Requires Visual Studio 2026 on Windows (IDE or Build Tools only) with the following workloads:
+Requires **Visual Studio 2026 on Windows** with the following workloads:
 - `Desktop development with C++`
-- `.NET desktop development` (if performing a full build)
+- `.NET desktop development`
 
 ### Preparing Visual Studio
 > [!IMPORTANT]

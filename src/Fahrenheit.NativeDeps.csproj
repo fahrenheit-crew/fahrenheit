@@ -16,40 +16,41 @@ Do not modify or unload it. See `src/stage0/inc/dbgshim/README.md`, `src/stage1/
         <PackageReference Include="Microsoft.Diagnostics.DbgShim.win-x86" Version="10.0.745401" GeneratePathProperty="true" />
     </ItemGroup>
 
+    <PropertyGroup>
+        <NetHostDirX86>$(NetCoreTargetingPackRoot)/Microsoft.NETCore.App.Host.win-x86/$(BundledNETCoreAppPackageVersion)/runtimes/win-x86/native</NetHostDirX86>
+
+        <NetHostInc>$(NetHostDirX86)/nethost.h;$(NetHostDirX86)/coreclr_delegates.h;$(NetHostDirX86)/hostfxr.h</NetHostInc>
+        <NetHostLib>$(NetHostDirX86)/nethost.lib</NetHostLib>
+        <NetHostDll>$(NetHostDirX86)/nethost.dll</NetHostDll>
+
+        <DestDirStage1>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', 'stage1', 'inc', 'nethost'))</DestDirStage1>
+        <DestDirLegal>$([MSBuild]::NormalizeDirectory('$(_FhOutDir)', 'legal'))</DestDirLegal>
+    </PropertyGroup>
+
     <Target Name="__FhCopyDbgshim" Condition="$([MSBuild]::IsOsPlatform('Windows'))" BeforeTargets="Build">
         <PropertyGroup>
             <DbgShimDll>$(PkgMicrosoft_Diagnostics_DbgShim_win-x86)/runtimes/win-x86/native/dbgshim.dll</DbgShimDll>
         </PropertyGroup>
 
-        <Copy SourceFiles="$(DbgShimDll)" DestinationFolder="$(_FhOutDirBin)" />
+        <Copy SourceFiles="$(DbgShimDll)" DestinationFolder="$(_FhOutDirBin)" SkipUnchangedFiles="true" />
     </Target>
 
     <Target Name="__FhCopyNethost" Condition="$([MSBuild]::IsOsPlatform('Windows'))" BeforeTargets="Build">
-        <PropertyGroup>
-            <NetHostDirX86>$(NetCoreTargetingPackRoot)/Microsoft.NETCore.App.Host.win-x86/$(BundledNETCoreAppPackageVersion)/runtimes/win-x86/native</NetHostDirX86>
-        </PropertyGroup>
-
-        <PropertyGroup>
-            <NetHostInc>$(NetHostDirX86)/nethost.h;$(NetHostDirX86)/coreclr_delegates.h;$(NetHostDirX86)/hostfxr.h</NetHostInc>
-            <NetHostLib>$(NetHostDirX86)/nethost.lib</NetHostLib>
-            <NetHostDll>$(NetHostDirX86)/nethost.dll</NetHostDll>
-
-            <DestDirStage1>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', 'stage1', 'inc', 'nethost'))</DestDirStage1>
-        </PropertyGroup>
-
         <MakeDir Directories="$(DestDir)" />
 
-        <Copy SourceFiles="$(NetHostInc);$(NetHostLib)" DestinationFolder="$(DestDirStage1)" />
-        <Copy SourceFiles="$(NetHostDll)" DestinationFolder="$(_FhOutDirBin)" />
+        <Copy SourceFiles="$(NetHostInc);$(NetHostLib)" DestinationFolder="$(DestDirStage1)" SkipUnchangedFiles="true" />
+        <Copy SourceFiles="$(NetHostDll)" DestinationFolder="$(_FhOutDirBin)" SkipUnchangedFiles="true" />
     </Target>
 
     <Target Name="__FhCopyDistLicenses" BeforeTargets="Build">
+        <MakeDir Directories="$(DestDirLegal)" />
+
         <PropertyGroup>
             <_FhLicense>$(_FhRootDir)/COPYING;$(_FhRootDir)/COPYING.LESSER</_FhLicense>
             <_FhLicenseThirdParty>$(_FhRootDir)/THIRD-PARTY-NOTICES.md</_FhLicenseThirdParty>
         </PropertyGroup>
 
-        <Copy SourceFiles="$(_FhLicense);$(_FhLicenseThirdParty)" DestinationFolder="$(_FhOutDir)" />
+        <Copy SourceFiles="$(_FhLicense);$(_FhLicenseThirdParty)" DestinationFolder="$(DestDirLegal)" SkipUnchangedFiles="true" />
     </Target>
 
 </Project>

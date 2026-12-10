@@ -59,17 +59,18 @@ internal class Program {
         (string stdout, string stderr) = proc.ReadAllText();
         proc.WaitForExit();
 
-        int  exit_code = proc.ExitCode;
-        uint exit_u32  = unchecked((uint) exit_code);
-
         /* [fkelava 08/12/26 20:15]
+         * Normally we would only monitor for exit codes 0x8000_8081 through 0x8000_80A7, since those are what the .NET host
+         * returns when it can't find an applicable .NET Runtime or otherwise fails. But on Linux, exit codes are normally
+         * constrained to 0-255, so it gets truncated. We end up just checking for a non-zero return instead.
+         *
          * See https://github.com/dotnet/runtime/blob/aa1b3540f9f0afa5aef7724b464c93f965bcb214/src/native/corehost/error_codes.h.
          */
-        if (exit_u32 >= 0x8000_8081 && exit_u32 <= 0x8000_80A7) {
+        if (proc.ExitCode != 0) {
             _ = SDL.ShowSimpleMessageBox(SDLMessageBoxFlags.Error, "Error", stderr, null);
         }
 
-        return exit_code;
+        return proc.ExitCode;
     }
 
 }

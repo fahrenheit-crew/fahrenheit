@@ -41,6 +41,12 @@ public sealed class FhSettingsUiSelector : FhModule {
     }
 
     internal class Settings : FhSettingProvider<FhSettingsUiSelector> {
+        /*
+         * We provide different IDs here depending on the running game,
+         * so that the selection is effectively done per-game instead
+         * of being truly global. This technique should *only* be used
+         * when the player would *expect* the setting to be per-game.
+         */
         public readonly UiSelectionSetting selected_ui = new(
             FhGlobal.game_id == FhGameId.FFX
                 ? "selected_ui_x"

@@ -568,8 +568,15 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
     }
 
     private void handle_input_mods() {
-        if (scrollable_mods.handle_input())
+        int old_hovered = scrollable_mods.hovered;
+
+        if (scrollable_mods.handle_input()) {
+            if (scrollable_mods.hovered != old_hovered) {
+                FhApi.Audio.play_sound(SOUND_ID_MOVE, ACTION_VOLUME);
+            }
+
             return;
+        }
 
         if (FhApi.Gui.is_any_pressed(FhApi.Gui.keys_confirm)) {
             FhApi.Audio.play_sound(SOUND_ID_ACTION, ACTION_VOLUME);

@@ -1,7 +1,13 @@
 {
-  "help.mod_list": "Select mod to configure",
-  "help.module_list": "Select module to configure",
+    "help.mod_list": "Select mod to configure",
+    "help.module_list": "Select module to configure",
 
-  "input.on": "ON",
-  "input.off": "OFF"
+    "input.on": "ON",
+    "input.off": "OFF",
+
+    "ui.Fahrenheit.Runtime.Gui.FhSettingsUiX.name": "FFX",
+    "ui.Fahrenheit.Runtime.Gui.FhSettingsUiX.desc": "Fahrenheit's default UI for FFX",
+
+    "ui.Fahrenheit.Runtime.Gui.FhSettingsUiX2.name": "FFX-2",
+    "ui.Fahrenheit.Runtime.Gui.FhSettingsUiX2.desc": "Fahrenheit's default UI for FFX-2"
 }

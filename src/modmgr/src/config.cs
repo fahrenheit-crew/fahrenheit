@@ -24,6 +24,8 @@ internal static partial class ModManager {
     internal const string config_name = "fhmodmgr.config.json";
     internal static string config_fn => Path.Join(FhEnvironment.Finder.Config.FullName, config_name);
 
+    private static bool _config_popup_queued;
+
     internal static void save_config() {
         using FileStream config_fs = File.Open(config_fn, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read);
         config_fs.Write(JsonSerializer.SerializeToUtf8Bytes(Config, FhUtil.InternalJsonOpts));
@@ -40,7 +42,8 @@ internal static partial class ModManager {
 
     internal static void show_config() {
         config_backup = Config;
-        _show_config_window = true;
+
+        _config_popup_queued = true;
     }
 
     internal static void render_config_path(string label, ref string path, int max_length) {
@@ -56,12 +59,13 @@ internal static partial class ModManager {
         ImGui.Text(label);
     }
 
-    internal static bool _show_config_window;
     internal static void render_config() {
-        if (!_show_config_window) return;
+        if (_config_popup_queued) {
+            _config_popup_queued = false;
+            ImGui.OpenPopup("Settings");
+        }
 
-        if (!ImGui.Begin("Settings", ImGuiWindowFlags.NoDocking)) {
-            ImGui.End();
+        if (!ImGui.BeginPopupModal("Settings")) {
             return;
         }
 
@@ -95,10 +99,10 @@ internal static partial class ModManager {
         ImGui.SameLine();
 
         if (ImGui.Button("Cancel")) {
-            _show_config_window = false;
             config_backup = Config;
+            ImGui.CloseCurrentPopup();
         }
 
-        ImGui.End();
+        ImGui.EndPopup();
     }
 }

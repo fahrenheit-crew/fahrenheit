@@ -125,7 +125,7 @@ internal static unsafe partial class ModManager {
 
         ImGui.MenuItem("About");
 
-        if (ImGui.MenuItem("Settings") && !_show_config_window) {
+        if (ImGui.MenuItem("Settings")) {
             show_config();
         }
 

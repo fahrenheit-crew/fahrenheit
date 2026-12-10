@@ -102,9 +102,6 @@
     <ResourceCompile Include="inc\fhstage0.rc" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="..\..\assets\fh_arrow_256.ico" />
-  </ItemGroup>
-  <ItemGroup>
     <Content Include="$(WindowsSdkDir)\Debuggers\x86\dbghelp.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

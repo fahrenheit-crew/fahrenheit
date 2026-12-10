@@ -14,7 +14,6 @@
     <PropertyGroup>
         <AssemblyName>fhdedit</AssemblyName>
         <AssemblyTitle>Fahrenheit Dialogue Editor</AssemblyTitle>
-        <Product>Fahrenheit Dialogue Editor</Product>
     </PropertyGroup>
 
     <!-- PUBLISH SETTINGS -->

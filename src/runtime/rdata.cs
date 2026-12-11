@@ -97,7 +97,11 @@ public sealed class FhDataFixModule : FhModule {
     ///     Fixes broken data constants in FF X.
     /// </summary>
     private static void _fix_ffx() {
-
+        _rewrite_rdata_str(0x744D60, 0x0C, FhDataStringType.ASCII, "/");
+        _rewrite_rdata_str(0x744D6C, 0x0C, FhDataStringType.ASCII, "/");
+        _rewrite_rdata_str(0x8446A0, 0x80, FhDataStringType.ASCII, "/ffx_ps2/ffx/proj/map/masaki/camtest");
+        _rewrite_rdata_str(0x8447A0, 0x28, FhDataStringType.ASCII, "/ffx_ps2/ffx/proj/map/masaki/");
+        _rewrite_rdata_str(0x8447C8, 0x28, FhDataStringType.ASCII, "/ffx_ps2/ffx/proj/map/masaki/");
     }
 
     /// <summary>

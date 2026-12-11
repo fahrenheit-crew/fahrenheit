@@ -26,18 +26,18 @@ They contain information that developers and modders need to diagnose and fix is
 > This can take up to 20-60 seconds, during which time it may look frozen. Allow it to finish.
 
 > [!IMPORTANT]
-> Crash logs and dumps may contain personally identifiable information.
+> Crash logs and dumps **may contain personally identifiable information.**
 >
 > Only send them to trusted third parties over secure and private channels.
 
-### Guidelines
-✔ **Always** specify the precise Fahrenheit version when reporting an issue.
+## Guidelines for users
+✔ Specify the precise Fahrenheit version you are using.
 
-✔ **Always** carefully read the modder's instructions on which Fahrenheit version(s) is/are supported, and follow it precisely.
+✔ Carefully read the modder's instructions on which Fahrenheit version(s) is/are supported, and follow it precisely.
 
-✔ **Always** specify all mods and third-party tools you use when reporting an issue.
+✔ Specify all mods and third-party tools you use.
 
-✔ **Always** provide crash dumps and logs. Please understand that **we cannot** address reports which do not include this information.
+✔ Provide crash dumps and logs. **We cannot** address reports which do not include this information.
 
 ❌ **Never** report issues for unofficial or customized game or Fahrenheit versions. We will not provide support.
 
@@ -57,7 +57,7 @@ Crash logs contain:
 > [!IMPORTANT]
 > Dispose of crash logs and dumps as soon as is practical after diagnosing the issue.
 
-### Stage 0 "external debugger" mode
+## Stage 0 "external debugger" mode
 Stage 0, for use in development and interoperability with certain software, features an `--extdbg` 
 command-line switch which disables its integrated debugger and crash reporting facilities.
 
@@ -68,12 +68,12 @@ You **must not** use this switch in production.
 > 
 > This mode may be removed or altered in the future without advance warning.
 
-### Guidelines
-✔ **Always** clearly inform users which Fahrenheit version(s) your mod supports.
+## Guidelines for modders
+✔ Clearly inform users which Fahrenheit version(s) your mod supports.
 
-✔ **Always** check the Fahrenheit release notes to determine whether any API changes affect your mod.
+✔ Check the Fahrenheit release notes to determine whether any API changes affect your mod.
 
-✔ **Always** reach out when you have issues updating your mod, concerns about API deprecation, or a feature request.
+✔ Reach out when you have issues updating your mod, concerns about API deprecation, or a feature request.
 
 ❌ **Never** install your own exception handlers (SEH/VEH), or devise separate/alternate error reporting systems.
 

@@ -1,13 +1,15 @@
 Fahrenheit is the mod loader and framework for the [Final Fantasy X and X-2 HD Remasters](https://store.steampowered.com/app/359870/).
 
-# Guides
-- [Installation](guides/guide-install.md)
-- [Build and deployment](guides/guide-build.md)
-- [Compatibility](guides/guide-compat.md)
-- [Modding quick-start](guides/guide-quick-start.md)
+# For users
 - [Feature overview](guides/guide-overview.md)
+- [Installation](guides/guide-install.md)
+- [Compatibility](guides/guide-compat.md)
 - [Error reporting](guides/guide-error-reporting.md)
 - [Support and versioning](guides/guide-support.md)
+
+# For modders
+- [Build and deployment](guides/guide-build.md)
+- [Modding quick-start](guides/guide-quick-start.md)
 - [Mod distribution](guides/guide-distribution.md)
 
 # System overview

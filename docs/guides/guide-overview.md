@@ -1,10 +1,10 @@
 # Feature overview guide
-Fahrenheit is not merely a loader, but a batteries-included framework for modding the games.
+Fahrenheit is not just a loader, but a batteries-included framework for modding the games.
 
 It extends or replaces several game systems. This is a quick overview of them.
 
 ## Integrated external file loader
-Fahrenheit comes with an external file loader in-box.
+Fahrenheit comes with an in-built external file loader.
 
 It overrides [ffgriever's standalone External File Loader](https://www.nexusmods.com/finalfantasyxx2hdremaster/mods/150), and offers the following added features:
 - You can load files from the currently inactive game. This means you can use FF X-2 assets in FF X, and vice versa.
@@ -12,7 +12,7 @@ It overrides [ffgriever's standalone External File Loader](https://www.nexusmods
 
 By adding files to the [`efl`](../design/mod-structure.md#efl) folder of your project, they will automatically replace applicable game files.
 
-In this way, conflicts between data files are resolved in load order, just like conflicts between hooks.
+Conflicts between data files are resolved in load order, just like conflicts between hooks.
 
 > [!TIP]
 > Mods in the old EFL format can usually be converted through the `Import Legacy EFL Mod` command in the mod manager.
@@ -38,4 +38,5 @@ As with settings, you can pick between two hand-crafted interfaces inspired by t
 
 You can also devise your own customized save/load interfaces.
 
-![Preview of the modified save/load system in Fahrenheit's default styles.](../assets/setting-cross.png)
+![Preview of Fahrenheit's default styles for the revised save/load system in FF X.](../assets/setting-cross-x.png)
+![Preview of Fahrenheit's default styles for the revised save/load system in FF X-2.](../assets/setting-cross-x2.png)

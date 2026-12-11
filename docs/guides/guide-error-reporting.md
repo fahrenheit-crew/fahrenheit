@@ -3,12 +3,14 @@ Fahrenheit handles crash detection and dump collection for users and modders thr
 
 This guide explains how to collect error information and report errors.
 
-## Reporting issues
-Report issues in the [#mod-help](https://discord.com/channels/1328407223528853598/1579575945193332869) 
+## Reporting errors
+Report errors in the [#mod-help](https://discord.com/channels/1328407223528853598/1579575945193332869) 
 channel in the [Cid's Salvage Ship](https://discord.gg/AGx2grw9nD) Discord.
 
-Please read the [support and versioning guide](guide-support.md) to see whether something 
-is reasonably expected to work depending on your Fahrenheit version.
+Read the [support and versioning guide](guide-support.md) to see whether things
+are reasonably expected to work depending on your Fahrenheit version.
+
+We prefer that you do not file GitHub issues in advance. We will file one if the issue merits it.
 
 ## For users
 When your game crashes, Stage 0 will create a **crash log** and **crash dump.**
@@ -39,7 +41,7 @@ They contain information that developers and modders need to diagnose and fix is
 
 ✔ Provide crash dumps and logs. **We cannot** address reports which do not include this information.
 
-❌ **Never** report issues for unofficial or customized game or Fahrenheit versions. We will not provide support.
+❌ **Never** report errors for unofficial or customized game or Fahrenheit versions. We will not provide support.
 
 > [!TIP]
 > Remember that you can have multiple installations of Fahrenheit on a system. They are all self-contained.
@@ -47,7 +49,7 @@ They contain information that developers and modders need to diagnose and fix is
 > Thus, you can always continue enjoying your existing setups while you wait for mods to be updated.
 
 ## For modders
-You may request **crash logs**, **crash dumps**, and **per-module logs** from users to assess issues.
+You may request **crash logs**, **crash dumps**, and **per-module logs** from users to analyze errors.
 
 Crash logs contain:
 - An exception context, including all registers.
@@ -63,7 +65,7 @@ Stage 0, for use in development and interoperability with certain software, has 
 This disables its integrated debugger and crash reporting tools. You **must not** use this switch in production.
 
 > [!IMPORTANT]
-> You **will not receive any assistance** with issues encountered while this switch is active.
+> You **will not receive any assistance** with errors encountered while this switch is active.
 > 
 > This mode may be removed or altered in the future without warning.
 
@@ -72,7 +74,7 @@ This disables its integrated debugger and crash reporting tools. You **must not*
 
 ✔ Check the Fahrenheit release notes to determine whether any API changes affect your mod.
 
-✔ Reach out when you have issues updating your mod, concerns about API deprecation, or a feature request.
+✔ Reach out when you have problems updating your mod, concerns about API deprecation, or a feature request.
 
 ❌ **Never** install your own exception handlers (SEH/VEH), or devise separate/alternate error reporting systems.
 

@@ -112,6 +112,8 @@ internal static partial class ModManager {
             _ => throw new NotImplementedException(),
         };
 
+        ImGui.Text(text);
+
         ImGui.SameLine();
 
         bool valid_target_1 = _save_transfer_target_1 != string.Empty;
@@ -123,10 +125,10 @@ internal static partial class ModManager {
             || (count > 100 && valid_target_2)
         ) {
             ImGui.BeginDisabled();
-            ImGui.Button("Transfer");
+            ImGui.Button($"Transfer##{game}");
             ImGui.EndDisabled();
         }
-        else if (ImGui.Button("Transfer")) {
+        else if (ImGui.Button($"Transfer##{game}")) {
             transfer_saves(game);
         }
     }
@@ -164,6 +166,15 @@ internal static partial class ModManager {
         render_save_transfer_line(FhGameId.FFX2);
         render_save_transfer_line(FhGameId.FFX2LM);
         ImGui.Unindent();
+
+        Vector2 button_size = new() {
+            X = ImGui.GetContentRegionAvail().X,
+            Y = ImGui.GetTextLineHeightWithSpacing(),
+        };
+
+        if (ImGui.Button("Close", button_size)) {
+            ImGui.CloseCurrentPopup();
+        }
 
         ImGui.EndPopup();
     }

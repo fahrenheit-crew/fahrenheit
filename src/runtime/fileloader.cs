@@ -55,12 +55,9 @@ public unsafe sealed class FhFileLoaderModule : FhModule {
         _init_index();
 
         return FhCall.Phyre_PSerialization_PStreamFile_ctor           .hook(this, h_fopen)
-            && FhCall.ClusterManager_loadPCluster                     .hook(this, h_pcluster_ld)
-            && FhCall.ClusterManager_getPClusterByName                .hook(this, h_pcluster_get)
             && FhCall.Phyre_PSerialization_PStreamFile_SetStreamPrefix.hook(this, h_sf_sp_set)
             && FhCall.BigFileStream_setStreamPrefix                   .hook(this, h_vbf_sp_set)
-            && FhCall.BigFileStream_openFile                          .hook(this, h_vbf_fopen)
-            && FhCall.fiosUnifyFilename                               .hook(this, h_fiosUnifyFilename);
+            && FhCall.BigFileStream_openFile                          .hook(this, h_vbf_fopen);
     }
 
     /// <summary>
@@ -136,71 +133,6 @@ public unsafe sealed class FhFileLoaderModule : FhModule {
         return ptr_this;
     }
 
-    /// <summary>
-    ///     Normalizes the paths the game uses to address files.
-    /// </summary>
-    private static void normalize_path(ReadOnlySpan<byte> src, Span<byte> dest) {
-
-        /* [fkelava 22/08/26 18:16]
-        * `src` and `dest` regularly contain garbage off the end,
-        * so all searches must be constrained by `strlen(src)`.
-        */
-
-        int strlen = src.IndexOf((byte)0x00);
-
-        /* [fkelava 22/08/26 15:40]
-         * There are three errors the game's path normalizer fixes.
-         * - A path does not have the stream prefix prepended.
-         * - Some shader paths have the wrong file extension.
-         * - Some paths have the wrong platform ID.
-         *
-         * The second and third could have been avoided by the developers,
-         * but they weren't, so we replicate those fixes.
-         *
-         * The first, however, is different in Fahrenheit's case; because we simplify the stream
-         * prefix from '../../..' to '/', we must also remove now-invalid prefixes. We also
-         * fix a fourth case where an old-style 'host0' path is used.
-         */
-
-        ReadOnlySpan<byte> bad_path_prefix   = "host0:"u8;
-        ReadOnlySpan<byte> bad_shader_suffix = ".cgfx.phyre"u8;
-        ReadOnlySpan<byte> bad_stream_prefix = "../../.."u8;
-        ReadOnlySpan<byte> bad_platform_id   = "GCM"u8;
-        ReadOnlySpan<byte> valid_path_prefix = "/ffx_ps2"u8;
-        ReadOnlySpan<byte> valid_platform_id = "D3D11"u8;
-
-        int pos_bad_shader_suffix = src[ .. strlen ].IndexOf(bad_shader_suffix);
-        int pos_bad_stream_prefix = src[ .. strlen ].IndexOf(bad_stream_prefix);
-
-        Index copy_range_start = pos_bad_stream_prefix != -1
-            ? bad_stream_prefix.Length
-            : 0;
-        Index copy_range_end   = pos_bad_shader_suffix != -1
-            ? pos_bad_shader_suffix
-            : strlen;
-
-        ReadOnlySpan<byte> src_valid = src[ copy_range_start .. copy_range_end ];
-        src_valid.CopyTo(dest);
-
-        if (pos_bad_shader_suffix != -1) {
-            ".fx.phyre"u8.CopyTo(dest[ src_valid.Length .. ]);
-        }
-
-        int pos_bad_platform_id = dest[ .. strlen ].IndexOf(bad_platform_id);
-
-        if (pos_bad_platform_id != -1) {
-            dest[ (pos_bad_platform_id + bad_platform_id.Length) .. strlen ].CopyTo(dest [ (pos_bad_platform_id + valid_platform_id.Length) .. ]);
-            valid_platform_id.CopyTo(dest[ pos_bad_platform_id .. ]);
-        }
-
-        int pos_bad_path_prefix = dest[ .. strlen ].IndexOf(bad_path_prefix);
-
-        if (pos_bad_path_prefix != -1) {
-            dest[ (pos_bad_path_prefix + bad_path_prefix.Length) .. strlen ].CopyTo(dest [ (pos_bad_path_prefix + valid_path_prefix.Length) .. ]);
-            valid_path_prefix.CopyTo(dest[ pos_bad_path_prefix .. ]);
-        }
-    }
-
     /* [fkelava 21/08/26 14:10]
      * Paths in the game have a 'stream prefix' prepended. For some silly reason,
      * the default is '../../..'. We can simplify it for the user's benefit.
@@ -225,58 +157,6 @@ public unsafe sealed class FhFileLoaderModule : FhModule {
         FhCall.Phyre_PSerialization_PStreamFile_SetStreamPrefix.chain_from(h_sf_sp_set).fnptr!(ptr_prefix);
     }
 
-    /* [fkelava 22/08/26 15:20]
-     * Simplifying the stream prefix should be easy. The game has a path normalizer function
-     * `fiosUnifyFilename`, so reimplementing it should do. We are not so fortunate, though.
-     *
-     * The game's path normalization fails in almost every way possible:
-     * - Blindly hardcoding the normal '../../..' stream prefix into a path.
-     * - Blindly opening a path without normalizing.
-     * - Blindly hashing a path without normalizing, then looking up tables with it.
-     *
-     * In other words, the path handling in the default game works _only because_ the hardcoded
-     * stream prefix ties together an otherwise incoherent mess.
-     *
-     * We have to insert path normalization in all the places the developers failed to.
-     * There are, unfortunately, quite a few places that need such patching.
-     */
-
-    [UnmanagedCallConv(CallConvs = [ typeof(CallConvThiscall) ] )]
-    private PCluster* h_pcluster_ld(uint ptr_this, byte* ptr_name) {
-        ReadOnlySpan<byte> path            = new(ptr_name, 0x100);
-                Span<byte> path_normalized = stackalloc byte [ 0x100 ];
-
-        path_normalized.Clear();
-        normalize_path(path, path_normalized);
-
-        fixed (byte* ptr_path_normalized = path_normalized) {
-            return FhCall.ClusterManager_loadPCluster.chain_from(h_pcluster_ld).fnptr!(ptr_this, ptr_path_normalized);
-        }
-    }
-
-    [UnmanagedCallConv(CallConvs = [ typeof(CallConvThiscall) ] )]
-    private PCluster* h_pcluster_get(uint ptr_this, byte* ptr_name) {
-        ReadOnlySpan<byte> path            = new(ptr_name, 0x100);
-                Span<byte> path_normalized = stackalloc byte [ 0x100 ];
-
-        path_normalized.Clear();
-        normalize_path(path, path_normalized);
-
-        fixed (byte* ptr_path_normalized = path_normalized) {
-            return FhCall.ClusterManager_getPClusterByName.chain_from(h_pcluster_get).fnptr!(ptr_this, ptr_path_normalized);
-        }
-    }
-
-    [UnmanagedCallConv(CallConvs = [ typeof(CallConvCdecl) ] )]
-    private void h_fiosUnifyFilename(byte* ptr_src, byte* ptr_dest, int size) {
-        ReadOnlySpan<byte> src  = new(ptr_src,  size);
-        Span        <byte> dest = new(ptr_dest, size);
-
-        dest.Clear();
-
-        normalize_path(src, dest);
-    }
-
     [UnmanagedCallConv(CallConvs = [ typeof(CallConvThiscall) ] )]
     private VFile* h_vbf_fopen(BigFileStream* ptr_this, byte* ptr_file_name) {
         VFile* rv = FhCall.BigFileStream_openFile.chain_from(h_vbf_fopen).fnptr!(ptr_this, ptr_file_name);
@@ -294,13 +174,9 @@ public unsafe sealed class FhFileLoaderModule : FhModule {
 
     [UnmanagedCallConv(CallConvs = [ typeof(CallConvThiscall) ] )]
     private PStreamFile* h_fopen(PStreamFile* ptr_this, byte* ptr_path, bool read_only, uint p3, uint p4, bool p5) {
-        ReadOnlySpan<byte> path            = new(ptr_path, 0x100);
-                Span<byte> path_normalized = stackalloc byte [ 0x100 ];
+        ReadOnlySpan<byte> path = new(ptr_path, 0x100);
 
-        path_normalized.Clear();
-        normalize_path(path, path_normalized);
-
-        fixed (byte* ptr_path_normalized = path_normalized) {
+        fixed (byte* ptr_path_normalized = path) {
             string path_str = new string((sbyte*)ptr_path_normalized).ToUpperInvariant();
 
             if (!_index.TryGetValue(path_str, out string? path_modded)) {

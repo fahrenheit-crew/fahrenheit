@@ -47,8 +47,7 @@ internal static class FhEnvironment {
         LoadOrder = _init_load_order();
         ModPaths  = _init_mod_paths();
         Manifests = _init_manifests();
-        ExtDebug  = FhPInvoke.s1_dbg_link_set_load_cb  (&FhCallLocation.s1_load)   != 0
-                 && FhPInvoke.s1_dbg_link_set_unload_cb(&FhCallLocation.s1_unload) != 0;
+        ExtDebug  = Environment.GetEnvironmentVariable("FHSTAGE0_EXTERNAL_DEBUG") == "1";
     }
 
     /* [fkelava 25/4/24 18:47]

@@ -248,6 +248,15 @@ int __cdecl wmain(
         ? CREATE_SUSPENDED
         : DEBUG_ONLY_THIS_PROCESS; // A debugged process is implicitly suspended until debug events are handled/pumped.
 
+    /* [fkelava 09/12/26 14:43]
+     * We have to signal to the .NET environment that external debugging is engaged.
+     */
+
+    if (external_debug && !SetEnvironmentVariableW(L"FHSTAGE0_EXTERNAL_DEBUG", L"1")) {
+        fwprintf_s(stderr, L"SetEnvironmentVariableW failed with code 0x%X.\n", GetLastError());
+        return 1;
+    }
+
     /* [fkelava 11/10/26 14:24]
      * We previously had a bug where killing Stage 0 while waiting for
      * external debugger attach would leak the suspended target process.

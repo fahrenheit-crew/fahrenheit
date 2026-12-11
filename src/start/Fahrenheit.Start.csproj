@@ -1,0 +1,63 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- fkelava 08/12/26 16:52
+    It is better not to show a console behind our graphical applications.
+
+    On Windows, we have to sidestep this by _slightly_ lying that this is a desktop application.
+    -->
+
+    <PropertyGroup>
+        <OutputType Condition="$([MSBuild]::IsOsPlatform('Windows'))">WinExe</OutputType>
+        <OutputType Condition="!$([MSBuild]::IsOsPlatform('Windows'))">Exe</OutputType>
+    </PropertyGroup>
+
+
+    <!-- fkelava 08/12/26 16:52
+    RID specific apps such as NAOT apps normally receive an implicit RID. See https://github.com/dotnet/sdk/pull/26143.
+
+    However this only seems to trigger on `dotnet publish`. To benefit in our mixed solution, we have to fake it.
+    -->
+
+    <PropertyGroup>
+        <RuntimeIdentifier>$(NETCoreSdkRuntimeIdentifier)</RuntimeIdentifier>
+    </PropertyGroup>
+
+    <!-- ASSEMBLY BASIC PROPERTIES -->
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    </PropertyGroup>
+
+    <!-- ASSEMBLY ADDITIONAL PROPERTIES -->
+    <PropertyGroup>
+        <AssemblyName>fhstart</AssemblyName>
+        <AssemblyTitle>Fahrenheit Launcher</AssemblyTitle>
+    </PropertyGroup>
+
+    <!-- PUBLISH SETTINGS -->
+    <PropertyGroup>
+        <PublishDir>$(_FhOutDir)</PublishDir>
+        <PublishAot>true</PublishAot>
+        <InvariantGlobalization>true</InvariantGlobalization>
+    </PropertyGroup>
+
+    <!-- NAOT SIZE DIAGNOSTICS -->
+    <PropertyGroup>
+        <IlcGenerateMstatFile>true</IlcGenerateMstatFile>
+        <IlcGenerateDgmlFile>true</IlcGenerateDgmlFile>
+    </PropertyGroup>
+
+    <!-- APPLICATION ASSETS -->
+    <PropertyGroup>
+        <ApplicationIcon>..\..\assets\fh_start.ico</ApplicationIcon>
+    </PropertyGroup>
+
+    <!-- EXTERNAL PROJECT REFS -->
+    <ItemGroup>
+        <PackageReference Include="Hexa.NET.SDL3" Version="1.2.11" />
+    </ItemGroup>
+
+</Project>

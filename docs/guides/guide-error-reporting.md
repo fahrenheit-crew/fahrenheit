@@ -33,9 +33,9 @@ They contain information that developers and modders need to diagnose and fix is
 ## Guidelines for users
 ✔ Specify the precise Fahrenheit version you are using.
 
-✔ Carefully read the modder's instructions on which Fahrenheit version(s) is/are supported, and follow it precisely.
-
 ✔ Specify all mods and third-party tools you use.
+
+✔ Carefully follow the modder's instructions on which Fahrenheit versions are supported.
 
 ✔ Provide crash dumps and logs. **We cannot** address reports which do not include this information.
 
@@ -47,7 +47,7 @@ They contain information that developers and modders need to diagnose and fix is
 > Thus, you can always continue enjoying your existing setups while you wait for mods to be updated.
 
 ## For modders
-You may request crash logs, crash dumps, and per-module logs from users to assess issues.
+You may request **crash logs**, **crash dumps**, and **per-module logs** from users to assess issues.
 
 Crash logs contain:
 - An exception context, including all registers.
@@ -58,15 +58,14 @@ Crash logs contain:
 > Dispose of crash logs and dumps as soon as is practical after diagnosing the issue.
 
 ## Stage 0 "external debugger" mode
-Stage 0, for use in development and interoperability with certain software, features an `--extdbg` 
-command-line switch which disables its integrated debugger and crash reporting facilities.
+Stage 0, for use in development and interoperability with certain software, has an `--extdbg` command-line switch.
 
-You **must not** use this switch in production.
+This disables its integrated debugger and crash reporting tools. You **must not** use this switch in production.
 
 > [!IMPORTANT]
 > You **will not receive any assistance** with issues encountered while this switch is active.
 > 
-> This mode may be removed or altered in the future without advance warning.
+> This mode may be removed or altered in the future without warning.
 
 ## Guidelines for modders
 ✔ Clearly inform users which Fahrenheit version(s) your mod supports.

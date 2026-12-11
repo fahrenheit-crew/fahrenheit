@@ -112,25 +112,43 @@ internal static partial class ModManager {
             _ => throw new NotImplementedException(),
         };
 
+        Vector2 spacing = ImGui.GetStyle().ItemInnerSpacing;
+
+        ImGui.SetCursorPosY(ImGui.GetCursorPosY() + spacing.Y);
+
         ImGui.Text(text);
 
-        ImGui.SameLine();
+        ImGui.SetCursorPosY(ImGui.GetCursorPosY() - spacing.Y);
 
         bool valid_target_1 = _save_transfer_target_1 != string.Empty;
         bool valid_target_2 = _save_transfer_target_2 != string.Empty
             && _save_transfer_target_2 != _save_transfer_target_1;
 
+        float right = ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X;
+
+        string button_text = "Transfer";
+        float  text_width  = ImGui.CalcTextSize(button_text).X;
+
+        Vector2 button_size = new() {
+            X = text_width + ImGui.GetStyle().ItemInnerSpacing.X * 2f,
+            Y = ImGui.GetTextLineHeight() + spacing.Y * 2f,
+        };
+
+        ImGui.SameLine(right - button_size.X);
+
         if (count == 0
-            || valid_target_1
-            || (count > 100 && valid_target_2)
+            || !valid_target_1
+            || (count > 100 && !valid_target_2)
         ) {
             ImGui.BeginDisabled();
-            ImGui.Button($"Transfer##{game}");
+            ImGui.Button($"{button_text}##{game}", button_size);
             ImGui.EndDisabled();
         }
-        else if (ImGui.Button($"Transfer##{game}")) {
+        else if (ImGui.Button($"{button_text}##{game}", button_size)) {
             transfer_saves(game);
         }
+
+        ImGui.SetCursorPosY(ImGui.GetCursorPosY() - spacing.Y);
     }
 
     private static void render_save_transfer() {
@@ -155,8 +173,21 @@ internal static partial class ModManager {
         ImGui.Text("Sets to transfer to:");
 
         ImGui.Indent();
+
+        string text_target_1 = "First Set (Saves 000-100)";
+        string text_target_2 = "Second Set (Saves 101-199)";
+
+        float text_width = float.Max(
+            ImGui.CalcTextSize(text_target_1).X,
+            ImGui.CalcTextSize(text_target_2).X
+        );
+
+        ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X - text_width);
         ImGui.InputText("First Set (Saves 000-100)",  ref _save_transfer_target_1, 50);
+
+        ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X - text_width);
         ImGui.InputText("Second Set (Saves 101-199)", ref _save_transfer_target_2, 50);
+
         ImGui.Unindent();
 
         ImGui.Text("Found save files:");
@@ -209,10 +240,13 @@ internal static partial class ModManager {
 
         DirectoryInfo vanilla = new(path_vanilla);
 
+        Directory.CreateDirectory(path_fahrenheit_1);
+
         for (int i = 0; i < 101; i++) {
             try {
-                FileInfo save = vanilla.GetFiles($"{save_prefix}{i:D03}")[0];
-                save.CopyTo(path_fahrenheit_1);
+                string filename = $"{save_prefix}{i:D03}";
+                FileInfo save = vanilla.GetFiles(filename)[0];
+                save.CopyTo(Path.Join(path_fahrenheit_1, filename));
             }
             catch { /* Ignored */ }
         }
@@ -221,10 +255,13 @@ internal static partial class ModManager {
 
         string path_fahrenheit_2 = Path.Join(FhEnvironment.Finder.Saves.FullName, "0", _save_transfer_target_2, game_name);
 
+        Directory.CreateDirectory(path_fahrenheit_1);
+
         for (int i = 100; i < 200; i++) {
             try {
-                FileInfo save = vanilla.GetFiles($"{save_prefix}{i:D03}")[0];
-                save.CopyTo(path_fahrenheit_2);
+                string filename = $"{save_prefix}{i:D03}";
+                FileInfo save = vanilla.GetFiles(filename)[0];
+                save.CopyTo(Path.Join(path_fahrenheit_2, filename));
             }
             catch { /* Ignored */ }
         }

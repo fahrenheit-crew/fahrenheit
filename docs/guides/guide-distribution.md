@@ -11,15 +11,15 @@ If you are using the [template mod](https://github.com/fahrenheit-crew/fh-mods-t
 The intended structure is:
 ```
 {MOD_ID}.zip
-|- {MOD_ID}
-|--- `lang`      (if applicable)
-|--- `efl`       (if applicable)
-|--- `resources` (if applicable)
-|--- {MOD_ID}.manifest.json
-|--- {MOD_ID}.deps.json
-|--- {MOD_ID}.runtimeconfig.json
-|--- {MOD_ID}.dll
-|--- {MOD_ID}.pdb
+└─ {MOD_ID}
+    ├─ `lang`      (if applicable)
+    ├─ `efl`       (if applicable)
+    ├─ `resources` (if applicable)
+    ├─ {MOD_ID}.manifest.json
+    ├─ {MOD_ID}.deps.json
+    ├─ {MOD_ID}.runtimeconfig.json
+    ├─ {MOD_ID}.dll
+    └─ {MOD_ID}.pdb
 ```
 
 Otherwise, you must create an equivalent structure manually.
@@ -40,11 +40,11 @@ Create a ZIP archive of this folder.
 The intended structure is:
 ```
 {MOD_ID}.zip
-|- {MOD_ID}
-|--- {MOD_ID}.manifest.json
-|--- `efl`
-|----- `x`
-|------- (...)
-|----- `x2`
-|------- (...)
+└─ {MOD_ID}
+    ├── `efl`
+	│   ├─ `x`
+	│   │   └─ (...)
+	│	└─ `x2`
+	│       └─ (...)
+	└─ {MOD_ID}.manifest.json
 ```

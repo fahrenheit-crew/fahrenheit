@@ -53,8 +53,9 @@ public class Timer {
         remaining = float.Max(remaining - delta, 0f);
 
         if (old_remaining > remaining && is_done && on_end is not null) {
-            on_end();
+            Action when_done = on_end;
             on_end = null; // Prevent the on_end action from executing twice
+            when_done();
         }
 
         return is_done;

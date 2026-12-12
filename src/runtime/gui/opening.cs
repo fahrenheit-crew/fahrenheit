@@ -22,8 +22,7 @@ public sealed unsafe class FhBootUiModule : FhModule {
 
     // Textures
     private static readonly FhTexture  _tex_se = new("/FFX_Data/GameData/PS3Data/map/titl/titl02/2d/tex/D3D11/0_0_512_448_0.dds.phyre", FhTextureType.GAME_PHYRE_2D);
-    private static          FhTexture? _tex_fh_x;
-    private static          FhTexture? _tex_fh_x2;
+    private static          FhTexture? _tex_fh;
 
     // Transition state
     private static          bool       _transition_active = false;
@@ -39,8 +38,7 @@ public sealed unsafe class FhBootUiModule : FhModule {
         string path_x  = Path.Join(mod_context.Paths.ResourcesDir.FullName, "fh_x_boot_512.png");
         string path_x2 = Path.Join(mod_context.Paths.ResourcesDir.FullName, "fh_x2_boot_512.png");
 
-        _tex_fh_x  = new(path_x,  FhTextureType.DISK);
-        _tex_fh_x2 = new(path_x2, FhTextureType.DISK);
+        _tex_fh = new(FhUtil.select(path_x, path_x2, path_x2), FhTextureType.DISK);
 
         return FhCall.PhyreScene_beginRenderOpeningScreen.hook(this, h_open_begin)
             && FhCall.PhyreScene_isOpeningScreenPlaying  .hook(this, h_open_active);
@@ -54,9 +52,7 @@ public sealed unsafe class FhBootUiModule : FhModule {
         PApplication* ptr_pa = FhCall.Phyre_PFramework_PApplication_GetApplication.fnptr!();
         FhCall.Phyre_PRendering_PRendererBase_setClearColor.fnptr!((byte*) ptr_pa + 0x124, 0, 0, 0, 1);
 
-        bool success = FhApi.Resources.load_texture(_tex_se)
-                    && FhApi.Resources.load_texture(_tex_fh_x!)
-                    && FhApi.Resources.load_texture(_tex_fh_x2!);
+        bool success = FhApi.Resources.load_texture(_tex_se) && FhApi.Resources.load_texture(_tex_fh!);
 
         if (!success) {
             _logger.Warning("Failed to load opening sequence textures. Aborting.");
@@ -86,10 +82,7 @@ public sealed unsafe class FhBootUiModule : FhModule {
         }
 
         if (_stage == BootUiStage.END) {
-            if (   !FhApi.Resources.unload_texture(_tex_se)
-                || !FhApi.Resources.unload_texture(_tex_fh_x!)
-                || !FhApi.Resources.unload_texture(_tex_fh_x2!)
-            ) {
+            if (!FhApi.Resources.unload_texture(_tex_se) || !FhApi.Resources.unload_texture(_tex_fh!)) {
                 _logger.Warning("Failed to unload opening sequence textures.");
             }
 
@@ -135,12 +128,8 @@ public sealed unsafe class FhBootUiModule : FhModule {
     ///     Displays the Fahrenheit logo.
     /// </summary>
     public static void ui_logo_fh() {
-        if (!_tex_fh_x !.try_use(out ImTextureRef tex_x,  out FhTextureMetadata? data_x)
-        ||  !_tex_fh_x2!.try_use(out ImTextureRef tex_x2, out FhTextureMetadata? data_x2))
+        if (!_tex_fh!.try_use(out ImTextureRef tex, out FhTextureMetadata? data))
             return;
-
-        ImTextureRef      tex  = FhUtil.select(tex_x,  tex_x2,  tex_x2);
-        FhTextureMetadata data = FhUtil.select(data_x, data_x2, data_x2);
 
         ImGuiViewportPtr ptr_viewport = ImGui.GetMainViewport();
         ImDrawListPtr    ptr_draw     = ImGui.GetBackgroundDrawList();

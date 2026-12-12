@@ -28,9 +28,9 @@ We therefore do not offer support. Use mainline Special K instead, which we ensu
 UnX has no functionality which is not replicable by a Fahrenheit mod.
 
 ### [Special K](https://github.com/SpecialKO/SpecialK)
-You **must** pass `--extdbg` in the SK(IF) launch options when launching Fahrenheit.
+In SK(IF), ensure `UseCrashHandler` is disabled for Fahrenheit.
 
-If you do not, the game will deadlock on boot because both SK and Fahrenheit attempt to act as symbol and crash handlers.
+False-positive exceptions/crash dumps may be generated. This is unavoidable.
 
 ### [RivaTuner Statistics Server](https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/)
 You **must** enable 'Use Microsoft Detours API hooking' in `Setup > General > Compatibility properties`.

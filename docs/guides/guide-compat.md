@@ -2,16 +2,16 @@
 This page lists a number of commonly encountered issues when running Fahrenheit standalone, or with other tools.
 
 ## Windows systems
-Do not run either the game or Fahrenheit as an administrator. This does not work and is **strictly unsupported**.
+**Do not** run either the game or Fahrenheit as an administrator. This **does not work** and is **strictly unsupported**.
 
 If you see a UAC icon (little blue shield) over your game executable:
 - Right click it and go to `Properties > Compatibility`.
 - Ensure `Run this program as an administrator` is **not checked**.
 
 ## Linux systems
-`PROTON_USE_WINED3D=1` is not supported. Use DXVK instead.
+`PROTON_USE_WINED3D=1` **is not supported**. Use DXVK instead.
 
-`WINEDLLOVERRIDES="dbghelp=n,b"` is required for proper operation of the Stage 0 launcher.
+`WINEDLLOVERRIDES="dbghelp=n,b"` **is required** for proper operation of the Stage 0 launcher.
 
 ## Other tools
 
@@ -36,10 +36,3 @@ If you do not, the game will deadlock on boot because both SK and Fahrenheit att
 You **must** enable 'Use Microsoft Detours API hooking' in `Setup > General > Compatibility properties`.
 
 If you do not, Fahrenheit's user interface will not display, making you unable to save/load and interact with mods.
-
-### [Malwarebytes Anti-Malware](https://www.malwarebytes.com/)
-Malwarebytes' AMSI provider (`mbamsi32.dll`) may, in certain scenarios, bring the process down. This typically manifests as:
-```
-[!] SymUnloadModule64() failed with code 0x57.
-```
-The only currently known recourse is to disable it.

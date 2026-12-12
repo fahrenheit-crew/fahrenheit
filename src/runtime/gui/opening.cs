@@ -87,9 +87,9 @@ public sealed unsafe class FhBootUiModule : FhModule {
         }
 
         if (_stage == BootUiStage.END) {
-            if (!FhApi.Resources.unload_texture(_tex_se)    ||
-                !FhApi.Resources.unload_texture(_tex_fh_x!) ||
-                !FhApi.Resources.unload_texture(_tex_fh_x2!)
+            if (   !FhApi.Resources.unload_texture(_tex_se)
+                || !FhApi.Resources.unload_texture(_tex_fh_x!)
+                || !FhApi.Resources.unload_texture(_tex_fh_x2!)
             ) {
                 _logger.Warning("Failed to unload opening sequence textures.");
             }
@@ -114,8 +114,7 @@ public sealed unsafe class FhBootUiModule : FhModule {
         Vector2 logo_sqex_size        = new(697f,  97f);
         Vector2 logo_sqex_scaled_size = new(654f,  68f);
 
-        Rect screen    = new() { pos = ptr_viewport.WorkSize / 2f };
-        UV   screen_uv = screen
+        UV screen_uv = new Rect { pos = ptr_viewport.WorkSize / 2f }
             .expand(logo_sqex_scaled_size, Alignment2D.CENTER)
             .as_uv ();
 
@@ -147,8 +146,7 @@ public sealed unsafe class FhBootUiModule : FhModule {
         ImGuiViewportPtr ptr_viewport = ImGui.GetMainViewport();
         ImDrawListPtr    ptr_draw     = ImGui.GetBackgroundDrawList();
 
-        Rect screen    = new() { pos = ptr_viewport.WorkSize / 2f };
-        UV   screen_uv = screen
+        UV screen_uv = new Rect { pos = ptr_viewport.WorkSize / 2f }
             .expand(data.size, Alignment2D.CENTER)
             .as_uv ();
 

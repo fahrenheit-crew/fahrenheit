@@ -53,7 +53,15 @@
         <None Include="resources/**" CopyToOutputDirectory="Always" />
 
         <!-- Runtime fonts. -->
-        <None Include="$(SolutionDir)\assets\*.ttf" LinkBase="resources\fonts">
+        <None Include="$(_FhRootDir)\assets\*.ttf" LinkBase="resources\fonts">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
+
+        <None Include="$(_FhRootDir)\assets\fh_*_boot_512.png" LinkBase="resources">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
+
+        <None Include="$(_FhRootDir)\assets\fh_*_text.png" LinkBase="resources">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
     </ItemGroup>

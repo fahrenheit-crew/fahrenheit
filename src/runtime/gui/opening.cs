@@ -9,15 +9,32 @@ namespace Fahrenheit.Runtime.Gui;
 ///     Implements Fahrenheit's replacement opening sequence.
 /// </summary>
 [FhLoad(FhGameId.FFX | FhGameId.FFX2 | FhGameId.FFX2LM)]
-public sealed unsafe class FhOpeningSequenceModule : FhModule {
+public sealed unsafe class FhBootUiModule : FhModule {
 
+    private enum BootUiStage {
+        END   = 0,
+        SE    = 1,
+        FH    = 2,
+        ERROR = 3,
+    }
+
+    // Textures
     private static readonly FhTexture  _tex_se = new("/FFX_Data/GameData/PS3Data/map/titl/titl02/2d/tex/D3D11/0_0_512_448_0.dds.phyre", FhTextureType.GAME_PHYRE_2D);
     private static          FhTexture? _tex_fh_x;
     private static          FhTexture? _tex_fh_x2;
 
-    private static float _time    = 4F;
-    private static bool  _active  = false;
-    private static bool  _success = false;
+    // Internal timing
+    private const  float _time_total      = 8F;
+    private static float _time_current    = _time_total;
+    private static float _time_transition = _time_total / 2;
+
+    private static          bool       _transition_active = false;
+    private static readonly FadeHelper _transition        = new(0, 0, 0.5F);
+
+    // Transition state
+    private static BootUiStage _stage = BootUiStage.END;
+
+    public FhBootUiModule() { }
 
     public override bool init(FhModContext mod_context, FileStream global_state_file) {
         string path_x  = Path.Join(mod_context.Paths.ResourcesDir.FullName, "fh_x_boot_512.png");
@@ -30,18 +47,23 @@ public sealed unsafe class FhOpeningSequenceModule : FhModule {
             && FhCall.PhyreScene_isOpeningScreenPlaying  .hook(this, h_open_active);
     }
 
+    /// <summary>
+    ///     Begins the game's "opening" sequence.
+    /// </summary>
     [UnmanagedCallConv(CallConvs = [ typeof(CallConvThiscall) ] )]
     private void h_open_begin(byte* ptr_this) {
         PApplication* ptr_pa = FhCall.Phyre_PFramework_PApplication_GetApplication.fnptr!();
         FhCall.Phyre_PRendering_PRendererBase_setClearColor.fnptr!((byte*) ptr_pa + 0x124, 0, 0, 0, 1);
 
-        _success = FhApi.Resources.load_texture(_tex_se)
-                && FhApi.Resources.load_texture(_tex_fh_x!)
-                && FhApi.Resources.load_texture(_tex_fh_x2!);
+        bool success = FhApi.Resources.load_texture(_tex_se)
+                    && FhApi.Resources.load_texture(_tex_fh_x!)
+                    && FhApi.Resources.load_texture(_tex_fh_x2!);
 
-        if (!_success) {
+        if (!success) {
             _logger.Warning("Failed to load opening sequence textures. Aborting.");
+
             FhCall.PhyreScene_beginRenderOpeningScreen.chain_from(h_open_begin).fnptr!(ptr_this);
+            _stage = BootUiStage.ERROR;
 
             return;
         }
@@ -52,32 +74,35 @@ public sealed unsafe class FhOpeningSequenceModule : FhModule {
          */
 
         *(uint*) (ptr_this + FhUtil.select(0x10DC8, 0xFFF0, 0xFFF0)) = 0;
-
-        _active = true;
+        _stage = BootUiStage.SE;
     }
 
+    /// <summary>
+    ///     Determines whether the opening sequence is still ongoing.
+    /// </summary>
     [UnmanagedCallConv(CallConvs = [ typeof(CallConvThiscall) ] )]
     private byte h_open_active(byte* ptr_this) {
-        if (!_success) {
+        if (_stage == BootUiStage.ERROR) {
             return FhCall.PhyreScene_isOpeningScreenPlaying.chain_from(h_open_active).fnptr!(ptr_this);
         }
 
-        byte rv = (byte)(_time > 0 ? 1 : 0);
-
-        if (rv == 0) {
-            _active = false;
-
+        if (_stage == BootUiStage.END) {
             if (!FhApi.Resources.unload_texture(_tex_se)    ||
                 !FhApi.Resources.unload_texture(_tex_fh_x!) ||
                 !FhApi.Resources.unload_texture(_tex_fh_x2!)
             ) {
                 _logger.Warning("Failed to unload opening sequence textures.");
             }
+
+            return 0;
         }
 
-        return rv;
+        return 1;
     }
 
+    /// <summary>
+    ///     Displays the Square Enix logo.
+    /// </summary>
     public static void ui_logo_se() {
         if (!_tex_se.try_use(out ImTextureRef tex_sqex, out FhTextureMetadata? tex_sqex_data))
             return;
@@ -108,6 +133,9 @@ public sealed unsafe class FhOpeningSequenceModule : FhModule {
         );
     }
 
+    /// <summary>
+    ///     Displays the Fahrenheit logo.
+    /// </summary>
     public static void ui_logo_fh() {
         if (!_tex_fh_x !.try_use(out ImTextureRef tex_x,  out FhTextureMetadata? data_x)
         ||  !_tex_fh_x2!.try_use(out ImTextureRef tex_x2, out FhTextureMetadata? data_x2))
@@ -138,16 +166,61 @@ public sealed unsafe class FhOpeningSequenceModule : FhModule {
         );
     }
 
+    /// <summary>
+    ///     Render a full-screen fade as provided by <see cref="_transition"/>.
+    /// </summary>
+    private static  void ui_fade(float delta_time) {
+        if (_transition.is_done) return;
+
+        ImDrawListPtr draw = ImGui.GetBackgroundDrawList();
+        draw.AddRectFilled(Vector2.Zero, FhApi.Gui.display_size, _transition.get_color());
+
+        _transition.tick(delta_time);
+    }
+
     public override void render_imgui() {
-        if (!_active)
+        if (_stage == BootUiStage.END)
             return;
 
         ImGuiIOPtr io = ImGui.GetIO();
+        float      dt = io.DeltaTime;
 
-        _time = float.Max(0F, _time - io.DeltaTime);
+        /* [fkelava 12/12/26 21:05]
+         * When the game boots, due to a pervasive bug in the Remasters that causes
+         * up to 20-second hangs while enumerating input devices, the delta time might
+         * be excessively large. We have to ignore it if so.
+         */
 
-        if (_time > 2F) ui_logo_se();
-        else            ui_logo_fh();
+        if (dt > 1F)
+            return;
+
+        BootUiStage stage_next = _stage switch {
+            BootUiStage.SE => BootUiStage.FH,
+            BootUiStage.FH => BootUiStage.END,
+            _              => throw new UnreachableException()
+        };
+
+        if      (_stage == BootUiStage.SE) ui_logo_se();
+        else if (_stage == BootUiStage.FH) ui_logo_fh();
+
+        if ((_time_current = float.Max(_time_transition, _time_current - dt)) > _time_transition)
+            return;
+
+        if (!_transition_active) {
+            _transition_active = true;
+            _transition.restart(0x0000_0000, 0xFF00_0000, 0.5F, () => {
+                _stage = stage_next;
+                _transition.restart(0xFF00_0000, 0x0000_0000);
+            });
+        }
+
+        if (!_transition.is_done && _stage is not BootUiStage.END) {
+            ui_fade(dt);
+            return;
+        }
+
+        _time_transition   = 0F;
+        _transition_active = false;
     }
 
 }

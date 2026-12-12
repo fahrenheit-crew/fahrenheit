@@ -38,5 +38,6 @@ As with settings, you can pick between two hand-crafted interfaces inspired by t
 
 You can also devise your own customized save/load interfaces.
 
-![Preview of Fahrenheit's default styles for the revised save/load system in FF X.](../assets/setting-cross-x.png)
-![Preview of Fahrenheit's default styles for the revised save/load system in FF X-2.](../assets/setting-cross-x2.png)
+| FF X    | FF X-2  |
+| :-----: | :-----: |
+| ![Fahrenheit's default save/load system styles in FF X.](../assets/preview-save-x.png) | ![Fahrenheit's default save/load system styles in FF X-2.](../assets/preview-save-x2.png) |

@@ -41,10 +41,10 @@ They contain information that developers and modders need to diagnose and fix is
 
 ✔ Provide crash dumps and logs. **We cannot** address reports which do not include this information.
 
-❌ **Never** report errors for unofficial or customized game or Fahrenheit versions. We will not provide support.
+❌ **Do not** report errors with unofficial or customized versions of the game or Fahrenheit. We cannot and will not help you.
 
 > [!TIP]
-> Remember that you can have multiple installations of Fahrenheit on a system. They are all self-contained.
+> You can have multiple installations of Fahrenheit on a system. They are all self-contained.
 >
 > Thus, you can always continue enjoying your existing setups while you wait for mods to be updated.
 
@@ -76,6 +76,6 @@ This disables its integrated debugger and crash reporting tools. You **must not*
 
 ✔ Reach out when you have problems updating your mod, concerns about API deprecation, or a feature request.
 
-❌ **Never** install your own exception handlers (SEH/VEH), or devise separate/alternate error reporting systems.
+❌ **Do not** install your own exception handlers (SEH/VEH), or devise separate or alternate error reporting systems.
 
-❌ **Never** use the `--extdbg` switch in production, or advise your users to use it.
+❌ **Do not** use the `--extdbg` switch in production, or advise your users to use it.

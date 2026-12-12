@@ -20,6 +20,9 @@ public sealed class FhSettingsUiSelector : FhModule {
     internal bool is_open { get; private set; }
 
     internal sealed class UiSelectionSetting(string id, string def_value) : FhSettingDynamicChoice<string>(id, def_value) {
+        public override string get_choice_name(object choice) => $"{typeof(FhSettingsUi).FullName}.ui.{choice}.name";
+        public override string get_choice_desc(object choice) => $"{typeof(FhSettingsUi).FullName}.ui.{choice}.desc";
+
         protected override IReadOnlyList<object> init_choices() {
             //TODO: Unhardcode this once we can safely retrieve all registered UIs (post module ctor, pre module init)
             List<string> ui_types = [
@@ -38,7 +41,18 @@ public sealed class FhSettingsUiSelector : FhModule {
     }
 
     internal class Settings : FhSettingProvider<FhSettingsUiSelector> {
-        public readonly UiSelectionSetting selected_ui = new("selected_ui", string.Empty);
+        /*
+         * We provide different IDs here depending on the running game,
+         * so that the selection is effectively done per-game instead
+         * of being truly global. This technique should *only* be used
+         * when the player would *expect* the setting to be per-game.
+         */
+        public readonly UiSelectionSetting selected_ui = new(
+            FhGlobal.game_id == FhGameId.FFX
+                ? "selected_ui_x"
+                : "selected_ui_x2",
+            string.Empty
+        );
 
         internal protected override IEnumerable<FhSetting> get() {
             return [ selected_ui ];

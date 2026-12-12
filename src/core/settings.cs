@@ -415,8 +415,8 @@ public abstract class FhSettingChoice<T> : FhSetting<T> {
 
     public abstract ReadOnlySpan<T> get_choice_values();
 
-    public string get_choice_name(T choice) => $"{id}.values.{choice}.name";
-    public string get_choice_desc(T choice) => $"{id}.values.{choice}.desc";
+    public virtual string get_choice_name(T choice) => $"{id}.values.{choice}.name";
+    public virtual string get_choice_desc(T choice) => $"{id}.values.{choice}.desc";
 }
 
 public abstract class FhSettingEnumChoice(string id, long def_value) : FhSettingChoice<long>(id, def_value);

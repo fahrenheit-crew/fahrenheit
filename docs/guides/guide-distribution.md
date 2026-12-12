@@ -49,6 +49,6 @@ The intended structure is:
 ```
 
 Create a folder whose name and capitalization are equal to your mod ID, then:
-- Place your [manifest](../design/manifests.md) in it.
+- Place your manifest in it. See [Manifests](../design/manifests.md).
 - Place the [`efl`](../design/mod-structure.md#efl) folder in it.
 - Create a ZIP archive of it.

@@ -17,7 +17,7 @@ Conflicts between data files are resolved in load order, just like conflicts bet
 > [!TIP]
 > Mods in the old EFL format can usually be converted through the `Import Legacy EFL Mod` command in the mod manager.
 >
-> **We recommend modders also publish in Fahrenheit format.** This entails simply writing a manifest. See [Manifests](../design/manifests.md).
+> **We recommend modders also publish in Fahrenheit format.** See [Mod distribution](../design/mod-distribution.md) and [Manifests](../design/manifests.md).
 
 ## Mod settings
 Fahrenheit has an integrated system for mod settings, letting users adjust functionality directly at runtime. See [Settings](../design/settings.md).

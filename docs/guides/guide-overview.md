@@ -24,6 +24,9 @@ Fahrenheit has an integrated system for mod settings, letting users adjust funct
 
 Out of the box, you can pick between two hand-crafted interfaces inspired by the games' default designs.
 
+| ![Fahrenheit's default setting system styles in FF X.](../assets/preview-setting-x.png) | ![Fahrenheit's default setting system styles in FF X-2.](../assets/preview-setting-x2.png) |
+|-|-|
+
 ## Improved save system
 Fahrenheit replaces the game's default save/load screen and system. It fixes a myriad bugs and adds new features:
 - You can now have unlimited named sets of 100 saves each.

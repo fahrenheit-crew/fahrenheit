@@ -3,6 +3,8 @@
 // This file is part of Fahrenheit, © 2023-2026 The Fahrenheit contributors.
 // It is licensed to you under the GNU Lesser General Public License, version 3.0 or later. See COPYING, COPYING.LESSER.
 
+using Timer = Fahrenheit.Gui.Timer;
+
 namespace Fahrenheit.Runtime.Gui;
 
 /// <summary>
@@ -23,16 +25,13 @@ public sealed unsafe class FhBootUiModule : FhModule {
     private static          FhTexture? _tex_fh_x;
     private static          FhTexture? _tex_fh_x2;
 
-    // Internal timing
-    private const  float _time_total      = 8F;
-    private static float _time_current    = _time_total;
-    private static float _time_transition = _time_total / 2;
-
+    // Transition state
     private static          bool       _transition_active = false;
     private static readonly FadeHelper _transition        = new(0, 0, 0.5F);
 
-    // Transition state
-    private static BootUiStage _stage = BootUiStage.END;
+    // Internal timing
+    private static readonly Timer       _stage_time = new(4F);
+    private static          BootUiStage _stage      = BootUiStage.END;
 
     public FhBootUiModule() { }
 
@@ -201,7 +200,7 @@ public sealed unsafe class FhBootUiModule : FhModule {
         if      (_stage == BootUiStage.SE) ui_logo_se();
         else if (_stage == BootUiStage.FH) ui_logo_fh();
 
-        if ((_time_current = float.Max(_time_transition, _time_current - dt)) > _time_transition)
+        if (!_stage_time.tick(dt))
             return;
 
         if (!_transition_active) {
@@ -217,7 +216,7 @@ public sealed unsafe class FhBootUiModule : FhModule {
             return;
         }
 
-        _time_transition   = 0F;
+        _stage_time.restart();
         _transition_active = false;
     }
 

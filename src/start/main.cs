@@ -20,8 +20,12 @@ namespace Fahrenheit.Start;
  * We make a tiny NAOT stub which launches the mod manager and surfaces the error cross-platform.
  */
 
-internal class Program {
+internal static partial class PInvoke {
+    [LibraryImport("user32", StringMarshalling = StringMarshalling.Utf16)]
+    public static unsafe partial int MessageBoxW(void* hWnd, string lpText, string lpCaption, uint uType);
+}
 
+internal class Program {
     /// <summary>
     ///     Starts the mod manager, and surfaces a missing .NET runtime error if it fails.
     /// </summary>
@@ -67,10 +71,14 @@ internal class Program {
          * See https://github.com/dotnet/runtime/blob/aa1b3540f9f0afa5aef7724b464c93f965bcb214/src/native/corehost/error_codes.h.
          */
         if (proc.ExitCode != 0) {
+            if (OperatingSystem.IsWindows()) {
+                _ = PInvoke.MessageBoxW(null, stderr, "Error", 0x10);
+                return proc.ExitCode;
+            }
+
             _ = SDL.ShowSimpleMessageBox(SDLMessageBoxFlags.Error, "Error", stderr, null);
         }
 
         return proc.ExitCode;
     }
-
 }

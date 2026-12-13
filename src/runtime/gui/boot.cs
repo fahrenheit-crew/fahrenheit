@@ -24,8 +24,8 @@ public sealed unsafe class FhBootUiModule : FhModule {
     private const uint COLOR_BLACK = 0xFF00_0000;
     private const uint COLOR_TRANS = 0x0000_0000;
 
-    private const float TIME_FADE  = 0.5F;
-    private const float TIME_STAGE = 4F;
+    private const float T_FADE  = 0.5F;
+    private const float T_STAGE = 4F;
 
     // Textures
     private static readonly FhTexture  _tex_se = new("/FFX_Data/GameData/PS3Data/map/titl/titl02/2d/tex/D3D11/0_0_512_448_0.dds.phyre", FhTextureType.GAME_PHYRE_2D);
@@ -33,8 +33,8 @@ public sealed unsafe class FhBootUiModule : FhModule {
     private static          FhTexture? _tex_fh_sub;
 
     // Transition state
-    private static readonly FadeHelper  _transition = new(COLOR_TRANS, COLOR_TRANS, TIME_STAGE, _seq_advance);
-    private static          BootUiStage _stage      = BootUiStage.ERROR;
+    private static readonly FadeHelper  _fade  = new(COLOR_TRANS, COLOR_TRANS, T_STAGE, _ui_advance);
+    private static          BootUiStage _stage = BootUiStage.ERROR;
 
     public FhBootUiModule() { }
 
@@ -57,13 +57,10 @@ public sealed unsafe class FhBootUiModule : FhModule {
     /// </summary>
     [UnmanagedCallConv(CallConvs = [ typeof(CallConvThiscall) ] )]
     private void h_open_begin(byte* ptr_this) {
-        bool success = FhApi.Resources.load_texture(_tex_se)
-                    && FhApi.Resources.load_texture(_tex_fh!)
-                    && FhApi.Resources.load_texture(_tex_fh_sub!);
-
-        if (!success) {
-            _logger.Warning("Failed to load opening sequence textures. Aborting.");
-
+        if (   !FhApi.Resources.load_texture(_tex_se)
+            || !FhApi.Resources.load_texture(_tex_fh!)
+            || !FhApi.Resources.load_texture(_tex_fh_sub!)
+        ) {
             FhCall.PhyreScene_beginRenderOpeningScreen.chain_from(h_open_begin).fnptr!(ptr_this);
             return;
         }
@@ -85,29 +82,27 @@ public sealed unsafe class FhBootUiModule : FhModule {
     /// </summary>
     [UnmanagedCallConv(CallConvs = [ typeof(CallConvThiscall) ] )]
     private byte h_open_active(byte* ptr_this) {
-        if (_stage == BootUiStage.ERROR) {
+        if (_stage == BootUiStage.ERROR)
             return FhCall.PhyreScene_isOpeningScreenPlaying.chain_from(h_open_active).fnptr!(ptr_this);
+
+        if (_stage != BootUiStage.END)
+            return 1;
+
+        if (   !FhApi.Resources.unload_texture(_tex_se)
+            || !FhApi.Resources.unload_texture(_tex_fh!)
+            || !FhApi.Resources.unload_texture(_tex_fh_sub!)
+        ) {
+            _logger.Warning("Failed to unload opening sequence textures.");
         }
 
-        if (_stage == BootUiStage.END) {
-            if (   !FhApi.Resources.unload_texture(_tex_se)
-                || !FhApi.Resources.unload_texture(_tex_fh!)
-                || !FhApi.Resources.unload_texture(_tex_fh_sub!)
-            ) {
-                _logger.Warning("Failed to unload opening sequence textures.");
-            }
-
-            return 0;
-        }
-
-        return 1;
+        return 0;
     }
 
     /// <summary>
     ///     Displays the Square Enix logo.
     /// </summary>
-    public static void ui_logo_se() {
-        if (!_tex_se.try_use(out ImTextureRef tex_se, out FhTextureMetadata? tex_se_data))
+    private static void _ui_logo_se() {
+        if (!_tex_se.try_use(out ImTextureRef se, out FhTextureMetadata? se_data))
             return;
 
         ImGuiViewportPtr ptr_viewport = ImGui.GetMainViewport();
@@ -117,22 +112,22 @@ public sealed unsafe class FhBootUiModule : FhModule {
         Vector2 se_size        = new(697f,  97f);
         Vector2 se_scaled_size = new(654f,  68f);
 
-        UV suv = new Rect { pos = ptr_viewport.WorkSize / 2f }
+        UV suv = new Rect { pos = ptr_viewport.GetCenter() }
             .expand(se_scaled_size, Alignment2D.CENTER)
             .as_uv ();
 
         UV tuv = new Rect {
             pos  = se_pos,
             size = se_size,
-        }.as_uv(tex_se_data.size);
+        }.as_uv(se_data.size);
 
-        ptr_draw.AddImage(tex_se, suv.p0, suv.p1, tuv.p0, tuv.p1);
+        ptr_draw.AddImage(se, suv.p0, suv.p1, tuv.p0, tuv.p1);
     }
 
     /// <summary>
     ///     Displays the Fahrenheit logo.
     /// </summary>
-    public static void ui_logo_fh() {
+    private static void _ui_logo_fh() {
         if (!_tex_fh!    .try_use(out ImTextureRef logo, out FhTextureMetadata? data_logo)
         ||  !_tex_fh_sub!.try_use(out ImTextureRef sub,  out FhTextureMetadata? data_sub))
             return;
@@ -171,26 +166,26 @@ public sealed unsafe class FhBootUiModule : FhModule {
     }
 
     /// <summary>
-    ///     Render a full-screen fade as provided by <see cref="_transition"/>.
+    ///     Render a full-screen fade as provided by <see cref="_fade"/>.
     /// </summary>
-    private static void ui_fade(float delta_time) {
-        if (_transition.is_done) return;
+    private static void _ui_fade(float delta_time) {
+        if (_fade.is_done) return;
 
         ImDrawListPtr draw = ImGui.GetBackgroundDrawList();
-        draw.AddRectFilled(Vector2.Zero, FhApi.Gui.display_size, _transition.get_color());
+        draw.AddRectFilled(Vector2.Zero, FhApi.Gui.display_size, _fade.get_color());
 
-        _transition.tick(delta_time);
+        _fade.tick(delta_time);
     }
 
     /// <summary>
     ///     Advances the opening sequence.
     /// </summary>
-    private static void _seq_advance() {
+    private static void _ui_advance() {
         switch (++_stage) {
-            case BootUiStage.SE_OUT: _transition.restart(COLOR_TRANS, COLOR_BLACK, TIME_FADE,  _seq_advance); return;
-            case BootUiStage.FH_IN:  _transition.restart(COLOR_BLACK, COLOR_TRANS, TIME_FADE,  _seq_advance); return;
-            case BootUiStage.FH:     _transition.restart(COLOR_TRANS, COLOR_TRANS, TIME_STAGE, _seq_advance); return;
-            case BootUiStage.FH_OUT: _transition.restart(COLOR_TRANS, COLOR_BLACK, TIME_FADE,  _seq_advance); return;
+            case BootUiStage.SE_OUT: _fade.restart(COLOR_TRANS, COLOR_BLACK, T_FADE,  _ui_advance); return;
+            case BootUiStage.FH_IN:  _fade.restart(COLOR_BLACK, COLOR_TRANS, T_FADE,  _ui_advance); return;
+            case BootUiStage.FH:     _fade.restart(COLOR_TRANS, COLOR_TRANS, T_STAGE, _ui_advance); return;
+            case BootUiStage.FH_OUT: _fade.restart(COLOR_TRANS, COLOR_BLACK, T_FADE,  _ui_advance); return;
             case BootUiStage.END:    return;
         }
     }
@@ -211,10 +206,10 @@ public sealed unsafe class FhBootUiModule : FhModule {
         if (dt > 1F)
             return;
 
-        if      (_stage >= BootUiStage.FH_IN) ui_logo_fh();
-        else if (_stage >= BootUiStage.SE)    ui_logo_se();
+        if      (_stage >= BootUiStage.FH_IN) _ui_logo_fh();
+        else if (_stage >= BootUiStage.SE)    _ui_logo_se();
 
-        ui_fade(dt);
+        _ui_fade(dt);
     }
 
 }

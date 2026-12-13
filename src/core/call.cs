@@ -59,13 +59,13 @@ public static unsafe partial class FhCall {
     // Opening seq.
 
     [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
-    public delegate void d_FUN_002579d0_00677c0(byte* ptr_this);
-    public static FhCallHandle<d_FUN_002579d0_00677c0> PhyreScene_beginRenderOpeningScreen =>
+    public delegate void d_PhyreScene_beginRenderOpeningScreen(byte* ptr_this);
+    public static FhCallHandle<d_PhyreScene_beginRenderOpeningScreen> PhyreScene_beginRenderOpeningScreen =>
         new( new FhCallLocation(0x2579D0, 0x0677C0) );
 
     [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
-    public delegate byte d_FUN_00260400_00709f0(byte* ptr_this);
-    public static FhCallHandle<d_FUN_00260400_00709f0> PhyreScene_isOpeningScreenPlaying =>
+    public delegate byte d_PhyreScene_isOpeningScreenPlaying(byte* ptr_this);
+    public static FhCallHandle<d_PhyreScene_isOpeningScreenPlaying> PhyreScene_isOpeningScreenPlaying =>
         new( new FhCallLocation(0x260400, 0x0709F0) );
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]

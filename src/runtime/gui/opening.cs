@@ -107,59 +107,67 @@ public sealed unsafe class FhBootUiModule : FhModule {
     ///     Displays the Square Enix logo.
     /// </summary>
     public static void ui_logo_se() {
-        if (!_tex_se.try_use(out ImTextureRef tex_sqex, out FhTextureMetadata? tex_sqex_data))
+        if (!_tex_se.try_use(out ImTextureRef tex_se, out FhTextureMetadata? tex_se_data))
             return;
 
         ImGuiViewportPtr ptr_viewport = ImGui.GetMainViewport();
         ImDrawListPtr    ptr_draw     = ImGui.GetBackgroundDrawList();
 
-        Vector2 logo_sqex_pos         = new(676f, 719f);
-        Vector2 logo_sqex_size        = new(697f,  97f);
-        Vector2 logo_sqex_scaled_size = new(654f,  68f);
+        Vector2 se_pos         = new(676f, 719f);
+        Vector2 se_size        = new(697f,  97f);
+        Vector2 se_scaled_size = new(654f,  68f);
 
-        UV screen_uv = new Rect { pos = ptr_viewport.WorkSize / 2f }
-            .expand(logo_sqex_scaled_size, Alignment2D.CENTER)
+        UV suv = new Rect { pos = ptr_viewport.WorkSize / 2f }
+            .expand(se_scaled_size, Alignment2D.CENTER)
             .as_uv ();
 
-        UV tex_uv = new Rect {
-            pos  = logo_sqex_pos,
-            size = logo_sqex_size,
-        }.as_uv(tex_sqex_data.size);
+        UV tuv = new Rect {
+            pos  = se_pos,
+            size = se_size,
+        }.as_uv(tex_se_data.size);
 
-        ptr_draw.AddImage(
-            tex_sqex,
-            screen_uv.p0,
-            screen_uv.p1,
-            tex_uv.p0,
-            tex_uv.p1
-        );
+        ptr_draw.AddImage(tex_se, suv.p0, suv.p1, tuv.p0, tuv.p1);
     }
 
     /// <summary>
     ///     Displays the Fahrenheit logo.
     /// </summary>
     public static void ui_logo_fh() {
-        if (!_tex_fh!    .try_use(out ImTextureRef tex, out FhTextureMetadata? data)
-        ||  !_tex_fh_sub!.try_use(out ImTextureRef sub, out FhTextureMetadata? data_sub))
+        if (!_tex_fh!    .try_use(out ImTextureRef logo, out FhTextureMetadata? data_logo)
+        ||  !_tex_fh_sub!.try_use(out ImTextureRef sub,  out FhTextureMetadata? data_sub))
             return;
 
         ImGuiViewportPtr ptr_viewport = ImGui.GetMainViewport();
         ImDrawListPtr    ptr_draw     = ImGui.GetBackgroundDrawList();
 
         Vector2 logo_size = new(ptr_viewport.WorkSize.Y * 0.6F);
+        Vector2 logo_pos  = ptr_viewport.GetCenter();
 
-        UV tex_uv    = new(Vector2.Zero, Vector2.One);
-        UV screen_uv = new Rect { pos = ptr_viewport.GetCenter() }
+        logo_pos.Y -= (0.1F * ptr_viewport.WorkSize.Y);
+
+        // In X-2 only, a slight rightward shift is required for logo only.
+        if (FhGlobal.game_id is not FhGameId.FFX) {
+            logo_pos.X += (0.1F * logo_size.X);
+        }
+
+        UV tuv_logo = new(Vector2.Zero, Vector2.One);
+        UV suv_logo = new Rect { pos = logo_pos }
             .expand(logo_size, Alignment2D.CENTER)
             .as_uv ();
 
-        ptr_draw.AddImage(
-            tex,
-            screen_uv.p0,
-            screen_uv.p1,
-            tex_uv.p0,
-            tex_uv.p1
-        );
+        if (FhGlobal.game_id is not FhGameId.FFX) {
+            logo_pos.X = ptr_viewport.GetCenter().X;
+        }
+
+        UV tuv_sub = new(Vector2.Zero, Vector2.One);
+        UV suv_sub = new Rect { pos = logo_pos with { Y = logo_pos.Y + logo_size.Y / 2 } }
+            .expand(data_sub.size, Alignment2D.CENTER)
+            .as_uv ();
+
+        uint col_logo = FhGlobal.game_id is FhGameId.FFX ? 0xD0FF_FFFF : 0xFFFF_FFFF;
+
+        ptr_draw.AddImage(logo, suv_logo.p0, suv_logo.p1, tuv_logo.p0, tuv_logo.p1, col_logo);
+        ptr_draw.AddImage(sub,  suv_sub .p0, suv_sub .p1, tuv_sub .p0, tuv_sub .p1);
     }
 
     /// <summary>

@@ -3,8 +3,6 @@
 // This file is part of Fahrenheit, © 2023-2026 The Fahrenheit contributors.
 // It is licensed to you under the GNU Lesser General Public License, version 3.0 or later. See COPYING, COPYING.LESSER.
 
-using Timer = Fahrenheit.Gui.Timer;
-
 namespace Fahrenheit.Runtime.Gui;
 
 /// <summary>
@@ -14,11 +12,20 @@ namespace Fahrenheit.Runtime.Gui;
 public sealed unsafe class FhBootUiModule : FhModule {
 
     private enum BootUiStage {
-        END   = 0,
-        SE    = 1,
-        FH    = 2,
-        ERROR = 3,
+        ERROR  = 0,
+        SE     = 1,
+        SE_OUT = 2,
+        FH_IN  = 3,
+        FH     = 4,
+        FH_OUT = 5,
+        END    = 6,
     }
+
+    private const uint COLOR_BLACK = 0xFF00_0000;
+    private const uint COLOR_TRANS = 0x0000_0000;
+
+    private const float TIME_FADE  = 0.5F;
+    private const float TIME_STAGE = 4F;
 
     // Textures
     private static readonly FhTexture  _tex_se = new("/FFX_Data/GameData/PS3Data/map/titl/titl02/2d/tex/D3D11/0_0_512_448_0.dds.phyre", FhTextureType.GAME_PHYRE_2D);
@@ -26,12 +33,8 @@ public sealed unsafe class FhBootUiModule : FhModule {
     private static          FhTexture? _tex_fh_sub;
 
     // Transition state
-    private static          bool       _transition_active = false;
-    private static readonly FadeHelper _transition        = new(0, 0, 0.5F);
-
-    // Internal timing
-    private static readonly Timer       _stage_time = new(4F);
-    private static          BootUiStage _stage      = BootUiStage.END;
+    private static readonly FadeHelper  _transition = new(COLOR_TRANS, COLOR_TRANS, TIME_STAGE, _seq_advance);
+    private static          BootUiStage _stage      = BootUiStage.ERROR;
 
     public FhBootUiModule() { }
 
@@ -54,9 +57,6 @@ public sealed unsafe class FhBootUiModule : FhModule {
     /// </summary>
     [UnmanagedCallConv(CallConvs = [ typeof(CallConvThiscall) ] )]
     private void h_open_begin(byte* ptr_this) {
-        PApplication* ptr_pa = FhCall.Phyre_PFramework_PApplication_GetApplication.fnptr!();
-        FhCall.Phyre_PRendering_PRendererBase_setClearColor.fnptr!((byte*) ptr_pa + 0x124, 0, 0, 0, 1);
-
         bool success = FhApi.Resources.load_texture(_tex_se)
                     && FhApi.Resources.load_texture(_tex_fh!)
                     && FhApi.Resources.load_texture(_tex_fh_sub!);
@@ -65,10 +65,11 @@ public sealed unsafe class FhBootUiModule : FhModule {
             _logger.Warning("Failed to load opening sequence textures. Aborting.");
 
             FhCall.PhyreScene_beginRenderOpeningScreen.chain_from(h_open_begin).fnptr!(ptr_this);
-            _stage = BootUiStage.ERROR;
-
             return;
         }
+
+        PApplication* ptr_pa = FhCall.Phyre_PFramework_PApplication_GetApplication.fnptr!();
+        FhCall.Phyre_PRendering_PRendererBase_setClearColor.fnptr!((byte*) ptr_pa + 0x124, 0, 0, 0, 1);
 
         /* [fkelava 06/11/26 17:09]
          * There is no opening screen Iggy UI anymore. We have to force the corresponding
@@ -173,8 +174,21 @@ public sealed unsafe class FhBootUiModule : FhModule {
         _transition.tick(delta_time);
     }
 
+    /// <summary>
+    ///     Advances the opening sequence.
+    /// </summary>
+    private static void _seq_advance() {
+        switch (++_stage) {
+            case BootUiStage.SE_OUT: _transition.restart(COLOR_TRANS, COLOR_BLACK, TIME_FADE,  _seq_advance); return;
+            case BootUiStage.FH_IN:  _transition.restart(COLOR_BLACK, COLOR_TRANS, TIME_FADE,  _seq_advance); return;
+            case BootUiStage.FH:     _transition.restart(COLOR_TRANS, COLOR_TRANS, TIME_STAGE, _seq_advance); return;
+            case BootUiStage.FH_OUT: _transition.restart(COLOR_TRANS, COLOR_BLACK, TIME_FADE,  _seq_advance); return;
+            case BootUiStage.END:    return;
+        }
+    }
+
     public override void render_imgui() {
-        if (_stage == BootUiStage.END)
+        if (_stage is BootUiStage.ERROR or BootUiStage.END)
             return;
 
         ImGuiIOPtr io = ImGui.GetIO();
@@ -189,33 +203,10 @@ public sealed unsafe class FhBootUiModule : FhModule {
         if (dt > 1F)
             return;
 
-        BootUiStage stage_next = _stage switch {
-            BootUiStage.SE => BootUiStage.FH,
-            BootUiStage.FH => BootUiStage.END,
-            _              => throw new UnreachableException()
-        };
+        if      (_stage >= BootUiStage.FH_IN) ui_logo_fh();
+        else if (_stage >= BootUiStage.SE)    ui_logo_se();
 
-        if      (_stage == BootUiStage.SE) ui_logo_se();
-        else if (_stage == BootUiStage.FH) ui_logo_fh();
-
-        if (!_stage_time.tick(dt))
-            return;
-
-        if (!_transition_active) {
-            _transition_active = true;
-            _transition.restart(0x0000_0000, 0xFF00_0000, 0.5F, () => {
-                _stage = stage_next;
-                _transition.restart(0xFF00_0000, 0x0000_0000);
-            });
-        }
-
-        if (!_transition.is_done && _stage is not BootUiStage.END) {
-            ui_fade(dt);
-            return;
-        }
-
-        _stage_time.restart();
-        _transition_active = false;
+        ui_fade(dt);
     }
 
 }

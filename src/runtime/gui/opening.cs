@@ -23,6 +23,7 @@ public sealed unsafe class FhBootUiModule : FhModule {
     // Textures
     private static readonly FhTexture  _tex_se = new("/FFX_Data/GameData/PS3Data/map/titl/titl02/2d/tex/D3D11/0_0_512_448_0.dds.phyre", FhTextureType.GAME_PHYRE_2D);
     private static          FhTexture? _tex_fh;
+    private static          FhTexture? _tex_fh_sub;
 
     // Transition state
     private static          bool       _transition_active = false;
@@ -38,7 +39,11 @@ public sealed unsafe class FhBootUiModule : FhModule {
         string path_x  = Path.Join(mod_context.Paths.ResourcesDir.FullName, "fh_x_boot_512.png");
         string path_x2 = Path.Join(mod_context.Paths.ResourcesDir.FullName, "fh_x2_boot_512.png");
 
-        _tex_fh = new(FhUtil.select(path_x, path_x2, path_x2), FhTextureType.DISK);
+        string path_s  = Path.Join(mod_context.Paths.ResourcesDir.FullName, "fh_x_text.png");
+        string path_s2 = Path.Join(mod_context.Paths.ResourcesDir.FullName, "fh_x2_text.png");
+
+        _tex_fh     = new(FhUtil.select(path_x, path_x2, path_x2), FhTextureType.DISK);
+        _tex_fh_sub = new(FhUtil.select(path_s, path_s2, path_s2), FhTextureType.DISK);
 
         return FhCall.PhyreScene_beginRenderOpeningScreen.hook(this, h_open_begin)
             && FhCall.PhyreScene_isOpeningScreenPlaying  .hook(this, h_open_active);
@@ -52,7 +57,9 @@ public sealed unsafe class FhBootUiModule : FhModule {
         PApplication* ptr_pa = FhCall.Phyre_PFramework_PApplication_GetApplication.fnptr!();
         FhCall.Phyre_PRendering_PRendererBase_setClearColor.fnptr!((byte*) ptr_pa + 0x124, 0, 0, 0, 1);
 
-        bool success = FhApi.Resources.load_texture(_tex_se) && FhApi.Resources.load_texture(_tex_fh!);
+        bool success = FhApi.Resources.load_texture(_tex_se)
+                    && FhApi.Resources.load_texture(_tex_fh!)
+                    && FhApi.Resources.load_texture(_tex_fh_sub!);
 
         if (!success) {
             _logger.Warning("Failed to load opening sequence textures. Aborting.");
@@ -82,7 +89,10 @@ public sealed unsafe class FhBootUiModule : FhModule {
         }
 
         if (_stage == BootUiStage.END) {
-            if (!FhApi.Resources.unload_texture(_tex_se) || !FhApi.Resources.unload_texture(_tex_fh!)) {
+            if (   !FhApi.Resources.unload_texture(_tex_se)
+                || !FhApi.Resources.unload_texture(_tex_fh!)
+                || !FhApi.Resources.unload_texture(_tex_fh_sub!)
+            ) {
                 _logger.Warning("Failed to unload opening sequence textures.");
             }
 
@@ -128,20 +138,19 @@ public sealed unsafe class FhBootUiModule : FhModule {
     ///     Displays the Fahrenheit logo.
     /// </summary>
     public static void ui_logo_fh() {
-        if (!_tex_fh!.try_use(out ImTextureRef tex, out FhTextureMetadata? data))
+        if (!_tex_fh!    .try_use(out ImTextureRef tex, out FhTextureMetadata? data)
+        ||  !_tex_fh_sub!.try_use(out ImTextureRef sub, out FhTextureMetadata? data_sub))
             return;
 
         ImGuiViewportPtr ptr_viewport = ImGui.GetMainViewport();
         ImDrawListPtr    ptr_draw     = ImGui.GetBackgroundDrawList();
 
-        UV screen_uv = new Rect { pos = ptr_viewport.WorkSize / 2f }
-            .expand(data.size, Alignment2D.CENTER)
-            .as_uv ();
+        Vector2 logo_size = new(ptr_viewport.WorkSize.Y * 0.6F);
 
-        UV tex_uv = new Rect {
-            pos  = Vector2.Zero,
-            size = data.size,
-        }.as_uv(data.size, false);
+        UV tex_uv    = new(Vector2.Zero, Vector2.One);
+        UV screen_uv = new Rect { pos = ptr_viewport.GetCenter() }
+            .expand(logo_size, Alignment2D.CENTER)
+            .as_uv ();
 
         ptr_draw.AddImage(
             tex,
@@ -155,7 +164,7 @@ public sealed unsafe class FhBootUiModule : FhModule {
     /// <summary>
     ///     Render a full-screen fade as provided by <see cref="_transition"/>.
     /// </summary>
-    private static  void ui_fade(float delta_time) {
+    private static void ui_fade(float delta_time) {
         if (_transition.is_done) return;
 
         ImDrawListPtr draw = ImGui.GetBackgroundDrawList();

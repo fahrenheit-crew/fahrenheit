@@ -13,16 +13,17 @@ public sealed unsafe class FhBootUiModule : FhModule {
 
     private enum BootUiStage {
         ERROR  = 0,
-        SE     = 1,
-        SE_OUT = 2,
-        FH_IN  = 3,
-        FH     = 4,
-        FH_OUT = 5,
-        END    = 6,
+        SE_IN  = 1,
+        SE     = 2,
+        SE_OUT = 3,
+        FH_IN  = 4,
+        FH     = 5,
+        FH_OUT = 6,
+        END    = 7,
     }
 
-    private const uint COLOR_BLACK = 0xFF00_0000;
-    private const uint COLOR_TRANS = 0x0000_0000;
+    private const uint COLOR_BLACK = 0xFF000000;
+    private const uint COLOR_TRANS = 0x00000000;
 
     private const float T_FADE  = 0.5F;
     private const float T_STAGE = 4F;
@@ -33,7 +34,7 @@ public sealed unsafe class FhBootUiModule : FhModule {
     private static          FhTexture? _tex_fh_sub;
 
     // Transition state
-    private static readonly FadeHelper  _fade  = new(COLOR_TRANS, COLOR_TRANS, T_STAGE, _ui_advance);
+    private static readonly FadeHelper  _fade  = new(COLOR_BLACK, COLOR_TRANS, T_FADE, _ui_advance);
     private static          BootUiStage _stage = BootUiStage.ERROR;
 
     public FhBootUiModule() { }
@@ -74,7 +75,7 @@ public sealed unsafe class FhBootUiModule : FhModule {
          */
 
         *(uint*) (ptr_this + FhUtil.select(0x10DC8, 0xFFF0, 0xFFF0)) = 0;
-        _stage = BootUiStage.SE;
+        _ui_advance();
     }
 
     /// <summary>
@@ -140,18 +141,14 @@ public sealed unsafe class FhBootUiModule : FhModule {
 
         logo_pos.Y -= (0.1F * ptr_viewport.WorkSize.Y);
 
-        // In X-2 only, a slight rightward shift is required for logo only.
-        if (FhGlobal.game_id is not FhGameId.FFX) {
-            logo_pos.X += (0.1F * logo_size.X);
-        }
-
         UV tuv_logo = new(Vector2.Zero, Vector2.One);
         UV suv_logo = new Rect { pos = logo_pos }
             .expand(logo_size, Alignment2D.CENTER)
             .as_uv ();
 
         if (FhGlobal.game_id is not FhGameId.FFX) {
-            logo_pos.X = ptr_viewport.GetCenter().X;
+            Vector2 offset = new() { X = 0.1f * logo_size.X };
+            suv_logo       = suv_logo.move(offset);
         }
 
         UV tuv_sub = new(Vector2.Zero, Vector2.One);
@@ -159,7 +156,9 @@ public sealed unsafe class FhBootUiModule : FhModule {
             .expand(data_sub.size, Alignment2D.CENTER)
             .as_uv ();
 
-        uint col_logo = FhGlobal.game_id is FhGameId.FFX ? 0xD0FF_FFFF : 0xFFFF_FFFF;
+        uint col_logo = FhGlobal.game_id is FhGameId.FFX
+            ? 0xD0FFFFFF
+            : 0xFFFFFFFF;
 
         ptr_draw.AddImage(logo, suv_logo.p0, suv_logo.p1, tuv_logo.p0, tuv_logo.p1, col_logo);
         ptr_draw.AddImage(sub,  suv_sub .p0, suv_sub .p1, tuv_sub .p0, tuv_sub .p1);
@@ -182,6 +181,8 @@ public sealed unsafe class FhBootUiModule : FhModule {
     /// </summary>
     private static void _ui_advance() {
         switch (++_stage) {
+            case BootUiStage.SE_IN:  _fade.restart(COLOR_BLACK, COLOR_TRANS, T_FADE,  _ui_advance); return;
+            case BootUiStage.SE:     _fade.restart(COLOR_TRANS, COLOR_TRANS, T_STAGE, _ui_advance); return;
             case BootUiStage.SE_OUT: _fade.restart(COLOR_TRANS, COLOR_BLACK, T_FADE,  _ui_advance); return;
             case BootUiStage.FH_IN:  _fade.restart(COLOR_BLACK, COLOR_TRANS, T_FADE,  _ui_advance); return;
             case BootUiStage.FH:     _fade.restart(COLOR_TRANS, COLOR_TRANS, T_STAGE, _ui_advance); return;
@@ -207,7 +208,7 @@ public sealed unsafe class FhBootUiModule : FhModule {
             return;
 
         if      (_stage >= BootUiStage.FH_IN) _ui_logo_fh();
-        else if (_stage >= BootUiStage.SE)    _ui_logo_se();
+        else if (_stage >= BootUiStage.SE_IN) _ui_logo_se();
 
         _ui_fade(dt);
     }

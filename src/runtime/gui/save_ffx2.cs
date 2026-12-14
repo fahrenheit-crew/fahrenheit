@@ -73,7 +73,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
         UV screen_uv = new Rect {
             pos  = new(   0f,    0f),
             size = new(1920f, 1080f),
-        }.scale_to_aspect(aspect_helper).as_uv();
+        }.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
 
         // Draws a scissor over the screen to prevent the mahojin glyph drawing out of bounds
         draw.PushClipRect(screen_uv.p0, screen_uv.p1, false);
@@ -99,7 +99,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
         ];
 
         foreach (Rect rect in menuback_rects) {
-            UV suv = rect.scale_to_aspect(aspect_helper).as_uv();
+            UV suv = rect.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
             draw.AddImage(menuback, suv.p0, suv.p1, menuback_tuv.p0, menuback_tuv.p1);
         }
 
@@ -111,7 +111,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
         UV mahojin_suv = new Rect {
             pos  = new( 374f,  -57f),
             size = new(1225f, 1224f),
-        }.scale_to_aspect(aspect_helper).as_uv();
+        }.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
 
         // Background glyph
         draw.AddImage(
@@ -164,7 +164,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
         Rect bg_screen = new Rect {
             pos  = new(   0f, 100f),
             size = new(1920f,  49f),
-        }.scale_to_aspect(aspect_helper);
+        }.scale_to_aspect(FhApi.Gui.aspect_helper);
 
         UV bg_suv = bg_screen.as_uv();
 
@@ -183,7 +183,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
         UV accent_suv = new Rect {
             pos  = new(   0f, 138f),
             size = new(1920f,   3f),
-        }.scale_to_aspect(aspect_helper).as_uv();
+        }.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
 
         draw.AddRectFilledMultiColor(
             accent_suv.p0,
@@ -202,7 +202,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
         UV title_suv = new Rect {
             pos  = new(151f, 94f),
             size = new( 78f, 32f),
-        }.scale_to_aspect(aspect_helper).as_uv();
+        }.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
 
         draw.AddImage(
             freetex,
@@ -264,13 +264,13 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
 
         Vector2 saves_text_size = FhApi.Gui.draw_text(
             draw,
-            text_pos * aspect_scale + aspect_helper.pos,
+            text_pos * aspect_scale + FhApi.Gui.aspect_helper.pos,
             save_text,
             config
         );
 
         if (set.has_autosave) {
-            Vector2 autosave_pos = text_pos * aspect_scale + aspect_helper.pos;
+            Vector2 autosave_pos = text_pos * aspect_scale + FhApi.Gui.aspect_helper.pos;
             autosave_pos.X -= saves_text_size.X;
 
             string autosave_text = localize("save_count.autosave");
@@ -287,7 +287,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
 
         FhApi.Gui.draw_text(
             draw,
-            second_line_pos * aspect_scale + aspect_helper.pos,
+            second_line_pos * aspect_scale + FhApi.Gui.aspect_helper.pos,
             set.name,
             config
         );
@@ -301,7 +301,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
         Rect bg_screen = new Rect {
             pos  = new(735f, 28f),
             size = new(450f, 60f),
-        }.scale_to_aspect(aspect_helper);
+        }.scale_to_aspect(FhApi.Gui.aspect_helper);
 
         UV bg_suv = bg_screen.as_uv();
 
@@ -400,7 +400,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
 
         FhApi.Gui.draw_x2_plate(
             draw,
-            header_bounds.scale_to_aspect(aspect_helper),
+            header_bounds.scale_to_aspect(FhApi.Gui.aspect_helper),
             2,
             plate_config with {
                 color        = 0xFFAEBEC3,
@@ -412,7 +412,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
         Vector2 text_pos = header_bounds.left;
         text_pos.X += 30f;
         text_pos.Y -=  2f;
-        text_pos = text_pos * aspect_scale + aspect_helper.pos;
+        text_pos = text_pos * aspect_scale + FhApi.Gui.aspect_helper.pos;
 
         string text = localize("set_list.list_title");
 
@@ -456,14 +456,14 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
         Vector2 name_pos = plate_bounds.left;
         name_pos.X += 30f;
         name_pos.Y -=  1f;
-        name_pos = name_pos * aspect_scale + aspect_helper.pos;
+        name_pos = name_pos * aspect_scale + FhApi.Gui.aspect_helper.pos;
 
         Vector2 save_count_pos = plate_bounds.right;
         save_count_pos.X -= 40f;
         save_count_pos.Y -=  1f;
-        save_count_pos = save_count_pos * aspect_scale + aspect_helper.pos;
+        save_count_pos = save_count_pos * aspect_scale + FhApi.Gui.aspect_helper.pos;
 
-        plate_bounds = plate_bounds.scale_to_aspect(aspect_helper);
+        plate_bounds = plate_bounds.scale_to_aspect(FhApi.Gui.aspect_helper);
 
         // Drawing time
         ImDrawListPtr draw = ImGui.GetBackgroundDrawList();
@@ -631,7 +631,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
         save_outer_bounds.pos.Y += (save_outer_bounds.size.Y + save_gap) * local_idx;
 
         // We set the hovered state early to potentially use it later.
-        if (!popup_shown && mouse_hovered(save_outer_bounds.scale_to_aspect(aspect_helper))) {
+        if (!popup_shown && mouse_hovered(save_outer_bounds.scale_to_aspect(FhApi.Gui.aspect_helper))) {
             if (focus != UiFocus.LIST || scrollable_saves.hovered != global_idx) {
                 FhApi.Audio.play_sound(SOUND_ID_ACTION, ACTION_VOLUME);
             }
@@ -699,9 +699,9 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
             size = new( 87f, uv_y_start - uv_y_end),
         }.as_uv(plate_meta.size);
 
-        UV header_suv = header_outer_bounds.scale_to_aspect(aspect_helper).as_uv();
-        UV info_suv   = info_outer_bounds  .scale_to_aspect(aspect_helper).as_uv();
-        UV map_suv    = map_outer_bounds   .scale_to_aspect(aspect_helper).as_uv();
+        UV header_suv = header_outer_bounds.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
+        UV info_suv   = info_outer_bounds  .scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
+        UV map_suv    = map_outer_bounds   .scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
 
         // Shadows behind saves
         Vector2 shadow_offset = 10f * aspect_scale;
@@ -765,7 +765,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
 
         FhApi.Gui.draw_x2_plate_edges(
             draw,
-            header_outer_bounds.scale_to_aspect(aspect_helper),
+            header_outer_bounds.scale_to_aspect(FhApi.Gui.aspect_helper),
             border_width * aspect_scale.Y,
             highlight,
             shadow
@@ -773,7 +773,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
 
         FhApi.Gui.draw_x2_plate_edges(
             draw,
-            info_outer_bounds.scale_to_aspect(aspect_helper),
+            info_outer_bounds.scale_to_aspect(FhApi.Gui.aspect_helper),
             border_width * aspect_scale.Y,
             highlight,
             shadow
@@ -781,7 +781,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
 
         FhApi.Gui.draw_x2_plate_edges(
             draw,
-            map_outer_bounds.scale_to_aspect(aspect_helper),
+            map_outer_bounds.scale_to_aspect(FhApi.Gui.aspect_helper),
             border_width * aspect_scale.Y,
             highlight,
             shadow
@@ -823,13 +823,13 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
         if (focus == UiFocus.LIST && scrollable_saves.hovered == global_idx) {
             FhApi.Gui.draw_x2_cursor(
                 draw,
-                info_outer_bounds.scale_to_aspect(aspect_helper).left,
+                info_outer_bounds.scale_to_aspect(FhApi.Gui.aspect_helper).left,
                 cursor_config
             );
         }
 
         // Handle input
-        if (!popup_shown && mouse_clicked(save_outer_bounds.scale_to_aspect(aspect_helper))) {
+        if (!popup_shown && mouse_clicked(save_outer_bounds.scale_to_aspect(FhApi.Gui.aspect_helper))) {
             FhApi.Audio.play_sound(SOUND_ID_ACTION, ACTION_VOLUME);
             open_confirmation_popup(save.slot);
         }
@@ -883,7 +883,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
                 size = new(318f, 174f),
             }.as_uv(map_icon_meta.size, false);
 
-            UV suv = icon_bounds.scale_to_aspect(aspect_helper).as_uv();
+            UV suv = icon_bounds.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
 
             draw.AddImage(map_icon, suv.p0, suv.p1, tuv.p0, tuv.p1);
         }
@@ -902,7 +902,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
 
         Vector2 text_size = FhApi.Gui.draw_text(
             draw,
-            header_text_pos_l * aspect_scale + aspect_helper.pos,
+            header_text_pos_l * aspect_scale + FhApi.Gui.aspect_helper.pos,
             slot_text,
             text_config with {
                 align = Alignment2D.LEFT,
@@ -922,7 +922,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
         if (location_id != 0) {
             header_text_pos_l.X -= 1f;
             header_text_pos_l.Y -= 2f;
-            header_text_pos_l = header_text_pos_l * aspect_scale + aspect_helper.pos;
+            header_text_pos_l = header_text_pos_l * aspect_scale + FhApi.Gui.aspect_helper.pos;
             header_text_pos_l.X += text_size.X + text_margin * aspect_scale.X;
 
             // If the slot text is "Autosave", increase the margin
@@ -944,7 +944,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
 
         FhApi.Gui.draw_text(
             draw,
-            header_text_pos_r * aspect_scale + aspect_helper.pos,
+            header_text_pos_r * aspect_scale + FhApi.Gui.aspect_helper.pos,
             create_time,
             text_config with { align = Alignment2D.RIGHT }
         );
@@ -980,7 +980,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
             size = face_size,
         };
 
-        UV suv = face_bounds.scale_to_aspect(aspect_helper).as_uv();
+        UV suv = face_bounds.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
         UV tuv;
 
         Vector2 face_screen_offset = new Vector2(face_size.X + face_gap, 0f) * aspect_scale;
@@ -1061,7 +1061,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
             size = face_size,
         };
 
-        UV suv = face_bounds.scale_to_aspect(aspect_helper).as_uv();
+        UV suv = face_bounds.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
 
         Vector2 face_screen_offset = new Vector2(face_size.X + face_gap, 0f) * aspect_scale;
 
@@ -1110,7 +1110,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
             size = face_size,
         };
 
-        UV suv = face_bounds.scale_to_aspect(aspect_helper).as_uv();
+        UV suv = face_bounds.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
 
         Vector2 face_screen_offset = new Vector2(-face_gap, 0f) * aspect_scale;
 
@@ -1169,14 +1169,14 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
 
         FhApi.Gui.draw_text(
             draw,
-            pos_name * aspect_scale + aspect_helper.pos,
+            pos_name * aspect_scale + FhApi.Gui.aspect_helper.pos,
             save.player_name,
             text_config with { align = Alignment2D.LEFT }
         );
 
         FhApi.Gui.draw_text(
             draw,
-            pos_playtime * aspect_scale + aspect_helper.pos,
+            pos_playtime * aspect_scale + FhApi.Gui.aspect_helper.pos,
             save.play_time,
             text_config with { align = Alignment2D.LEFT }
         );
@@ -1223,28 +1223,28 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
 
         FhApi.Gui.draw_text(
             draw,
-            pos_name * aspect_scale + aspect_helper.pos,
+            pos_name * aspect_scale + FhApi.Gui.aspect_helper.pos,
             save.player_name,
             text_config with { align = Alignment2D.LEFT }
         );
 
         FhApi.Gui.draw_text(
             draw,
-            pos_chapter * aspect_scale + aspect_helper.pos,
+            pos_chapter * aspect_scale + FhApi.Gui.aspect_helper.pos,
             save.chapter,
             text_config with { align = Alignment2D.LEFT }
         );
 
         FhApi.Gui.draw_text(
             draw,
-            pos_completion * aspect_scale + aspect_helper.pos,
+            pos_completion * aspect_scale + FhApi.Gui.aspect_helper.pos,
             completion,
             text_config with { align = Alignment2D.RIGHT }
         );
 
         FhApi.Gui.draw_text(
             draw,
-            pos_playtime * aspect_scale + aspect_helper.pos,
+            pos_playtime * aspect_scale + FhApi.Gui.aspect_helper.pos,
             save.play_time,
             text_config with { align = Alignment2D.RIGHT }
         );
@@ -1275,19 +1275,19 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
 
         FhApi.Gui.draw_text(
             draw,
-            pos_name * aspect_scale + aspect_helper.pos,
+            pos_name * aspect_scale + FhApi.Gui.aspect_helper.pos,
             save.player_name,
             text_config with { align = Alignment2D.LEFT }
         );
 
         Vector2 job_text_size = FhApi.Gui.draw_text(
             draw,
-            pos_job * aspect_scale + aspect_helper.pos,
+            pos_job * aspect_scale + FhApi.Gui.aspect_helper.pos,
             save.lm_job,
             text_config with { align = Alignment2D.LEFT }
         );
 
-        Vector2 pos_level = pos_job * aspect_scale + aspect_helper.pos;
+        Vector2 pos_level = pos_job * aspect_scale + FhApi.Gui.aspect_helper.pos;
         pos_level.X += job_text_size.X + level_offset * aspect_scale.X;
 
         FhApi.Gui.draw_text(
@@ -1299,7 +1299,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
 
         FhApi.Gui.draw_text(
             draw,
-            pos_playtime * aspect_scale + aspect_helper.pos,
+            pos_playtime * aspect_scale + FhApi.Gui.aspect_helper.pos,
             save.play_time,
             text_config with { align = Alignment2D.RIGHT }
         );
@@ -1318,7 +1318,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
 
         FhApi.Gui.draw_text(
             draw,
-            text_pos * aspect_scale + aspect_helper.pos,
+            text_pos * aspect_scale + FhApi.Gui.aspect_helper.pos,
             text,
             text_config with { align = Alignment2D.LEFT }
         );
@@ -1331,7 +1331,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
 
         FhApi.Gui.draw_rectangle_gradient(
             draw,
-            icon_bounds.scale_to_aspect(aspect_helper),
+            icon_bounds.scale_to_aspect(FhApi.Gui.aspect_helper),
             GradientDirection.DOWN,
             icon_steps
         );
@@ -1345,7 +1345,7 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
             pos = icon_bounds.center,
         }
             .expand(new(45f, 47f), Alignment2D.CENTER)
-            .scale_to_aspect(aspect_helper)
+            .scale_to_aspect(FhApi.Gui.aspect_helper)
             .as_uv();
 
         draw.AddImage(

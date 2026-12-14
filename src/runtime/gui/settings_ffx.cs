@@ -74,7 +74,7 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
         UV screen_uv = new Rect {
             pos  = new(   0f,    0f),
             size = new(1920f, 1080f),
-        }.scale_to_aspect(aspect_helper).as_uv();
+        }.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
 
         draw.AddImage(bg, screen_uv.p0, screen_uv.p1, tex_uv.p0, tex_uv.p1);
     }
@@ -94,7 +94,7 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
         Rect bg_screen = new Rect {
             pos  = new( 151f, 80f),
             size = new(1618f, 70f),
-        }.scale_to_aspect(aspect_helper);
+        }.scale_to_aspect(FhApi.Gui.aspect_helper);
 
         UV bg_suv = bg_screen.as_uv();
 
@@ -148,7 +148,7 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
         Rect plate_screen = new Rect {
             pos  = new(32f, 182f + plate_screen_dy * local_index),
             size = plate_screen_size,
-        }.scale_to_aspect(aspect_helper);
+        }.scale_to_aspect(FhApi.Gui.aspect_helper);
 
         UV plate_suv = plate_screen.as_uv();
 
@@ -232,7 +232,7 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
         Rect plate_screen = new Rect {
             pos  = new(92f, 182f + plate_screen_dy * local_index),
             size = plate_screen_size,
-        }.scale_to_aspect(aspect_helper);
+        }.scale_to_aspect(FhApi.Gui.aspect_helper);
 
         UV plate_suv = plate_screen.as_uv();
 
@@ -359,8 +359,8 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
         if (bounds.bottom.Y >= outer_bounds.top.Y) {
             ImDrawListPtr draw = ImGui.GetBackgroundDrawList();
 
-            Rect scaled_bounds       = bounds      .scale_to_aspect(aspect_helper);
-            Rect scaled_outer_bounds = outer_bounds.scale_to_aspect(aspect_helper);
+            Rect scaled_bounds       = bounds      .scale_to_aspect(FhApi.Gui.aspect_helper);
+            Rect scaled_outer_bounds = outer_bounds.scale_to_aspect(FhApi.Gui.aspect_helper);
 
             draw.PushClipRect(scaled_bounds      .top_left, scaled_bounds      .bottom_right);
             draw.PushClipRect(scaled_outer_bounds.top_left, scaled_outer_bounds.bottom_right);

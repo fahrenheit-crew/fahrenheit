@@ -215,6 +215,9 @@ public unsafe sealed class FhImguiModule : FhModule, IFhPlatformUser {
             _ptr_rtv = null;
         }
 
+        // TODO: Strongly re-evaluate. Events should be usable by internal components.
+        FhApi.Gui.calc_aspect_helper();
+
         Interlocked.CompareExchange(ref _rtv_generated, 0, 1);
         return FhCall.DXGI_IDXGISwapChain_ResizeBuffers(_ptr_swapchain).
             chain_from(h_resize_buffers).fnptr!(pSwapChain, BufferCount, Width, Height, NewFormat, SwapChainFlags);

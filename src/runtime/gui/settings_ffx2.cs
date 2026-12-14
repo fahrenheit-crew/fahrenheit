@@ -100,7 +100,7 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
         UV screen_uv = new Rect {
             pos  = new(   0f,    0f),
             size = new(1920f, 1080f),
-        }.scale_to_aspect(aspect_helper).as_uv();
+        }.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
 
         // Draws a scissor over the screen to prevent the mahojin glyph drawing out of bounds
         draw.PushClipRect(screen_uv.p0, screen_uv.p1, false);
@@ -124,7 +124,7 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
         ];
 
         foreach (Rect rect in menuback_rects) {
-            UV suv = rect.scale_to_aspect(aspect_helper).as_uv();
+            UV suv = rect.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
             draw.AddImage(menuback, suv.p0, suv.p1, menuback_tuv.p0, menuback_tuv.p1);
         }
 
@@ -155,7 +155,7 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
         UV mahojin_suv = new Rect {
             pos  = new(-335f, -422f),
             size = new(1277f, 1279f),
-        }.scale_to_aspect(aspect_helper).as_uv();
+        }.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
 
         // Background glyph (top left)
         draw.AddImage(
@@ -175,7 +175,7 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
         UV bk_blue_suv = new Rect {
             pos  = new(1537f,  -2f),
             size = new( 383f, 503f),
-        }.scale_to_aspect(aspect_helper).as_uv();
+        }.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
 
         // Background glyph (top right)
         draw.AddImage(
@@ -204,7 +204,7 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
         Rect bg_screen = new Rect {
             pos  = new(   0f, 85f),
             size = new(1920f, 47f),
-        }.scale_to_aspect(aspect_helper);
+        }.scale_to_aspect(FhApi.Gui.aspect_helper);
 
         UV bg_suv = bg_screen.as_uv();
 
@@ -223,7 +223,7 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
         UV accent_suv = new Rect {
             pos  = new(   0f, 124f),
             size = new(1920f,   3f),
-        }.scale_to_aspect(aspect_helper).as_uv();
+        }.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
 
         draw.AddRectFilledMultiColor(
             accent_suv.p0,
@@ -242,7 +242,7 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
         UV title_suv = new Rect {
             pos  = new(147f, 81f),
             size = new( 60f, 23f),
-        }.scale_to_aspect(aspect_helper).as_uv();
+        }.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
 
         draw.AddImage(
             freetex,
@@ -286,7 +286,7 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
         Rect plate_screen = new Rect {
             pos  = new(35f, 174f + plate_screen_dy * local_index),
             size = plate_screen_size,
-        }.scale_to_aspect(aspect_helper);
+        }.scale_to_aspect(FhApi.Gui.aspect_helper);
 
         ImDrawListPtr draw = ImGui.GetBackgroundDrawList();
 
@@ -362,7 +362,7 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
         Rect plate_screen = new Rect {
             pos  = new(95f, 179f + plate_screen_dy * local_index),
             size = plate_screen_size,
-        }.scale_to_aspect(aspect_helper);
+        }.scale_to_aspect(FhApi.Gui.aspect_helper);
 
         ImDrawListPtr draw = ImGui.GetBackgroundDrawList();
 
@@ -484,8 +484,8 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
         if (bounds.bottom.Y >= outer_bounds.top.Y) {
             ImDrawListPtr draw = ImGui.GetBackgroundDrawList();
 
-            Rect scaled_bounds       = bounds      .scale_to_aspect(aspect_helper);
-            Rect scaled_outer_bounds = outer_bounds.scale_to_aspect(aspect_helper);
+            Rect scaled_bounds       = bounds      .scale_to_aspect(FhApi.Gui.aspect_helper);
+            Rect scaled_outer_bounds = outer_bounds.scale_to_aspect(FhApi.Gui.aspect_helper);
 
             draw.PushClipRect(scaled_bounds      .top_left, scaled_bounds      .bottom_right);
             draw.PushClipRect(scaled_outer_bounds.top_left, scaled_outer_bounds.bottom_right);

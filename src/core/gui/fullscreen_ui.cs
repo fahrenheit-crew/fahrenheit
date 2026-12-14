@@ -6,10 +6,6 @@
 namespace Fahrenheit.Gui;
 
 public abstract class FhFullscreenUi : FhModule {
-
-    /// <summary>The helper used to scale Rects to the game's forced 16:9 aspect ratio.</summary>
-    protected Rect aspect_helper;
-
     /// <summary>The ratio between the current and reference display sizes.</summary>
     /// <example>
     ///     To scale a rectangle from the reference size to the display size,
@@ -32,40 +28,14 @@ public abstract class FhFullscreenUi : FhModule {
     protected Vector2 display_scale => FhApi.Gui.display_size / get_ref_size();
 
     /// <summary>The ratio between the game's forced 16:9 aspect ratio and reference display sizes.</summary>
-    protected Vector2 aspect_scale => aspect_helper.size;
+    protected Vector2 aspect_scale => FhApi.Gui.aspect_helper.size;
 
     /// <summary>The scale for font sizes at the game's forced 16:9 aspect ratio.</summary>
     protected float font_scale => float.Min(aspect_scale.X, aspect_scale.Y);
 
-    internal virtual void post_open_menu(EventArgs e) {
-        /*
-         * NOTE:
-         *   Fahrenheit does not allow you to open the Escape menu,
-         *   and hence change your resolution, while a fullscreen UI is open.
-         *
-         *   Because of this, we can set up the aspect_helper once after the UI is opened
-         *   instead of redoing it every frame.
-         *
-         */
-
-        Vector2 window_size   = FhApi.Gui.display_size;
-        float   window_aspect = window_size.X / window_size.Y;
-        float   target_aspect = 16f / 9f;
-
-        if (float.Abs(window_aspect - target_aspect) > 0.0001f) {
-            aspect_helper.size = window_aspect > target_aspect
-                ? window_size with { X = window_size.Y * target_aspect }
-                : window_size with { Y = window_size.X / target_aspect };
-
-            aspect_helper.pos  = (window_size - aspect_helper.size) / 2f;
-        }
-        else {
-            aspect_helper.size = window_size;
-            aspect_helper.pos  = Vector2.Zero;
-        }
-
-        aspect_helper.size = display_scale * (aspect_helper.size / FhApi.Gui.display_size);
-    }
+    // TODO: Strongly re-evaluate. This is a hack and a half. We should do this once at boot, but for that
+    // we need to change how `FhApi.Gui.display_size` works.
+    internal virtual void post_open_menu(EventArgs e) => FhApi.Gui.calc_aspect_helper();
 
     public sealed override void render_imgui() { }
 

@@ -749,7 +749,7 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
         ui_scrollbar_get_thumb_bounds(ref data);
         ui_scrollbar_get_arrow_bounds(ref data);
 
-        data.bounds_track = data.bounds_track.scale_to_aspect(aspect_helper);
+        data.bounds_track = data.bounds_track.scale_to_aspect(FhApi.Gui.aspect_helper);
 
         // Render
         ui_scrollbar_direct(ref data);
@@ -843,8 +843,8 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
             size = thumb_size,
         };
 
-        track = track.scale_to_aspect(aspect_helper);
-        thumb = thumb.scale_to_aspect(aspect_helper);
+        track = track.scale_to_aspect(FhApi.Gui.aspect_helper);
+        thumb = thumb.scale_to_aspect(FhApi.Gui.aspect_helper);
 
         // Make sure that the thumb is still in the middle of the track after scaling
         thumb.size.X = float.Round(track.size.X) - float.Round(thumb_margin.X * aspect_scale.X) * 2f;
@@ -887,8 +887,8 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
             size = arrow_size,
         };
 
-        arrow_top    = arrow_top   .scale_to_aspect(aspect_helper);
-        arrow_bottom = arrow_bottom.scale_to_aspect(aspect_helper);
+        arrow_top    = arrow_top   .scale_to_aspect(FhApi.Gui.aspect_helper);
+        arrow_bottom = arrow_bottom.scale_to_aspect(FhApi.Gui.aspect_helper);
 
         data.bounds_arrow_begin = arrow_top;
         data.bounds_arrow_end   = arrow_bottom;

@@ -240,7 +240,13 @@ internal static partial class ModManager {
 
         DirectoryInfo vanilla = new(path_vanilla);
 
-        Directory.CreateDirectory(path_fahrenheit_1);
+        try {
+            Directory.CreateDirectory(path_fahrenheit_1);
+        }
+        catch (Exception e) {
+            Log.error($"Failed to transfer saves: {e.Message}");
+            return;
+        }
 
         for (int i = 0; i < 101; i++) {
             try {
@@ -254,8 +260,14 @@ internal static partial class ModManager {
         if (count <= 100) return;
 
         string path_fahrenheit_2 = Path.Join(FhEnvironment.Finder.Saves.FullName, "0", _save_transfer_target_2, game_name);
-
-        Directory.CreateDirectory(path_fahrenheit_1);
+        
+        try {
+            Directory.CreateDirectory(path_fahrenheit_2);
+        }
+        catch (Exception e) {
+            Log.error($"Failed to transfer saves: {e.Message}");
+            return;
+        }
 
         for (int i = 100; i < 200; i++) {
             try {

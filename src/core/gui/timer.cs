@@ -39,9 +39,9 @@ public class Timer {
         remaining = length = time;
         on_end    = when_done;
 
-        if (length < 0.0001f && on_end is not null) {
-            on_end();
-            on_end = null; // Prevent the on_end action from executing twice
+        if (is_done && when_done is not null) {
+            on_end = null;
+            when_done();
         }
     }
 
@@ -54,7 +54,7 @@ public class Timer {
 
         if (old_remaining > remaining && is_done && on_end is not null) {
             Action when_done = on_end;
-            on_end = null; // Prevent the on_end action from executing twice
+            on_end = null;
             when_done();
         }
 
@@ -73,9 +73,9 @@ public class Timer {
 
         on_end = when_done;
 
-        if (length < 0.0001f && on_end is not null) {
-            on_end();
-            on_end = null; // Prevent the on_end action from executing twice
+        if (is_done && when_done is not null) {
+            on_end = null;
+            when_done();
         }
     }
 }

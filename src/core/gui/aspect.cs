@@ -35,9 +35,11 @@ public partial class FhGui {
 
         /* [fkelava 14/12/26 23:17]
          * For the moment, the global aspect helper is fixed on a 1080p resolution.
+         *
+         * This simplification is unique to this call site only.
          */
 
-        temp.size = (FhApi.Gui.display_size / new Vector2(1920F, 1080F)) * (temp.size / FhApi.Gui.display_size);
+        temp.size /= new Vector2(1920f, 1080f);
 
         aspect_helper = temp;
     }

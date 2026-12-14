@@ -80,7 +80,7 @@ public sealed class FhSaveUiX : FhSaveUiBase {
         UV screen_uv = new Rect {
             pos  = new(   0f,    0f),
             size = new(1920f, 1080f),
-        }.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
+        }.scale_to_aspect().as_uv();
 
         draw.AddImage(bg, screen_uv.p0, screen_uv.p1, tex_uv.p0, tex_uv.p1);
     }
@@ -105,7 +105,7 @@ public sealed class FhSaveUiX : FhSaveUiBase {
         Rect bg_screen = new Rect {
             pos  = new( 151f, 96f),
             size = new(1600f, 55f),
-        }.scale_to_aspect(FhApi.Gui.aspect_helper);
+        }.scale_to_aspect();
 
         UV bg_suv = bg_screen.as_uv();
 
@@ -117,7 +117,7 @@ public sealed class FhSaveUiX : FhSaveUiBase {
         UV title_suv = new Rect {
             pos  = new(151f, 82f),
             size = new( 74f, 18f),
-        }.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
+        }.scale_to_aspect().as_uv();
 
         ImDrawListPtr draw = ImGui.GetBackgroundDrawList();
 
@@ -220,7 +220,7 @@ public sealed class FhSaveUiX : FhSaveUiBase {
         Rect bg_screen = new Rect {
             pos  = new(660f, 28f),
             size = new(600f, 60f),
-        }.scale_to_aspect(FhApi.Gui.aspect_helper);
+        }.scale_to_aspect();
 
         UV bg_suv = bg_screen.as_uv();
 
@@ -285,7 +285,7 @@ public sealed class FhSaveUiX : FhSaveUiBase {
             size = new(365f,  31f),
         }.as_uv(battle_kuang_meta.size, false);
 
-        UV header_suv = header_bounds.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
+        UV header_suv = header_bounds.scale_to_aspect().as_uv();
 
         ImDrawListPtr draw = ImGui.GetBackgroundDrawList();
 
@@ -354,7 +354,7 @@ public sealed class FhSaveUiX : FhSaveUiBase {
         button.pos.Y += (button.size.Y + 1f) * local_idx;
 
         Rect button_no_shadow = button.expand(new Vector2(-6f, -5f), Alignment2D.TOP_LEFT);
-        Rect button_scaled    = button.scale_to_aspect(FhApi.Gui.aspect_helper);
+        Rect button_scaled    = button.scale_to_aspect();
 
         UV button_suv = button_scaled.as_uv();
 
@@ -402,7 +402,7 @@ public sealed class FhSaveUiX : FhSaveUiBase {
                 button_no_shadow
                     .expand(new( 0f, -2f), Alignment2D.TOP)
                     .expand(new(-1f, -2f), Alignment2D.BOTTOM_RIGHT)
-                    .scale_to_aspect(FhApi.Gui.aspect_helper),
+                    .scale_to_aspect(),
                 GradientDirection.RIGHT,
                 highlight_steps
             );
@@ -448,7 +448,7 @@ public sealed class FhSaveUiX : FhSaveUiBase {
         if (hovering) {
             FhApi.Gui.draw_x_cursor(
                 draw,
-                button_no_shadow.scale_to_aspect(FhApi.Gui.aspect_helper).left,
+                button_no_shadow.scale_to_aspect().left,
                 cursor_config
             );
         }
@@ -606,7 +606,7 @@ public sealed class FhSaveUiX : FhSaveUiBase {
         save_outer_bounds.pos.Y += (save_outer_bounds.size.Y + save_gap) * local_idx;
 
         // We set the hovered state early to potentially use it later.
-        if (!popup_shown && mouse_hovered(save_outer_bounds.scale_to_aspect(FhApi.Gui.aspect_helper))) {
+        if (!popup_shown && mouse_hovered(save_outer_bounds.scale_to_aspect())) {
             if (focus != UiFocus.LIST || scrollable_saves.hovered != global_idx) {
                 FhApi.Audio.play_sound(SOUND_ID_ACTION, ACTION_VOLUME);
             }
@@ -617,7 +617,7 @@ public sealed class FhSaveUiX : FhSaveUiBase {
 
         /* ===== Autosave Background ===== */
         if (save.slot == 0 && !is_saving) {
-            UV save_suv = save_outer_bounds.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
+            UV save_suv = save_outer_bounds.scale_to_aspect().as_uv();
 
             draw.AddRectFilled(save_suv.p0, save_suv.p1, 0x30F0F0F0);
         }
@@ -625,7 +625,7 @@ public sealed class FhSaveUiX : FhSaveUiBase {
         /* ===== Border ===== */
         NineSliceHelper screen_border_helper = NineSliceHelper.create(
             Vector2.One,
-            save_outer_bounds.scale_to_aspect(FhApi.Gui.aspect_helper),
+            save_outer_bounds.scale_to_aspect(),
             new Vector2(4f, 4f) * aspect_scale
         );
 
@@ -656,7 +656,7 @@ public sealed class FhSaveUiX : FhSaveUiBase {
         };
 
         UV header_uv = header_bounds
-            .scale_to_aspect(FhApi.Gui.aspect_helper)
+            .scale_to_aspect()
             .as_uv();
 
         draw.AddRectFilledMultiColor(
@@ -672,7 +672,7 @@ public sealed class FhSaveUiX : FhSaveUiBase {
         Rect separator_bounds = new Rect {
             pos  = save_bounds.pos  with { Y = header_bounds.bottom.Y - 1f },
             size = save_bounds.size with { Y = 3f },
-        }.scale_to_aspect(FhApi.Gui.aspect_helper);
+        }.scale_to_aspect();
 
         ReadOnlySpan<GradientStep> separator_steps = [
             new(0.0f, 0x00FBF1F3),
@@ -719,7 +719,7 @@ public sealed class FhSaveUiX : FhSaveUiBase {
 
         /* ===== Cursor ===== */
         if (focus == UiFocus.LIST && scrollable_saves.hovered == global_idx) {
-            Rect save_rect_scaled = save_outer_bounds.scale_to_aspect(FhApi.Gui.aspect_helper);
+            Rect save_rect_scaled = save_outer_bounds.scale_to_aspect();
 
             Vector2 cursor_target = save_rect_scaled.left with {
                 Y = save_rect_scaled.left.Y + 4f,
@@ -733,7 +733,7 @@ public sealed class FhSaveUiX : FhSaveUiBase {
         }
 
         // Handle input
-        if (!popup_shown && mouse_clicked(save_outer_bounds.scale_to_aspect(FhApi.Gui.aspect_helper))) {
+        if (!popup_shown && mouse_clicked(save_outer_bounds.scale_to_aspect())) {
             FhApi.Audio.play_sound(SOUND_ID_ACTION, ACTION_VOLUME);
             open_confirmation_popup(save.slot);
         }
@@ -785,7 +785,7 @@ public sealed class FhSaveUiX : FhSaveUiBase {
                 size = new(318f, 174f),
             }.as_uv(map_icon_meta.size, false);
 
-            UV suv = map_bounds.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
+            UV suv = map_bounds.scale_to_aspect().as_uv();
 
             draw.AddImage(map_icon, suv.p0, suv.p1, tuv.p0, tuv.p1);
         }
@@ -878,7 +878,7 @@ public sealed class FhSaveUiX : FhSaveUiBase {
             size = face_size,
         };
 
-        UV suv = face_bounds.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
+        UV suv = face_bounds.scale_to_aspect().as_uv();
         UV tuv;
 
         Vector2 face_screen_offset = new Vector2(face_size.X + face_gap, 0f) * aspect_scale;
@@ -959,7 +959,7 @@ public sealed class FhSaveUiX : FhSaveUiBase {
             size = face_size,
         };
 
-        UV suv = face_bounds.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
+        UV suv = face_bounds.scale_to_aspect().as_uv();
 
         Vector2 face_screen_offset = new Vector2(face_size.X + face_gap, 0f) * aspect_scale;
 
@@ -1008,7 +1008,7 @@ public sealed class FhSaveUiX : FhSaveUiBase {
             size = face_size,
         };
 
-        UV suv = face_bounds.scale_to_aspect(FhApi.Gui.aspect_helper).as_uv();
+        UV suv = face_bounds.scale_to_aspect().as_uv();
 
         Vector2 face_screen_offset = new Vector2(-face_gap, 0f) * aspect_scale;
 
@@ -1226,7 +1226,7 @@ public sealed class FhSaveUiX : FhSaveUiBase {
 
         FhApi.Gui.draw_rectangle_gradient(
             draw,
-            icon_bounds.scale_to_aspect(FhApi.Gui.aspect_helper),
+            icon_bounds.scale_to_aspect(),
             GradientDirection.DOWN,
             icon_steps
         );
@@ -1240,7 +1240,7 @@ public sealed class FhSaveUiX : FhSaveUiBase {
             pos = icon_bounds.center,
         }
             .expand(new(45f, 47f), Alignment2D.CENTER)
-            .scale_to_aspect(FhApi.Gui.aspect_helper)
+            .scale_to_aspect()
             .as_uv();
 
         draw.AddImage(

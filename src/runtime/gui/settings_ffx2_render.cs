@@ -59,14 +59,14 @@ public partial class FhSettingsUiX2 {
 
             FhApi.Gui.draw_x2_plate(
                 draw,
-                plate_bounds.scale_to_aspect(FhApi.Gui.aspect_helper),
+                plate_bounds.scale_to_aspect(),
                 ui.setting_idx,
                 ui.plate_config
             );
 
             NineSliceHelper window_suv = NineSliceHelper.create(
                 Vector2.One,
-                window_bounds.scale_to_aspect(FhApi.Gui.aspect_helper),
+                window_bounds.scale_to_aspect(),
                 new(3f)
             );
 
@@ -122,7 +122,7 @@ public partial class FhSettingsUiX2 {
             // Background
             FhApi.Gui.draw_x2_plate(
                 draw,
-                max_bounds.scale_to_aspect(FhApi.Gui.aspect_helper),
+                max_bounds.scale_to_aspect(),
                 2,
                 ui.plate_config with {
                     color       = 0xFFFFFFFF,
@@ -150,9 +150,9 @@ public partial class FhSettingsUiX2 {
 
             arrow_bounds.pos.Y -= arrow_bounds.size.Y / 2f;
 
-            Rect arrow_suv = arrow_bounds.scale_to_aspect(FhApi.Gui.aspect_helper);
+            Rect arrow_suv = arrow_bounds.scale_to_aspect();
 
-            Rect hitbox = max_bounds.scale_to_aspect(FhApi.Gui.aspect_helper);
+            Rect hitbox = max_bounds.scale_to_aspect();
 
             bool hovering    = ui.mouse_hovered(hitbox, false);
             uint arrow_color = ui.focus == UiFocus.SETTINGS && hovering ? 0xFFA0F0FF : 0xFFFFFFFF;
@@ -252,7 +252,7 @@ public partial class FhSettingsUiX2 {
                     Y = on_pos.Y + 15f,
                 },
                 size = underline_size,
-            }.scale_to_aspect(FhApi.Gui.aspect_helper);
+            }.scale_to_aspect();
 
             Rect underline_off = new Rect {
                 pos = new() {
@@ -260,7 +260,7 @@ public partial class FhSettingsUiX2 {
                     Y = off_pos.Y + 15f,
                 },
                 size = underline_size,
-            }.scale_to_aspect(FhApi.Gui.aspect_helper);
+            }.scale_to_aspect();
 
             (Rect underline_active, Rect underline_inactive) = toggle.get()
                 ? (underline_on,  underline_off)
@@ -291,7 +291,7 @@ public partial class FhSettingsUiX2 {
             }.expand(
                 new Vector2(off_pos.X - on_pos.X, 0f),
                 Alignment2D.TOP
-            ).scale_to_aspect(FhApi.Gui.aspect_helper);
+            ).scale_to_aspect();
 
             // Input handling
             if (ui.focus != UiFocus.SETTINGS)
@@ -409,8 +409,8 @@ public partial class FhSettingsUiX2 {
             if (progress_right > 0f)
                 arrow_right.pos += Vector2.Lerp(Vector2.Zero, max_offset, progress_right);
 
-            Rect arrow_left_suv  = arrow_left .scale_to_aspect(FhApi.Gui.aspect_helper);
-            Rect arrow_right_suv = arrow_right.scale_to_aspect(FhApi.Gui.aspect_helper);
+            Rect arrow_left_suv  = arrow_left .scale_to_aspect();
+            Rect arrow_right_suv = arrow_right.scale_to_aspect();
 
             uint left_color  = number.get() <= number.min ? 0x90D0D0D0 : 0xFFFFFFFF;
             uint right_color = number.get() >= number.max ? 0x90D0D0D0 : 0xFFFFFFFF;
@@ -461,8 +461,8 @@ public partial class FhSettingsUiX2 {
             hitbox_left  = hitbox_left .expand(hitbox_size, Alignment2D.LEFT);
             hitbox_right = hitbox_right.expand(hitbox_size, Alignment2D.RIGHT);
 
-            hitbox_left  = hitbox_left. scale_to_aspect(FhApi.Gui.aspect_helper);
-            hitbox_right = hitbox_right.scale_to_aspect(FhApi.Gui.aspect_helper);
+            hitbox_left  = hitbox_left. scale_to_aspect();
+            hitbox_right = hitbox_right.scale_to_aspect();
 
             if (ui.mouse_clicked(hitbox_left) && number.get() > number.min) {
                 FhApi.Audio.play_sound(SOUND_ID_ACTION, ACTION_VOLUME);
@@ -718,8 +718,8 @@ public partial class FhSettingsUiX2 {
             if (progress_right > 0f)
                 arrow_right.pos += Vector2.Lerp(Vector2.Zero, max_offset, progress_right);
 
-            Rect arrow_left_suv  = arrow_left .scale_to_aspect(FhApi.Gui.aspect_helper);
-            Rect arrow_right_suv = arrow_right.scale_to_aspect(FhApi.Gui.aspect_helper);
+            Rect arrow_left_suv  = arrow_left .scale_to_aspect();
+            Rect arrow_right_suv = arrow_right.scale_to_aspect();
 
             ImDrawListPtr draw = ImGui.GetBackgroundDrawList();
 
@@ -763,8 +763,8 @@ public partial class FhSettingsUiX2 {
             hitbox_left  = hitbox_left .expand(hitbox_size, Alignment2D.LEFT);
             hitbox_right = hitbox_right.expand(hitbox_size, Alignment2D.RIGHT);
 
-            hitbox_left  = hitbox_left. scale_to_aspect(FhApi.Gui.aspect_helper);
-            hitbox_right = hitbox_right.scale_to_aspect(FhApi.Gui.aspect_helper);
+            hitbox_left  = hitbox_left. scale_to_aspect();
+            hitbox_right = hitbox_right.scale_to_aspect();
 
             if (ui.mouse_clicked(hitbox_left)) {
                 FhApi.Audio.play_sound(SOUND_ID_ACTION, ACTION_VOLUME);

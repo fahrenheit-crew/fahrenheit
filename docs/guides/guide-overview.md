@@ -17,7 +17,7 @@ Conflicts between data files are resolved in load order, just like conflicts bet
 > [!TIP]
 > Mods in the old EFL format can usually be converted through the `Import Legacy EFL Mod` command in the mod manager.
 >
-> **We recommend modders also publish in Fahrenheit format.** See [Mod distribution](../design/mod-distribution.md) and [Manifests](../design/manifests.md).
+> **We recommend modders also publish in Fahrenheit format.** See [Mod distribution](guide-distribution.md) and [Manifests](../design/manifests.md).
 
 ## Improved save system
 Fahrenheit replaces the game's default save/load screen and system. It fixes a myriad bugs and adds new features:

@@ -1,11 +1,9 @@
 # Mod structure
-
 A Fahrenheit mod is contained in its own folder, stored under [`mods`](install-structure.md#mods) in the installation directory.
 
 This entry describes its basic building blocks.
 
 ## Mod ID
-
 The most basic property of any Fahrenheit mod is its ID. A mod's ID:
 - **Must** be globally unique.
 - **Must not** be changed once chosen.
@@ -22,7 +20,6 @@ A few examples of valid IDs:
 > The mod's folder name and manifest `Id` **must** be equal to the mod ID.
 
 ## Mod files
-
 > [!IMPORTANT]
 > **Do not** modify or delete any mod files or subfolders unless explicitly instructed to by the mod's developer.
 >
@@ -60,7 +57,6 @@ It can have two subfolders:
 Each of these is taken as the root of their respective VBF. From them, mirror the folder and file paths of the VBF. For example: 
 - `ffx_ps2\ffx\master\jppc\battle\kernel\takara.bin` -> `efl\x\ffx_ps2\ffx\master\jppc\battle\kernel\takara.bin`
 - `ffx_ps2\ffx2\master\new_uspc\menu\menutb.bin` -> `efl\x2\ffx_ps2\ffx2\master\new_uspc\menu\menutb.bin`
-
 
 ### `lang`
 Keeps localization data for your mod, to be used with Fahrenheit's localization API.

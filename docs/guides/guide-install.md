@@ -3,13 +3,12 @@ Fahrenheit is known to run at least on Windows and Linux systems.
 
 ## Prerequisites
 On Windows systems, you require:
-- The [.NET 11 runtime](https://dotnet.microsoft.com/en-us/download/dotnet/11.0), in both x86 and x64 versions.
-- The [latest supported Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170#latest-supported-redistributable-version), in both x86 and x64 versions.
+- The [.NET 11 runtime](https://dotnet.microsoft.com/en-us/download/dotnet/11.0), in both **x86** and **x64** versions.
+- The [latest supported Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170#latest-supported-redistributable-version), in both **x86** and **x64** versions.
 
 On Linux systems, you require:
-- The [.NET 11 runtime](https://dotnet.microsoft.com/en-us/download/dotnet/11.0), x64 version.
-- Proton and Protontricks.
-    - Use Protontricks to install the prerequisites for Windows systems into the game's Proton prefix.
+- The [.NET 11 runtime](https://dotnet.microsoft.com/en-us/download/dotnet/11.0), **x64** version.
+- Proton and Protontricks. **Use Protontricks to install the prerequisites for Windows systems into the game's Proton prefix.**
 
 ## Installing
 Extract the contents of a [release](https://github.com/fahrenheit-crew/fahrenheit/releases) into a new folder somewhere on your disk.

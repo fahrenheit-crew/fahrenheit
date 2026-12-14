@@ -45,7 +45,7 @@ Out of the box, you can pick between two hand-crafted interfaces inspired by the
 |-|-|
 
 ## Integrated GUI toolkit
-Fahrenheit ships [Dear ImGui](https://github.com/ocornut/imgui), allowing you to construct user interfaces. All of Fahrenheit's tool and in-game UI is constructed in ImGui.
+Fahrenheit ships [Dear ImGui](https://github.com/ocornut/imgui), allowing you to construct user interfaces. All Fahrenheit tool and in-game UIs are constructed through ImGui.
 
 Through the resources API, you can also load game assets from the user's installation for use in ImGui code,
 allowing you to construct faithful replicas of game interfaces without distributing any protected assets.

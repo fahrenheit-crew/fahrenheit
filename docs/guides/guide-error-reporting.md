@@ -17,8 +17,8 @@ When your game crashes, Stage 0 will create a **crash log** and **crash dump.**
 
 They contain information that developers and modders need to diagnose and fix issues.
 
-| Error data         | Where can you find it?                           |
-| ------------------ | ------------------------------------------------ |
+| Error data         | Where can you find it?                                                           |
+| ------------------ | -------------------------------------------------------------------------------- |
 | Crash dump and log | The [`crash`](../design/install-structure.md#crash) folder of your installation. |
 | Module logs        | The [`logs`](../design/install-structure.md#logs) folder of your installation.   |
 

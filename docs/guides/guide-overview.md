@@ -49,5 +49,4 @@ Fahrenheit ships [Dear ImGui](https://github.com/ocornut/imgui), allowing you to
 
 Through the resources API, you can also load game assets from the user's installation for use in ImGui code,
 allowing you to construct faithful replicas of game interfaces without distributing any protected assets.
-
 The save and settings UIs were both constructed using this method.

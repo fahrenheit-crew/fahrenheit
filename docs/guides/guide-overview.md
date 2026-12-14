@@ -19,14 +19,6 @@ Conflicts between data files are resolved in load order, just like conflicts bet
 >
 > **We recommend modders also publish in Fahrenheit format.** See [Mod distribution](../design/mod-distribution.md) and [Manifests](../design/manifests.md).
 
-## Mod settings
-Fahrenheit has an integrated system for mod settings, letting users adjust functionality directly at runtime. See [Settings](../design/settings.md).
-
-Out of the box, you can pick between two hand-crafted interfaces inspired by the games' default designs.
-
-| ![Fahrenheit's FF X inspired setting system style.](../assets/preview-setting-x.jpg) | ![Fahrenheit's FF X-2 inspired setting system style.](../assets/preview-setting-x2.jpg) |
-|-|-|
-
 ## Improved save system
 Fahrenheit replaces the game's default save/load screen and system. It fixes a myriad bugs and adds new features:
 - You can now have unlimited named sets of 100 saves each.
@@ -43,3 +35,19 @@ You can also devise your own customized save/load interfaces.
 
 | ![Fahrenheit's default save/load system styles in FF X.](../assets/preview-save-x.png) | ![Fahrenheit's default save/load system styles in FF X-2.](../assets/preview-save-x2.png) |
 |-|-|
+
+## Mod settings system
+Fahrenheit has an integrated system for mod settings. Press **F7** to raise the settings interface. See [Settings](../design/settings.md).
+
+Out of the box, you can pick between two hand-crafted interfaces inspired by the games' default designs.
+
+| ![Fahrenheit's FF X inspired setting system style.](../assets/preview-setting-x.jpg) | ![Fahrenheit's FF X-2 inspired setting system style.](../assets/preview-setting-x2.jpg) |
+|-|-|
+
+## Integrated GUI toolkit
+Fahrenheit ships [Dear ImGui](https://github.com/ocornut/imgui), allowing you to construct user interfaces. All of Fahrenheit's tool and in-game UI is constructed in ImGui.
+
+Through the resources API, you can also load game assets from the user's installation for use in ImGui code,
+allowing you to construct faithful replicas of game interfaces without distributing any protected assets.
+
+The save and settings UIs were both constructed using this method.

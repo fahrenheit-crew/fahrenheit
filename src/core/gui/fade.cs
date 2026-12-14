@@ -54,8 +54,9 @@ public class FadeHelper : Timer {
 
         on_end = when_done;
 
-        if (length < 0.0001f && on_end is not null) {
-            on_end();
+        if (is_done && when_done is not null) {
+            on_end = null;
+            when_done();
         }
     }
 

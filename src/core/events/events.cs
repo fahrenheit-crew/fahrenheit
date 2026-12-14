@@ -6,9 +6,9 @@
 namespace Fahrenheit.Events;
 
 public class FhEvents {
-    public readonly Fahrenheit.Events.FhCommonEvents  Common;
-    public readonly Fahrenheit.FFX.Events.FhXEvents   FFX;
-    public readonly Fahrenheit.FFX2.Events.FhX2Events FFX2;
+    public readonly FhCommonEvents Common;
+    public readonly FhXEvents      FFX;
+    public readonly FhX2Events     FFX2;
 
     internal FhEvents() {
         // The initialization order here matters.
@@ -26,7 +26,10 @@ public class FhCommonEvents {
 }
 
 /// <summary>
-///     Events linked to the game's update loop. The update loop runs every frame.<br/>
-///     These can be useful, but you should consider more specific events if possible.
+///     Events linked to the game's update loop.
 /// </summary>
-public partial class GameLoopEvents {}
+/// <remarks>
+///     The update loop runs every frame. These can be useful,
+///     but you should consider more specific events if possible.
+/// </remarks>
+public partial class GameLoopEvents { }

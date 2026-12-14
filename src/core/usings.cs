@@ -1,4 +1,5 @@
-﻿global using System;                           // primitives
+﻿// C# BCL
+global using System;                           // primitives
 global using System.Buffers;                   // OperationStatus for Rune decoding, et al.
 global using System.Buffers.Binary;            // BinaryPrimitives, et al.
 global using System.Collections.Concurrent;    // ConcurrentDictionary<T>
@@ -22,9 +23,15 @@ global using System.Text.Json;                 // For JSON (de)serialization, we
 global using System.Text.Json.Serialization;
 global using System.Threading;                 // Lock
 
+// Events
 global using Fahrenheit.Events;
+global using Fahrenheit.FFX.Events;
+global using Fahrenheit.FFX2.Events;
+
+// GUI helpers
 global using Fahrenheit.Gui;
 
+// ImGui provider
 global using Hexa.NET.ImGui;
 
 // Win32/D3D11 typedefs

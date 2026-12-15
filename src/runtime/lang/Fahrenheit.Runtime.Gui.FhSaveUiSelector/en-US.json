@@ -2,12 +2,9 @@
     "settings.name": "Save/Load Menu",
     "settings.desc": "Configure the save/load menu",
 
-    "settings.selected_ui.name": "UI",
-    "settings.selected_ui.desc": "Select which UI to use for the save/load menu",
+    "settings.selected_ui_x.name": "UI",
+    "settings.selected_ui_x.desc": "Select which UI to use for the save/load menu",
 
-    "settings.selected_ui.values.Fahrenheit.Runtime.Gui.FhSaveUiX.name": "FFX",
-    "settings.selected_ui.values.Fahrenheit.Runtime.Gui.FhSaveUiX.desc": "Fahrenheit's default UI for FFX",
-
-    "settings.selected_ui.values.Fahrenheit.Runtime.Gui.FhSaveUiX2.name": "FFX-2",
-    "settings.selected_ui.values.Fahrenheit.Runtime.Gui.FhSaveUiX2.desc": "Fahrenheit's default UI for FFX-2"
+    "settings.selected_ui_x2.name": "UI",
+    "settings.selected_ui_x2.desc": "Select which UI to use for the save/load menu"
 }

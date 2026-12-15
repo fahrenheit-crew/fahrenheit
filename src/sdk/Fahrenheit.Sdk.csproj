@@ -10,7 +10,7 @@
         <Authors>The Fahrenheit contributors</Authors>
         <Description>A MSBuild SDK for Fahrenheit, the mod framework for the Final Fantasy X/X-2 HD Remasters.</Description>
         <PackageLicenseExpression>LGPL-3.0-or-later</PackageLicenseExpression>
-        <PackageIcon>fh_arrow_256.png</PackageIcon>
+        <PackageIcon>fh_start_256.png</PackageIcon>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <RepositoryType>git</RepositoryType>
         <RepositoryUrl>https://github.com/fahrenheit-crew/fahrenheit.git</RepositoryUrl>
@@ -31,7 +31,7 @@
     <!-- PACKAGING EXTRA FILES -->
     <ItemGroup>
         <None Include="Sdk\**" Pack="true" PackagePath="%(Identity)"/>
-        <None Include="..\..\assets\fh_arrow_256.png" Pack="true" PackagePath="\"/>
+        <None Include="..\..\assets\fh_start_256.png" Pack="true" PackagePath="\"/>
         <None Include="README.md" Pack="true" PackagePath="\"/>
     </ItemGroup>
 
@@ -44,7 +44,6 @@
     <PropertyGroup>
         <AssemblyName>fhsdk</AssemblyName>
         <AssemblyTitle>Fahrenheit SDK</AssemblyTitle>
-        <Product>Fahrenheit SDK</Product>
     </PropertyGroup>
 
     <!-- SHARED FILE LINKS -->

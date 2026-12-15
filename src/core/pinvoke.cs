@@ -28,10 +28,10 @@ internal static unsafe partial class FhPInvoke {
     }
 
     [LibraryImport("fhstage1.dll")]
-    internal static partial int s1_dbg_link_set_load_cb  (delegate* unmanaged[Stdcall]<DBG_MODULE_LOAD*,   void> fnptr_cb);
+    internal static partial void s1_dbg_link_set_load_cb  (delegate* unmanaged[Stdcall]<DBG_MODULE_LOAD*,   void> fnptr_cb);
 
     [LibraryImport("fhstage1.dll")]
-    internal static partial int s1_dbg_link_set_unload_cb(delegate* unmanaged[Stdcall]<DBG_MODULE_UNLOAD*, void> fnptr_cb);
+    internal static partial void s1_dbg_link_set_unload_cb(delegate* unmanaged[Stdcall]<DBG_MODULE_UNLOAD*, void> fnptr_cb);
 
     /* [fkelava 07/05/26 17:10]
      * https://github.com/TsudaKageyu/minhook/blob/master/include/MinHook.h

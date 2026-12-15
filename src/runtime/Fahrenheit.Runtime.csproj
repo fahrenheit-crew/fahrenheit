@@ -23,7 +23,6 @@
     <PropertyGroup>
         <AssemblyName>fhr</AssemblyName>
         <AssemblyTitle>Fahrenheit Runtime</AssemblyTitle>
-        <Product>Fahrenheit Runtime</Product>
         <Description>Implements Fahrenheit's API.</Description>
         <Authors>The Fahrenheit contributors</Authors>
         <RepositoryUrl>https://github.com/fahrenheit-crew/fahrenheit.git</RepositoryUrl>

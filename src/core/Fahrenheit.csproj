@@ -10,7 +10,7 @@
         <Authors>The Fahrenheit contributors</Authors>
         <Description>The mod framework for the Final Fantasy X/X-2 HD Remasters.</Description>
         <PackageLicenseExpression>LGPL-3.0-or-later</PackageLicenseExpression>
-        <PackageIcon>fh_base_256.png</PackageIcon>
+        <PackageIcon>fh_start_256.png</PackageIcon>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <RepositoryType>git</RepositoryType>
         <RepositoryUrl>https://github.com/fahrenheit-crew/fahrenheit.git</RepositoryUrl>
@@ -20,7 +20,7 @@
 
     <!-- PACKAGING EXTRA FILES -->
     <ItemGroup>
-        <None Include="..\..\assets\fh_base_256.png" Pack="true" PackagePath="\" />
+        <None Include="..\..\assets\fh_start_256.png" Pack="true" PackagePath="\" />
         <None Include="..\..\README.md" Pack="true" PackagePath="\" />
     </ItemGroup>
 
@@ -48,8 +48,7 @@
     <!-- ASSEMBLY ADDITIONAL PROPERTIES -->
     <PropertyGroup>
         <AssemblyName>fh</AssemblyName>
-        <AssemblyTitle>Fahrenheit Mod Framework</AssemblyTitle>
-        <Product>Fahrenheit Mod Framework</Product>
+        <AssemblyTitle>Fahrenheit Core Library</AssemblyTitle>
     </PropertyGroup>
 
     <!-- CODE ANALYSIS CONTROLS -->
@@ -62,7 +61,7 @@
     <ItemGroup>
         <PackageReference Include="Blake3" Version="3.0.2" />
         <PackageReference Include="Hexa.NET.ImGui.Backends" Version="3.1.0-experimental" />
-        <PackageReference Include="TerraFX.Interop.Windows" Version="10.0.26100.6" />
+        <PackageReference Include="TerraFX.Interop.Windows" Version="10.0.28000" />
     </ItemGroup>
 
     <!-- NATIVE SOURCE GENERATION FILES -->

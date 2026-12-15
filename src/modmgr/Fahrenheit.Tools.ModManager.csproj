@@ -14,7 +14,6 @@
     <PropertyGroup>
         <AssemblyName>fhmodmgr</AssemblyName>
         <AssemblyTitle>Fahrenheit Mod Manager</AssemblyTitle>
-        <Product>Fahrenheit Mod Manager</Product>
     </PropertyGroup>
 
     <!-- PUBLISH SETTINGS -->
@@ -25,7 +24,7 @@
 
     <!-- APPLICATION ASSETS -->
     <PropertyGroup>
-        <ApplicationIcon>..\..\assets\fh_base_256.ico</ApplicationIcon>
+        <ApplicationIcon>..\..\assets\fh.ico</ApplicationIcon>
     </PropertyGroup>
 
     <!-- PROJECT REFERENCES -->

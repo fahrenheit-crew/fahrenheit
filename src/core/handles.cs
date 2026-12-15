@@ -72,6 +72,11 @@ public readonly ref struct FhCallLocation {
 
     private readonly nint _ptr_target;
 
+    unsafe static FhCallLocation() {
+        FhPInvoke.s1_dbg_link_set_load_cb  (&s1_load);
+        FhPInvoke.s1_dbg_link_set_unload_cb(&s1_unload);
+    }
+
     /* [fkelava 11/10/26 22:05]
      * Callback invokes are serialized by Stage 1, so we only need
      * to lock with respect to `get_module_addr` and `get_export`.

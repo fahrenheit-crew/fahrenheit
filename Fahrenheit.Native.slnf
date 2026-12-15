@@ -1,0 +1,9 @@
+{
+    "solution": {
+        "path": "Fahrenheit.slnx",
+        "projects": [
+            "src/stage0/Fahrenheit.Stage0.vcxproj",
+            "src/stage1/Fahrenheit.Stage1.vcxproj"
+        ]
+    }
+}

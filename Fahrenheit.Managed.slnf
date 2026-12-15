@@ -1,0 +1,15 @@
+{
+    "solution": {
+        "path": "Fahrenheit.slnx",
+        "projects": [
+            "src/Fahrenheit.NativeDeps.csproj",
+            "src/core/Fahrenheit.csproj",
+            "src/dedit/Fahrenheit.Tools.DEdit.csproj",
+            "src/modmgr/Fahrenheit.Tools.ModManager.csproj",
+            "src/runtime/Fahrenheit.Runtime.csproj",
+            "src/sdk/Fahrenheit.Sdk.csproj",
+            "src/start/Fahrenheit.Start.csproj",
+            "src/step/Fahrenheit.Tools.STEP.csproj"
+        ]
+    }
+}

@@ -149,13 +149,17 @@ public struct Rect {
     ///         <li>the <c>size</c> is equal to the ratio between the desired and current display size.</li>
     ///     </ul>
     /// </param>
+    /// <param name="min_size">The minimum size of the resulting rectangle.</param>
     /// <returns>The scaled rectangle.</returns>
     /// <seealso cref="scale"/>
     /// <seealso cref="scale_raw"/>
-    public Rect scale_to_aspect(Rect aspect_helper, Vector2 min_size = default) {
+    public Rect scale_to_aspect(Rect? aspect_helper = null, Vector2 min_size = default) {
+        aspect_helper ??= FhApi.Gui.aspect_helper;
+
+        Rect helper = aspect_helper.Value;
         Rect scaled = new() {
-            pos  = pos  * aspect_helper.size + aspect_helper.pos,
-            size = size * aspect_helper.size,
+            pos  = pos  * helper.size + helper.pos,
+            size = size * helper.size,
         };
 
         scaled.size = Vector2.Max(scaled.size, min_size);

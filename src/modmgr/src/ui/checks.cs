@@ -352,7 +352,7 @@ internal static partial class ModManager {
         }
 
         ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), new Vector2(0.5f));
-        ImGui.SetNextWindowSize(new Vector2(330f, 180f));
+        ImGui.SetNextWindowSize(new Vector2(330f, 184f));
 
         if (!ImGui.BeginPopupModal("Requirement Checks", ImGuiWindowFlags.NoResize)) {
             return;

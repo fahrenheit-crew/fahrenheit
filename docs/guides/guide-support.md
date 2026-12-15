@@ -1,5 +1,4 @@
 # Support and versioning guide
-
 This guide elaborates on Fahrenheit's versioning, and what you can expect support for.
 
 ## Supported game versions
@@ -35,4 +34,3 @@ The minor version (the "API level") **is not reset** when the game version chang
 > - `1`: October 1st, 2026 Steam update (manifest ID `1235377778411650212`)
 
 Support is typically only provided for the latest Fahrenheit and game version. We do not backport fixes except in exceptional circumstances.
-

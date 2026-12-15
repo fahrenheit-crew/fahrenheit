@@ -1,5 +1,4 @@
 # State
-
 State is arbitrary data [modules](modules.md) may save between game sessions. It comes in two varieties:
 - Global state, applicable at all times
 - Local state, specific to each save file

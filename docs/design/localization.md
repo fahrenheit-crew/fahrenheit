@@ -1,9 +1,7 @@
 # Localization
-
 Fahrenheit mods can use the localization system to automatically adjust to the active game language or a user-provided one.
 
 ## Localization API
-
 To localize a string for the current game language or a specific one, use `FhApi.Localization.localize`. For example:
 ```cs
 public class TemplateModule : FhModule {
@@ -27,7 +25,6 @@ public class TemplateModule : FhModule {
 For this to work, you must provide the necessary localization data. See below.
 
 ## Localization folder
-
 The designated location for localization file storage is your mod's [`lang`](mod-structure.md#lang) folder.
 
 In that folder:
@@ -53,7 +50,6 @@ For example:
 > By creating a folder for another mod's module, you can modify or even _add_ localization to other mods, as long as you follow them in the load order.
 
 ## Localization file format
-
 A Fahrenheit localization file is a [JSON file](https://www.json.org/json-en.html) containing a single dictionary with string keys and values.
 
 An example is given here:

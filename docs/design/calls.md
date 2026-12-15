@@ -1,6 +1,5 @@
 # Function calls and hooking
-
-Functions in the game and other libraries are called and hooked using [`FhCallHandle<T>`](https://github.com/fahrenheit-crew/fahrenheit/blob/ee0d0f9dc3d8e4ca7315cec3ebc834445721ee05/src/core/handles.cs#L248). 
+Functions in the game and other libraries are called and hooked using [`FhCallHandle<T>`](https://github.com/fahrenheit-crew/fahrenheit/blob/e53b4a09c71a2a88e7ea403a7fc2b82ba70ec943/src/core/handles.cs#L311). 
 
 This page describes where to find them and how to use them.
 
@@ -26,7 +25,7 @@ represents a function returning `nint`, with one `int` argument, and `__cdecl` c
 > A signature is typically obtained with reverse-engineering tools like [IDA](https://hex-rays.com/ida-pro) or [Ghidra](https://github.com/NationalSecurityAgency/ghidra).
 
 ### Call location
-A function's location is expressed by a [`FhCallLocation`](https://github.com/fahrenheit-crew/fahrenheit/blob/ee0d0f9dc3d8e4ca7315cec3ebc834445721ee05/src/core/handles.cs#L59).
+A function's location is expressed by a [`FhCallLocation`](https://github.com/fahrenheit-crew/fahrenheit/blob/e53b4a09c71a2a88e7ea403a7fc2b82ba70ec943/src/core/handles.cs#L60).
 
 Several types of functions can be targeted depending on the constructor you use:
 | `FhCallLocation` constructor | Call type                 |
@@ -125,6 +124,7 @@ internal static FhCallHandle<d_CDfileSize_PC> CDfileSize_PC => // ...
 [UnmanagedCallConv(CallConvs = [ typeof(CallConvCdecl) ] )] 
 private nint h_fsize_pc(int arg1) { } // <--- Equal return and argument types to delegate
 ```
+
 > [!IMPORTANT]
 > There is a limited exception to the rule that hooking must be done in a module's initializer.
 >
@@ -141,5 +141,6 @@ private nint h_fsize_pc(int arg1) {
     nint rv = FhCall.CDfileSize_PC.chain_from(h_fsize_pc).fnptr!(arg1);
 }
 ```
+
 > [!IMPORTANT]
 > If `chain_from` is passed a function that is not in the given call's chain, `fnptr` is `null` and the behavior is undefined.

@@ -1,5 +1,4 @@
 # Manifests
-
 A manifest describes a mod and any specific behaviors it demands from the framework.
 
 ## Manifest format
@@ -24,7 +23,6 @@ The manifest is a [JSON file](https://www.json.org/json-en.html) containing one 
 > The manifest's `Id` value **must** be equal to the mod's ID.
 
 ## Manifests for code mods
-
 The [Fahrenheit SDK](sdk.md) automatically generates your mod's manifest based on details from your [C# project file](https://learn.microsoft.com/en-us/dotnet/core/project-sdk/overview#project-files) at build time.
 
 The following manifest properties map to the following project file properties:
@@ -59,5 +57,4 @@ For example, the manifest above was generated from the following project file:
 ```
 
 ## Manifests for file-based mods
-
 For file-based or existing mods, manifests **must** be created by hand.

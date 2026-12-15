@@ -1,49 +1,49 @@
 # Build and deployment guide
-
 > [!IMPORTANT]
 > Ensure the folder you cloned to does not contain special characters. This can cause build errors.
 
-Fahrenheit is generally subdivided into two parts:
-- The native (C++) components. These are the Stage 0 (`src/stage0`) and Stage 1 (`src/stage1`) loaders.
-- The managed (.NET) components. These are the core library, SDK, runtime and tools, and any mods.
+Fahrenheit is subdivided into two parts:
+- The **managed** (.NET) components. These are the core library, SDK, runtime and tools, and any mods.
+- The **native** (C++) components. These are the [Stage 0](https://github.com/fahrenheit-crew/fahrenheit/tree/main/src/stage0) and [Stage 1](https://github.com/fahrenheit-crew/fahrenheit/tree/main/src/stage1) loaders.
 
 All systems can build the managed components. Windows systems can perform full builds.
 
 ## Managed component prerequisites
-
 One of the following is required:
 - A .NET IDE such as [JetBrains Rider](https://www.jetbrains.com/rider/) or [Visual Studio](https://visualstudio.microsoft.com/).
-- The CLI [.NET SDK](https://dotnet.microsoft.com/en-us/download).
+- The command-line [.NET SDK](https://dotnet.microsoft.com/en-us/download).
+
+Additionally, you require a native compiler.
+- On **Windows**, Visual Studio 2022 or later, including the `Desktop development with C++` workload with all default components.
+- On **Linux**, Clang.
+
+For precise instructions, see the "Prerequisites" section in the [.NET Native AOT deployment overview](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot#prerequisites).
 
 ## Managed component build
-
 To build them all:
-- With a .NET IDE, build the solution.
-- With the .NET SDK, run `dotnet build -c {Debug|Release} .\Fahrenheit.slnx` in the folder you cloned Fahrenheit to.
-
-Errors relating to the 'Stage 0' and 'Stage 1' loader projects may be ignored.
+- With a .NET IDE, open `Fahrenheit.Managed.slnf`, and build it.
+- With the .NET SDK, run `dotnet build -c {Debug|Release} .\Fahrenheit.Managed.slnf` in the folder you cloned Fahrenheit to.
 
 > [!TIP]
-> You can use a copy of the Stage 0 and Stage 1 loaders from the latest [release](https://github.com/fahrenheit-crew/fahrenheit/releases) on systems that cannot build them to compose a complete build.
+> You can use a copy of the Stage 0 and Stage 1 loaders from the latest [release](https://github.com/fahrenheit-crew/fahrenheit/releases) on systems that cannot build them.
+
+> [!TIP]
+> The build targets your current platform. Linux hosts produce Linux builds, and Windows hosts produce Windows builds.
 
 ## Full build prerequisites
+All of the following is required:
+- **Visual Studio 2026** with the `Desktop development with C++` and `.NET desktop development` workloads.
+- **Debugging Tools for Windows**.
+- The `vcpkg` package manager.
 
-Requires Visual Studio 2026 on Windows (IDE or Build Tools only) with the following workloads:
-- C++ desktop development
-- .NET desktop development (if performing a full build)
-
-### Preparing Visual Studio
-After installing Visual Studio, two further things must be ensured. Close Visual Studio if it is open.
-
-First, your Windows SDK must possess the Debugging Tools for Windows. To do so:
-- In `System > Apps > Installed apps`, find the entry `Windows Software Development Kit - Windows {VERSION}`
-- Select `Modify > Change`
-- Ensure `Debugging Tools for Windows` is checked - **do not** change any other tick
-- Click `Change`
-
-Second, enable the `vcpkg` package manager by issuing `vcpkg integrate install` at a Developer PowerShell.
-
-You may then restart Visual Studio and begin working with Fahrenheit.
+> [!TIP]
+> The best way to obtain these is to install Visual Studio first. Then:
+> - In `System > Apps > Installed apps`, find the entry `Windows Software Development Kit - Windows {VERSION}`
+> - Select `Modify > Change`
+> - Ensure `Debugging Tools for Windows` is checked - **do not** change any other tick
+> - Click `Change`
+>
+> `vcpkg` also comes with Visual Studio. Enable it by issuing `vcpkg integrate install` at a Developer PowerShell.
 
 ## Full build
 To build at a Developer PowerShell:
@@ -55,8 +55,13 @@ Alternatively, `Build Solution` in the IDE performs everything for you.
 
 For a Debug build, change the `Configuration` parameter to `Debug`.
 
+> [!TIP]
+> You can also compile the native components _only_ by building `Fahrenheit.Native.slnf` instead.
+
 ## Deploying/installing and debugging a local build
-To install/test your development build, in the folder in which you cloned Fahrenheit:
+Builds are automatically installed under `artifacts/deploy`.
+
+To test your development build:
 - Navigate to `artifacts\deploy`, then `dbg` or `rel` depending on build type (Debug or Release).
 - Open a terminal in `bin`, then issue `.\fhstage0.exe {ABSOLUTE_PATH_TO_GAME_BINARY}`.
 - Debugging can be performed from Visual Studio. Pass `--extdbg` and optionally `--wait` to Stage 0, attach to either `fhstage0.exe` or `FFX.exe`,

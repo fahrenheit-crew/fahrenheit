@@ -1,5 +1,4 @@
 # Install structure
-
 Fahrenheit is a fully self-contained modding system. That is to say:
 - all of its executables and data are contained in its installation directory.
 - it does not write any information or leave any leftovers on your system outside of its installation directory.
@@ -29,9 +28,12 @@ Keeps mod(ule) configuration files; both user-visible and private mod settings.
 > Deleting this folder will reset all entries in the mod settings UI to their default.
 
 ### `crash`
-Keeps crash dumps, which contain essential debugging information about game crashes.
-- Contains **one core dump per crash** named after the time the crash occurred. 
-- When reporting an error, you will likely be expected to **submit the relevant core dump**.
+Keeps essential debugging information about game crashes.
+- Contains **one crash dump and crash log per incident**, named after the time the crash occurred. 
+- See the [error reporting guide](../guides/guide-error-reporting.md) for how to report crashes.
+
+### `legal`
+Contains licenses for Fahrenheit and third-party software it is based on.
 
 ### `logs`
 Keeps module logging output.
@@ -44,6 +46,7 @@ Keeps module logging output.
 Keeps your mods.
 - Contains **one folder per mod**, plus a **load order file**.
 - For an individual mod directory's structure, see [Mod structure](mod-structure.md).
+
 > [!IMPORTANT]
 > No mods will load if the load order file is missing. **Do not** delete it.
 

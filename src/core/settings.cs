@@ -371,15 +371,15 @@ public class FhSettingNumber : FhSetting<double> {
 
         ArgumentOutOfRangeException.ThrowIfGreaterThan(step, max - min);
 
+        ArgumentOutOfRangeException.ThrowIfLessThan   (precision,  0);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(precision, 15);
+
         if (integers_only) {
             ArgumentOutOfRangeException.ThrowIfEqual(double.IsInteger(min),  false);
             ArgumentOutOfRangeException.ThrowIfEqual(double.IsInteger(max),  false);
             ArgumentOutOfRangeException.ThrowIfEqual(double.IsInteger(step), false);
 
             precision = 0;
-        }
-        else {
-            ArgumentOutOfRangeException.ThrowIfGreaterThan(precision, 15);
         }
 
         this.min  = min;

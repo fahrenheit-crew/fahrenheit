@@ -176,12 +176,12 @@ public partial class FhSettingsUiX {
             Rect top_border = new Rect {
                 pos  = bg_bounds.pos  with { Y = bg_bounds.top.Y + 1f },
                 size = bg_bounds.size with { Y = 1f },
-            }.scale_to_aspect(FhApi.Gui.aspect_helper, new(1f));
+            }.scale_to_aspect(min_size: new(1f));
 
             Rect bottom_border = new Rect {
                 pos  = bg_bounds.pos  with { Y = bg_bounds.bottom.Y - 1f },
                 size = bg_bounds.size with { Y = 1f },
-            }.scale_to_aspect(FhApi.Gui.aspect_helper, new(1f));
+            }.scale_to_aspect(min_size: new(1f));
 
             FhApi.Gui.draw_rectangle_gradient(
                 draw,
@@ -294,7 +294,7 @@ public partial class FhSettingsUiX {
                 size = bg_bounds.size with {
                     Y = 1f,
                 },
-            }).scale_to_aspect(FhApi.Gui.aspect_helper, new(1f));
+            }).scale_to_aspect(min_size: new(1f));
 
             uint sep_color = 0xFFCCCCDD;
             ReadOnlySpan<GradientStep> sep_steps = [

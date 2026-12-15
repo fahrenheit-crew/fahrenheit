@@ -341,7 +341,7 @@ internal static partial class ModManager {
         };
 
         ImGui.Text(label);
-        ImGui.SameLine(140f);
+        ImGui.SameLine(155f);
         ImGui.TextColored(color, status_text);
     }
 
@@ -352,16 +352,16 @@ internal static partial class ModManager {
         }
 
         ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), new Vector2(0.5f));
-        ImGui.SetNextWindowSize(new Vector2(340f, 130f));
+        ImGui.SetNextWindowSize(new Vector2(330f, 180f));
 
-        if (!ImGui.BeginPopupModal("Requirement Checks")) {
+        if (!ImGui.BeginPopupModal("Requirement Checks", ImGuiWindowFlags.NoResize)) {
             return;
         }
 
-        render_check(".NET Runtime (x86)", _checks_dotnet_x86);
-        render_check(".NET Runtime (x64)", _checks_dotnet_x64);
-        render_check( "VC++ Redist (x86)", _checks_vcredist_x86);
-        render_check( "VC++ Redist (x64)", _checks_vcredist_x64);
+        render_check(".NET Runtime (x86):", _checks_dotnet_x86);
+        render_check(".NET Runtime (x64):", _checks_dotnet_x64);
+        render_check( "VC++ Redist (x86):", _checks_vcredist_x86);
+        render_check( "VC++ Redist (x64):", _checks_vcredist_x64);
 
         Vector2 button_size = new() {
             X = ImGui.GetContentRegionAvail().X,

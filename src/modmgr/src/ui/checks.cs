@@ -16,12 +16,14 @@ internal static partial class PInvoke {
      * BUT CAREFUL! On Windows `sbyte*` is interpreted as CP_ACP - ANSI, so we have to cast to `char*`.
      */
 
+    [ExtendedLayout(ExtendedLayoutKind.CStruct)]
     public unsafe struct hostfxr_initialize_parameters {
         public nuint  size;
         public sbyte* host_path;
         public sbyte* dotnet_root;
     }
 
+    [ExtendedLayout(ExtendedLayoutKind.CStruct)]
     public readonly unsafe struct hostfxr_framework_result {
         public readonly nuint  size;
         public readonly sbyte* name;
@@ -30,6 +32,7 @@ internal static partial class PInvoke {
         public readonly sbyte* resolved_path;
     }
 
+    [ExtendedLayout(ExtendedLayoutKind.CStruct)]
     public readonly unsafe struct hostfxr_resolve_frameworks_result {
         public readonly nuint                     size;
         public readonly nuint                     resolved_count;
@@ -137,7 +140,7 @@ internal static partial class ModManager {
         }
 
         if (ret != ERROR.ERROR_SUCCESS) {
-            Console.WriteLine($"[!] RegOpenKeyExW() failed with code 0x{ret:X}.\n");
+            Console.WriteLine($"[!] RegOpenKeyExW() failed with code 0x{ret:X}.");
             return FhCheckResult.INTERNAL_ERROR;
         }
 
@@ -158,7 +161,7 @@ internal static partial class ModManager {
                 || Windows.RegGetValueW(key, null, ptr_minor,     reg_flags, null, &val_minor,     &reg_type_sz) != ERROR.ERROR_SUCCESS
                 || Windows.RegGetValueW(key, null, ptr_bld,       reg_flags, null, &val_bld,       &reg_type_sz) != ERROR.ERROR_SUCCESS
             ) {
-                Console.WriteLine("[!] RegGetValueW() failed.\n");
+                Console.WriteLine("[!] RegGetValueW() failed.");
                 return FhCheckResult.INTERNAL_ERROR;
             }
         }
@@ -303,7 +306,7 @@ internal static partial class ModManager {
         );
 
         if (rc != 0) {
-            Console.WriteLine($"[!] hostfxr: resolve_frameworks_for_runtime_config() failed with code 0x{rc:X}.\n");
+            Console.WriteLine($"[!] hostfxr: resolve_frameworks_for_runtime_config() failed with code 0x{rc:X}.");
             return FhCheckResult.FAILURE;
         }
 

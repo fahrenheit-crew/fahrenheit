@@ -47,7 +47,7 @@ internal static unsafe partial class ModManager {
                     null,
                     Program.sdl_window,
                     ref filters[0],
-                    2,
+                    filters.Length,
                     Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
                     allowMany: true
                 );
@@ -81,7 +81,7 @@ internal static unsafe partial class ModManager {
                         null,
                         Program.sdl_window,
                         ref filters[0],
-                        1,
+                        filters.Length,
                         Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
                         allowMany: false
                     );
@@ -163,8 +163,13 @@ internal static unsafe partial class ModManager {
         while (*filelist != null) {
             string filepath = Marshal.PtrToStringUTF8((nint)(*filelist))!;
 
-            if (filepath.EndsWith(".manifest.json")) {
-                filepath = new FileInfo(filepath).Directory!.FullName;
+            try {
+                if (filepath.EndsWith(".manifest.json")) {
+                    filepath = Path.GetDirectoryName(filepath)!;
+                }
+            }
+            catch (Exception e) {
+                Log.error($"Failed to install mod: {e.Message}");
             }
 
             need_refresh |= install_mod(filepath);

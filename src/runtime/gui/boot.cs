@@ -125,38 +125,47 @@ public sealed unsafe class FhBootUiModule : FhModule {
     ///     Displays the Fahrenheit logo.
     /// </summary>
     private static void _ui_logo_fh() {
-        if (!_tex_fh    !.try_use(out ImTextureRef logo, out FhTextureMetadata? data_logo)
+        if (!_tex_fh    !.try_use(out ImTextureRef logo, out FhTextureMetadata? data_fh)
         ||  !_tex_fh_sub!.try_use(out ImTextureRef sub,  out FhTextureMetadata? data_sub))
             return;
 
         ImGuiViewportPtr ptr_viewport = ImGui.GetMainViewport();
         ImDrawListPtr    ptr_draw     = ImGui.GetBackgroundDrawList();
 
-        Vector2 logo_pos = ptr_viewport.GetCenter();
+        Vector2 pos_fh   = ptr_viewport.GetCenter();
+        Vector2 size_fh  = data_fh .size * 1.25F * FhApi.Gui.aspect_helper.size;
+        Vector2 size_sub = data_sub.size * 0.80F * FhApi.Gui.aspect_helper.size;
 
-        logo_pos.Y -= (0.1F * ptr_viewport.WorkSize.Y);
+        pos_fh.Y -= FhGlobal.game_id is FhGameId.FFX
+            ? (0.05F * ptr_viewport.WorkSize.Y)
+            : (0.08F * ptr_viewport.WorkSize.Y);
 
-        UV tuv_logo = new(Vector2.Zero, Vector2.One);
-        UV suv_logo = new Rect { pos = logo_pos }
-            .expand(data_logo.size, Alignment2D.CENTER)
-            .as_uv ();
+        UV tuv    = new(Vector2.Zero, Vector2.One);
+        UV suv_fh = new Rect {
+            pos = pos_fh
+        }.expand(size_fh, Alignment2D.CENTER).as_uv();
+
+        UV suv_sub = new Rect {
+            pos = pos_fh with {
+                Y = pos_fh.Y + size_fh.Y / 2
+            }
+        }.expand(size_sub, Alignment2D.CENTER).as_uv();
+
+        /* [fkelava 15/12/26 13:57]
+         * The airship in the X-2 project logo is slightly decentered; we correct that.
+         */
 
         if (FhGlobal.game_id is not FhGameId.FFX) {
-            Vector2 offset = new() { X = 0.1f * data_logo.size.X };
-            suv_logo       = suv_logo.move(offset);
+            Vector2 offset = new() { X = 0.1f * size_fh.X };
+            suv_fh         = suv_fh.move(offset);
         }
-
-        UV tuv_sub = new(Vector2.Zero, Vector2.One);
-        UV suv_sub = new Rect { pos = logo_pos with { Y = logo_pos.Y + data_logo.size.Y / 2 } }
-            .expand(data_sub.size, Alignment2D.CENTER)
-            .as_uv ();
 
         uint col_logo = FhGlobal.game_id is FhGameId.FFX
             ? 0xD0FFFFFF
             : 0xFFFFFFFF;
 
-        ptr_draw.AddImage(logo, suv_logo.p0, suv_logo.p1, tuv_logo.p0, tuv_logo.p1, col_logo);
-        ptr_draw.AddImage(sub,  suv_sub .p0, suv_sub .p1, tuv_sub .p0, tuv_sub .p1);
+        ptr_draw.AddImage(logo, suv_fh .p0, suv_fh .p1, tuv.p0, tuv.p1, col_logo);
+        ptr_draw.AddImage(sub,  suv_sub.p0, suv_sub.p1, tuv.p0, tuv.p1);
     }
 
     /// <summary>

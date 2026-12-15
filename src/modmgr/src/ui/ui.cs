@@ -120,6 +120,7 @@ internal static unsafe partial class ModManager {
         render_config();
         render_import_efl();
         render_save_transfer();
+        render_checks();
     }
 
     public static void show_import_efl(string path, bool is_temp) {

@@ -33,7 +33,7 @@ internal static partial class ModManager {
             | TableFlags.ScrollY
             | TableFlags.SortMulti;
 
-        if (ImGui.BeginTable("Modlist", 6, modlist_flags)) {
+        if (ImGui.BeginTable("Modlist", 5, modlist_flags)) {
             setup_modlist_headers();
 
             int idx = 0;
@@ -55,7 +55,7 @@ internal static partial class ModManager {
     }
 
     public static void setup_modlist_headers() {
-        ImGui.TableSetupColumn("Icon",    ColumnFlags.WidthFixed | ColumnFlags.NoResize);
+        //ImGui.TableSetupColumn("Icon",    ColumnFlags.WidthFixed | ColumnFlags.NoResize);
         ImGui.TableSetupColumn("Name",    ColumnFlags.WidthStretch | ColumnFlags.NoHide);
         ImGui.TableSetupColumn("Version", ColumnFlags.DefaultHide);
         ImGui.TableSetupColumn("Size",    ColumnFlags.DefaultHide);
@@ -79,23 +79,23 @@ internal static partial class ModManager {
         ModData mod = node.Value;
 
         // Icon
-        ImGui.TableSetColumnIndex(0);
-        ImGui.Text("IC\nON");
+        // ImGui.TableSetColumnIndex(0);
+        // ImGui.Text("IC\nON");
 
         // Name
-        ImGui.TableSetColumnIndex(1);
+        ImGui.TableSetColumnIndex(0);
         ImGui.Text(manifest.Name);
 
         // Version
-        ImGui.TableSetColumnIndex(2);
+        ImGui.TableSetColumnIndex(1);
         ImGui.Text(manifest.Version);
 
         // Size
-        ImGui.TableSetColumnIndex(3);
+        ImGui.TableSetColumnIndex(2);
         ImGui.Text(mod.get_size_string());
 
         // Enabled
-        ImGui.TableSetColumnIndex(4);
+        ImGui.TableSetColumnIndex(3);
 
         ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 1.0f);
 
@@ -115,7 +115,7 @@ internal static partial class ModManager {
         ImGui.PopStyleVar();
 
         // ##Controls
-        ImGui.TableSetColumnIndex(5);
+        ImGui.TableSetColumnIndex(4);
 
         ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 1.0f);
 

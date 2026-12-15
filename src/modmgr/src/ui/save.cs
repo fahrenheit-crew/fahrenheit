@@ -183,10 +183,12 @@ internal static partial class ModManager {
             ImGui.CalcTextSize(text_target_2).X
         );
 
-        ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X - text_width);
+        float text_spacing = ImGui.GetStyle().ItemInnerSpacing.X;
+
+        ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X - text_width - text_spacing);
         ImGui.InputText("First Set (Saves 000-100)",  ref _save_transfer_target_1, 50);
 
-        ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X - text_width);
+        ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X - text_width - text_spacing);
         ImGui.InputText("Second Set (Saves 101-199)", ref _save_transfer_target_2, 50);
 
         ImGui.Unindent();

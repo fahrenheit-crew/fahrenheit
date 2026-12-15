@@ -106,20 +106,16 @@ public sealed unsafe class FhBootUiModule : FhModule {
         if (!_tex_se.try_use(out ImTextureRef se, out FhTextureMetadata? se_data))
             return;
 
-        ImGuiViewportPtr ptr_viewport = ImGui.GetMainViewport();
-        ImDrawListPtr    ptr_draw     = ImGui.GetBackgroundDrawList();
+        ImDrawListPtr ptr_draw = ImGui.GetBackgroundDrawList();
 
-        Vector2 se_pos         = new(676f, 719f);
-        Vector2 se_size        = new(697f,  97f);
-        Vector2 se_scaled_size = new(654f,  68f);
-
-        UV suv = new Rect { pos = ptr_viewport.GetCenter() }
-            .expand(se_scaled_size, Alignment2D.CENTER)
-            .as_uv ();
+        UV suv = new Rect {
+            pos  = Vector2.Zero,
+            size = new(1920F, 1080F)
+        }.scale_to_aspect().as_uv();
 
         UV tuv = new Rect {
-            pos  = se_pos,
-            size = se_size,
+            pos  = Vector2.Zero,
+            size = new(2048F, 1536F)
         }.as_uv(se_data.size);
 
         ptr_draw.AddImage(se, suv.p0, suv.p1, tuv.p0, tuv.p1);
@@ -129,7 +125,7 @@ public sealed unsafe class FhBootUiModule : FhModule {
     ///     Displays the Fahrenheit logo.
     /// </summary>
     private static void _ui_logo_fh() {
-        if (!_tex_fh!    .try_use(out ImTextureRef logo, out FhTextureMetadata? data_logo)
+        if (!_tex_fh    !.try_use(out ImTextureRef logo, out FhTextureMetadata? data_logo)
         ||  !_tex_fh_sub!.try_use(out ImTextureRef sub,  out FhTextureMetadata? data_sub))
             return;
 
@@ -206,6 +202,9 @@ public sealed unsafe class FhBootUiModule : FhModule {
 
         if (dt > 1F)
             return;
+
+        // TODO: This is a hack and a half.
+        FhApi.Gui.calc_aspect_helper();
 
         if      (_stage >= BootUiStage.FH_IN) _ui_logo_fh();
         else if (_stage >= BootUiStage.SE_IN) _ui_logo_se();

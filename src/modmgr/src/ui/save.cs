@@ -118,8 +118,6 @@ internal static partial class ModManager {
 
         ImGui.Text(text);
 
-        ImGui.SetCursorPosY(ImGui.GetCursorPosY() - spacing.Y);
-
         bool valid_target_1 = _save_transfer_target_1 != string.Empty;
         bool valid_target_2 = _save_transfer_target_2 != string.Empty
             && _save_transfer_target_2 != _save_transfer_target_1;
@@ -136,6 +134,8 @@ internal static partial class ModManager {
 
         ImGui.SameLine(right - button_size.X);
 
+        ImGui.SetCursorPosY(ImGui.GetCursorPosY() - spacing.Y);
+
         if (count == 0
             || !valid_target_1
             || (count > 100 && !valid_target_2)
@@ -147,8 +147,6 @@ internal static partial class ModManager {
         else if (ImGui.Button($"{button_text}##{game}", button_size)) {
             transfer_saves(game);
         }
-
-        ImGui.SetCursorPosY(ImGui.GetCursorPosY() - spacing.Y);
     }
 
     private static void render_save_transfer() {
@@ -157,7 +155,10 @@ internal static partial class ModManager {
             ImGui.OpenPopup("Save Transfer");
         }
 
-        if (!ImGui.BeginPopupModal("Save Transfer")) {
+        ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), new Vector2(0.5f));
+        ImGui.SetNextWindowSize(new Vector2(450f, 300f));
+
+        if (!ImGui.BeginPopupModal("Save Transfer", ImGuiWindowFlags.NoResize)) {
             return;
         }
 
@@ -260,7 +261,7 @@ internal static partial class ModManager {
         if (count <= 100) return;
 
         string path_fahrenheit_2 = Path.Join(FhEnvironment.Finder.Saves.FullName, "0", _save_transfer_target_2, game_name);
-        
+
         try {
             Directory.CreateDirectory(path_fahrenheit_2);
         }

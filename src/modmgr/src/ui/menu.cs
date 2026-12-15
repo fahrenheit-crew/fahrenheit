@@ -133,12 +133,16 @@ internal static unsafe partial class ModManager {
     private static void _render_menu_manager() {
         if (!ImGui.BeginMenu("Manager")) return;
 
-        if (ImGui.MenuItem("About")) {
-            _about_popup_queued = true;
-        }
-
         if (ImGui.MenuItem("Settings")) {
             show_config();
+        }
+
+        if (ImGui.MenuItem("Perform Checks")) {
+            show_checks();
+        }
+
+        if (ImGui.MenuItem("About")) {
+            _about_popup_queued = true;
         }
 
         ImGui.EndMenu();

@@ -27,7 +27,7 @@ internal unsafe sealed class Program {
     private  static SDLGLContext _sdl_context;
 
     // OGL3
-    private static GL?          _gl_context;
+    private static Hexa.NET.OpenGL.GL? _gl_context;
 
     /* [fkelava 19/07/26 23:56]
      * https://github.com/ocornut/imgui/blob/81c008f90d488d18370dbe6741115e126d67f539/examples/example_sdl3_opengl3/main.cpp#L28
@@ -94,7 +94,7 @@ internal unsafe sealed class Program {
         SDL.SetWindowPosition(sdl_window,
             (int)SDL.SDL_WINDOWPOS_CENTERED_MASK,
             (int)SDL.SDL_WINDOWPOS_CENTERED_MASK);
-        SDL.SetWindowMinimumSize(sdl_window, 375, 400);
+        SDL.SetWindowMinimumSize(sdl_window, 500, 400);
         SDL.ShowWindow       (sdl_window);
 
         // Setup Dear ImGui context

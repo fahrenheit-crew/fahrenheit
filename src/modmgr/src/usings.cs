@@ -36,3 +36,5 @@ global using Hexa.NET.SDL3;
 global using Hexa.NET.OpenGL;
 
 global using HexaGen.Runtime;
+
+global using TerraFX.Interop.Windows;

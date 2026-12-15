@@ -132,23 +132,22 @@ public sealed unsafe class FhBootUiModule : FhModule {
         ImGuiViewportPtr ptr_viewport = ImGui.GetMainViewport();
         ImDrawListPtr    ptr_draw     = ImGui.GetBackgroundDrawList();
 
-        Vector2 logo_size = new(ptr_viewport.WorkSize.Y * 0.6F);
-        Vector2 logo_pos  = ptr_viewport.GetCenter();
+        Vector2 logo_pos = ptr_viewport.GetCenter();
 
         logo_pos.Y -= (0.1F * ptr_viewport.WorkSize.Y);
 
         UV tuv_logo = new(Vector2.Zero, Vector2.One);
         UV suv_logo = new Rect { pos = logo_pos }
-            .expand(logo_size, Alignment2D.CENTER)
+            .expand(data_logo.size, Alignment2D.CENTER)
             .as_uv ();
 
         if (FhGlobal.game_id is not FhGameId.FFX) {
-            Vector2 offset = new() { X = 0.1f * logo_size.X };
+            Vector2 offset = new() { X = 0.1f * data_logo.size.X };
             suv_logo       = suv_logo.move(offset);
         }
 
         UV tuv_sub = new(Vector2.Zero, Vector2.One);
-        UV suv_sub = new Rect { pos = logo_pos with { Y = logo_pos.Y + logo_size.Y / 2 } }
+        UV suv_sub = new Rect { pos = logo_pos with { Y = logo_pos.Y + data_logo.size.Y / 2 } }
             .expand(data_sub.size, Alignment2D.CENTER)
             .as_uv ();
 

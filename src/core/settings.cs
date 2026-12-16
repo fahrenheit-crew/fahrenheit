@@ -279,7 +279,6 @@ public sealed class FhSettingsCategory : FhSetting {
     public FhSettingsCategory(string id, FhSetting[] settings) : base(id) {
         this.settings = settings;
         update_ids(id);
-        update_parents();
     }
 
     /// <summary>Prepends the category's ID to all subordinate settings.</summary>
@@ -319,6 +318,8 @@ public sealed class FhSettingsCategory : FhSetting {
         }
 
         settings = [ .. non_empty_settings ];
+
+        update_parents();
     }
 
     internal override void save(Utf8JsonWriter writer) {

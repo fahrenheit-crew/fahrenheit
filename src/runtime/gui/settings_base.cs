@@ -315,10 +315,8 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
     protected void select_mod(int mod_idx) {
         focus = UiFocus.MODULES;
 
-        scrollable_mods   .hovered = mod_idx;
-        scrollable_modules.hovered = 0;
-
-        _ = FhInternal.Settings.try_get_settings(selected_modules[0].Module, out displayed_settings);
+        scrollable_mods.hovered = mod_idx;
+        hover_module(0);
     }
 
     protected void hover_module(int module_idx) {

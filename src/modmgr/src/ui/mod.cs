@@ -122,8 +122,10 @@ internal static partial class ModManager {
         if (node.Previous is { } prev) {
             if (ImGui.ArrowButton($"Up##{index}", ImGuiDir.Up)) {
                 (prev.Value, node.Value) = (node.Value, prev.Value);
+                save_mod_order();
             }
-        } else {
+        }
+        else {
             ImGui.BeginDisabled();
             ImGui.ArrowButton($"Up##{index}.disabled", ImGuiDir.Up);
             ImGui.EndDisabled();
@@ -132,8 +134,10 @@ internal static partial class ModManager {
         if (node.Next is { } next) {
             if (ImGui.ArrowButton($"Down##{index}", ImGuiDir.Down)) {
                 (next.Value, node.Value) = (node.Value, next.Value);
+                save_mod_order();
             }
-        } else {
+        }
+        else {
             ImGui.BeginDisabled();
             ImGui.ArrowButton($"Down##{index}.disabled", ImGuiDir.Down);
             ImGui.EndDisabled();

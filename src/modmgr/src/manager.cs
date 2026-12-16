@@ -16,6 +16,11 @@ internal enum ModLoadResult {
 internal static partial class ModManager {
     internal static readonly LinkedList<ModData> installed_mods = [];
 
+    internal const string modorder_name = "modorder";
+    internal static string modorder_fn => Path.Join(FhEnvironment.Finder.Config.FullName, modorder_name);
+
+    internal static bool modorder_save_warned;
+
     internal static void init() {
         FhApi.Gui.init();
 
@@ -27,33 +32,60 @@ internal static partial class ModManager {
         }
     }
 
+    internal static void save_mod_order() {
+        try {
+            using FileStream   fs     = File.Open(modorder_fn, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read);
+            using StreamWriter writer = new(fs);
+
+            foreach (ModData mod in installed_mods) {
+                writer.WriteLine(mod.manifest.Id);
+            }
+
+            modorder_save_warned = false;
+        }
+        catch (Exception e) {
+            if (!modorder_save_warned) {
+                Log.error($"Unable to save mod order: {e.Message}");
+                modorder_save_warned = true;
+            }
+        }
+    }
+
     internal static void populate_installed_mods() {
         installed_mods.Clear();
 
         Log.info("Searching for installed mods...");
 
-        //TODO: Fix issue wherein the mod order is not kept between sessions
+        string[] modorder = [];
 
+        // Load mods defined in the saved modorder file
+        try {
+            modorder = File.ReadAllLines(modorder_fn);
+
+            foreach (string mod_id in modorder) {
+                try {
+                    try_add_mod(mod_id);
+                }
+                catch {
+                    // Assume the mod has been removed, and do nothing
+                }
+            }
+        }
+        catch {
+            // Failed to load the modorder file, assume all mods are new
+        }
+
+        // Load new mods not in the modorder file, putting them at the bottom
         foreach (DirectoryInfo mod_dir in FhEnvironment.Finder.Mods.EnumerateDirectories()) {
-            string mod_name = mod_dir.Name;
-
-            (FhManifest? manifest, ModLoadResult result) load_result = try_load_mod(mod_name);
-
-            if (load_result.result == ModLoadResult.OK) {
-                ModData mod = new() {
-                    manifest     = load_result.manifest!,
-                    path         = mod_dir.FullName,
-                    enabled      = false,
-                    size_on_disk = ModManagerUtil.get_folder_size(mod_dir),
-                };
-
-                installed_mods.AddLast(mod);
-            } else {
-                Log.error($"  Failed to load mod: {load_result.result.ToString()}");
+            if (!modorder.Contains(mod_dir.Name)) {
+                try_add_mod(mod_dir.Name);
             }
         }
 
         Log.info($"Found {installed_mods.Count} mods");
+
+        // In case any new mods were discovered, we should save the mod order
+        save_mod_order();
 
         try {
             string   loadorder_path = Path.Join(FhEnvironment.Finder.Mods.FullName, "loadorder");
@@ -69,7 +101,9 @@ internal static partial class ModManager {
                 mod = mod.Next;
             }
         }
-        catch { }
+        catch {
+            // Failed to read the loadorder file, assume one doesn't exist
+        }
     }
 
     internal static bool install_mod(string path) {
@@ -229,6 +263,35 @@ internal static partial class ModManager {
         catch (Exception e) {
             Log.error(e.Message);
             return (null, ModLoadResult.FAILED_TO_OPEN);
+        }
+    }
+
+    internal static void try_add_mod(string mod_name) {
+        (FhManifest? manifest, ModLoadResult result) load_result = try_load_mod(mod_name);
+
+        string mod_path = Path.Join(FhEnvironment.Finder.Mods.FullName, mod_name);
+
+        DirectoryInfo mod_dir;
+
+        try {
+            mod_dir = new(mod_path);
+        }
+        catch (Exception e) {
+            Log.error($"  Failed to load mod: {e.Message}");
+            return;
+        }
+
+        if (load_result.result == ModLoadResult.OK) {
+            ModData mod = new() {
+                manifest     = load_result.manifest!,
+                path         = mod_dir.FullName,
+                enabled      = false,
+                size_on_disk = ModManagerUtil.get_folder_size(mod_dir),
+            };
+
+            installed_mods.AddLast(mod);
+        } else {
+            Log.error($"  Failed to load mod: {load_result.result.ToString()}");
         }
     }
 }

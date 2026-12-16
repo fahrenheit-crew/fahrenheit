@@ -15,25 +15,11 @@ internal static partial class ModManager {
             log.Insert(0, (level, $"[{level}] {message}"));
         }
 
-        public static void info(string message) {
-            add(FhLogLevel.Info, message);
-        }
-
-        public static void warn(string message) {
-            add(FhLogLevel.Warning, message);
-        }
-
-        public static void error(string message) {
-            add(FhLogLevel.Error, message);
-        }
-
-        public static void fatal(string message) {
-            add(FhLogLevel.Fatal, message);
-        }
-
-        public static void debug(string message) {
-            add(FhLogLevel.Debug, message);
-        }
+        public static void info (string message) => add(FhLogLevel.Info,    message);
+        public static void warn (string message) => add(FhLogLevel.Warning, message);
+        public static void error(string message) => add(FhLogLevel.Error,   message);
+        public static void fatal(string message) => add(FhLogLevel.Fatal,   message);
+        public static void debug(string message) => add(FhLogLevel.Debug,   message);
     }
 
     public static void render_log() {

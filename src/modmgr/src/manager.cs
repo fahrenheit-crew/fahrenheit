@@ -129,7 +129,7 @@ internal static partial class ModManager {
             path = zip_dir.FullName;
         }
         catch {
-            temp?.TryDelete(true);
+            temp?.try_delete(true);
         }
 
         // Now we can load the mod from the supplied directory.
@@ -157,18 +157,18 @@ internal static partial class ModManager {
             }
 
             DirectoryInfo dest_dir = new(Path.Join(FhEnvironment.Finder.Mods.FullName, manifest.Id));
-            mod_dir.Copy(dest_dir);
+            mod_dir.copy(dest_dir);
 
             Log.info($"Installed mod: {manifest.Id}");
         }
         catch (Exception e) {
             Log.error($"Failed to install mod: {e.Message}");
-            temp?.TryDelete(true);
+            temp?.try_delete(true);
 
             return false;
         }
 
-        temp?.TryDelete(true);
+        temp?.try_delete(true);
 
         return true;
     }
@@ -219,7 +219,7 @@ internal static partial class ModManager {
             path = zip_dir.FullName;
         }
         catch {
-            temp?.TryDelete(true);
+            temp?.try_delete(true);
         }
 
         DirectoryInfo mod = new(path);
@@ -235,7 +235,7 @@ internal static partial class ModManager {
 
         if (!has_valid_directory) {
             Log.error($"No valid directory found when importing EFL mod. ({string.Join(", ", valid_directories)})");
-            temp?.TryDelete();
+            temp?.try_delete();
 
             return;
         }
@@ -269,29 +269,32 @@ internal static partial class ModManager {
     internal static void try_add_mod(string mod_name) {
         (FhManifest? manifest, ModLoadResult result) load_result = try_load_mod(mod_name);
 
+        if (load_result.result != ModLoadResult.OK) {
+            Log.error($"  Failed to load mod: {load_result.result.ToString()}");
+            return;
+        }
+
         string mod_path = Path.Join(FhEnvironment.Finder.Mods.FullName, mod_name);
 
         DirectoryInfo mod_dir;
+        long mod_size = 0;
 
         try {
-            mod_dir = new(mod_path);
+            mod_dir  = new(mod_path);
+            mod_size = ModManagerUtil.get_folder_size(mod_dir);
         }
         catch (Exception e) {
             Log.error($"  Failed to load mod: {e.Message}");
             return;
         }
 
-        if (load_result.result == ModLoadResult.OK) {
-            ModData mod = new() {
-                manifest     = load_result.manifest!,
-                path         = mod_dir.FullName,
-                enabled      = false,
-                size_on_disk = ModManagerUtil.get_folder_size(mod_dir),
-            };
+        ModData mod = new() {
+            manifest     = load_result.manifest!,
+            path         = mod_dir.FullName,
+            enabled      = false,
+            size_on_disk = mod_size,
+        };
 
-            installed_mods.AddLast(mod);
-        } else {
-            Log.error($"  Failed to load mod: {load_result.result.ToString()}");
-        }
+        installed_mods.AddLast(mod);
     }
 }

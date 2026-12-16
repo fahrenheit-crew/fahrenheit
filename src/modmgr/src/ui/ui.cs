@@ -158,7 +158,7 @@ internal static unsafe partial class ModManager {
 
             if (_efl_import_is_temp_dir) {
                 DirectoryInfo temp = new(_efl_import_path);
-                temp.TryDelete(true);
+                temp.try_delete(true);
             }
 
             _efl_import_was_open = false;
@@ -218,12 +218,12 @@ internal static unsafe partial class ModManager {
                         continue;
 
                     DirectoryInfo target_dir = new(Path.Join(mod.FullName, "efl", "x", dir));
-                    source_dir.Copy(target_dir);
+                    source_dir.copy(target_dir);
                 }
 
                 if (_efl_import_is_temp_dir) {
                     DirectoryInfo temp = new(_efl_import_path);
-                    temp.TryDelete(true);
+                    temp.try_delete(true);
                 }
 
                 Log.info($"Imported EFL mod: {_efl_import_id}");

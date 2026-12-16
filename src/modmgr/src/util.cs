@@ -20,7 +20,7 @@ public static class ModManagerUtil {
         return size;
     }
 
-    public static void Copy(this DirectoryInfo source, DirectoryInfo destination) {
+    public static void copy(this DirectoryInfo source, DirectoryInfo destination) {
         Directory.CreateDirectory(destination.FullName);
 
         foreach (FileInfo file in source.GetFiles()) {
@@ -29,11 +29,11 @@ public static class ModManagerUtil {
 
         foreach (DirectoryInfo sub_dir in source.GetDirectories()) {
             DirectoryInfo sub_dest = new(Path.Join(destination.FullName, sub_dir.Name));
-            sub_dir.Copy(sub_dest);
+            sub_dir.copy(sub_dest);
         }
     }
 
-    public static void TryDelete(this DirectoryInfo directory, bool recursive = false) {
+    public static void try_delete(this DirectoryInfo directory, bool recursive = false) {
         try {
             directory.Delete(recursive);
         }

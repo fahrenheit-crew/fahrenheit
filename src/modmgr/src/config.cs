@@ -19,7 +19,7 @@ internal record struct ModManagerConfig() {
         Path.GetFullPath(Path.Combine(path_proton_exe, "..", "..", ".."));
 }
 
-internal static partial class ModManager {
+internal static unsafe partial class ModManager {
     internal static ModManagerConfig Config        = new();
     internal static ModManagerConfig config_backup = new();
 
@@ -48,13 +48,13 @@ internal static partial class ModManager {
         _config_popup_queued = true;
     }
 
-    internal static void render_config_path(string label, ref string path, int max_length) {
+    internal static void render_config_path(string label, ref string path, int max_length, Action locator) {
         ImGui.SetNextItemWidth(250f);
         ImGui.InputText($"###input-{label}", ref path, (nuint)max_length);
 
         ImGui.SameLine();
         if (ImGui.Button($"Locate##{label}")) {
-            //TODO: Add path location
+            locator();
         }
 
         ImGui.SameLine();
@@ -74,11 +74,11 @@ internal static partial class ModManager {
         ImGui.Checkbox("Show Advanced Options", ref config_backup.show_advanced_options);
 
         // Unfortunately `PathInternal.MaxShortPath` is internal, so we must hardcode 260
-        render_config_path("Path to Game", ref config_backup.path_game, 260);
+        render_config_path("Path to Game", ref config_backup.path_game, 260, locate_game);
 
         if (OperatingSystem.IsLinux()) {
-            render_config_path("Path to Proton Executable", ref config_backup.path_proton_exe,    4096);
-            render_config_path("Path to Proton Prefix",     ref config_backup.path_proton_prefix, 4096);
+            render_config_path("Path to Proton Executable", ref config_backup.path_proton_exe,    4096, locate_proton_exe);
+            render_config_path("Path to Proton Prefix",     ref config_backup.path_proton_prefix, 4096, locate_proton_prefix);
         }
 
         ImGui.Separator();
@@ -108,5 +108,120 @@ internal static partial class ModManager {
         }
 
         ImGui.EndPopup();
+    }
+
+    private static void locate_game() {
+        fixed (byte* exe_name    = "Game Executable (*.exe)"u8)
+        fixed (byte* exe_pattern = "exe"u8) {
+            Span<SDLDialogFileFilter> filters = [
+                new() {
+                    Name    = exe_name,
+                    Pattern = exe_pattern,
+                },
+            ];
+
+            string location = Directory.Exists(config_backup.path_game)
+                ? config_backup.path_game
+                : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+
+            SDL.ShowOpenFileDialog(
+                cb_locate_game,
+                null,
+                Program.sdl_window,
+                ref filters[0],
+                filters.Length,
+                location,
+                false
+            );
+        }
+    }
+
+    private static void cb_locate_game(
+        void*  userdata,
+        byte** filelist,
+        int    filter
+    ) {
+        if (filelist == null) {
+            Log.error(SDL.GetErrorS());
+            return;
+        }
+
+        if (*filelist == null) {
+            return;
+        }
+
+        string filepath = Marshal.PtrToStringUTF8((nint)(*filelist))!;
+
+        config_backup.path_game = Path.GetDirectoryName(filepath)!;
+    }
+
+    private static void locate_proton_exe() {
+        string? proton_dir = Path.GetDirectoryName(config_backup.path_proton_exe);
+
+        string location = Directory.Exists(proton_dir)
+            ? proton_dir
+            : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+
+        SDL.ShowOpenFileDialog(
+            cb_locate_proton_exe,
+            null,
+            Program.sdl_window,
+            null,
+            0,
+            location,
+            false
+        );
+    }
+
+    private static void cb_locate_proton_exe(
+        void*  userdata,
+        byte** filelist,
+        int    filter
+    ) {
+        if (filelist == null) {
+            Log.error(SDL.GetErrorS());
+            return;
+        }
+
+        if (*filelist == null) {
+            return;
+        }
+
+        string filepath = Marshal.PtrToStringUTF8((nint)(*filelist))!;
+
+        config_backup.path_proton_exe = filepath;
+    }
+
+    private static void locate_proton_prefix() {
+        string location = Directory.Exists(config_backup.path_proton_prefix)
+            ? config_backup.path_proton_prefix
+            : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+
+        SDL.ShowOpenFolderDialog(
+            cb_locate_proton_prefix,
+            null,
+            Program.sdl_window,
+            location,
+            false
+        );
+    }
+
+    private static void cb_locate_proton_prefix(
+        void*  userdata,
+        byte** filelist,
+        int    filter
+    ) {
+        if (filelist == null) {
+            Log.error(SDL.GetErrorS());
+            return;
+        }
+
+        if (*filelist == null) {
+            return;
+        }
+
+        string filepath = Marshal.PtrToStringUTF8((nint)(*filelist))!;
+
+        config_backup.path_proton_prefix = Path.GetDirectoryName(filepath)!;
     }
 }

@@ -123,6 +123,7 @@ internal static unsafe partial class ModManager {
         render_import_efl();
         render_save_transfer();
         render_checks();
+        render_first_launch();
     }
 
     public static void show_import_efl(string path, bool is_temp) {
@@ -261,23 +262,32 @@ internal static unsafe partial class ModManager {
             ImGui.OpenPopup("First Launch Configuration");
         }
 
-        if (!ImGui.BeginPopupModal("First Launch Configuration")) {
+        Vector2 window_size = new(529f, 174f);
+
+        if (!OperatingSystem.IsLinux()) {
+            window_size.Y -= 66f;
+        }
+
+        ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), new Vector2(0.5f));
+        ImGui.SetNextWindowSize(window_size);
+
+        if (!ImGui.BeginPopupModal("First Launch Configuration", ImGuiWindowFlags.NoResize)) {
             return;
         }
 
         // Unfortunately `PathInternal.MaxShortPath` is internal, so we must hardcode 260
-        render_config_path("Path to Game", ref config_backup.path_game, 260);
+        render_config_path("Path to Game", ref config_backup.path_game, 260, locate_game);
 
         if (OperatingSystem.IsLinux()) {
-            render_config_path("Path to Proton Executable", ref config_backup.path_proton_exe,    4096);
-            render_config_path("Path to Proton Prefix",     ref config_backup.path_proton_prefix, 4096);
+            render_config_path("Path to Proton Executable", ref config_backup.path_proton_exe,    4096, locate_proton_exe);
+            render_config_path("Path to Proton Prefix",     ref config_backup.path_proton_prefix, 4096, locate_proton_prefix);
         }
 
-        bool has_all_paths = Config.path_game != string.Empty;
+        bool has_all_paths = config_backup.path_game != string.Empty;
 
         if (OperatingSystem.IsLinux()) {
-            has_all_paths &= Config.path_proton_exe    != string.Empty;
-            has_all_paths &= Config.path_proton_prefix != string.Empty;
+            has_all_paths &= config_backup.path_proton_exe    != string.Empty;
+            has_all_paths &= config_backup.path_proton_prefix != string.Empty;
         }
 
         Vector2 button_size = new() {
@@ -291,6 +301,7 @@ internal static unsafe partial class ModManager {
             ImGui.EndDisabled();
         }
         else if (ImGui.Button("Continue", button_size)) {
+            Config = config_backup;
             save_config();
             show_checks();
 

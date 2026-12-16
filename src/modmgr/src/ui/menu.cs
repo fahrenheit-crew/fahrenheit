@@ -63,7 +63,6 @@ internal static unsafe partial class ModManager {
                     Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
                     allowMany: false
                 );
-
             }
             else {
                 //TODO: Localize this filter name
@@ -255,6 +254,7 @@ internal static unsafe partial class ModManager {
     [SupportedOSPlatform("windows")]
     private static void play_windows(FhGameId game, bool debug) {
         ProcessStartInfo info = new() {
+            StartDetached    = true,
             WorkingDirectory = FhEnvironment.Finder.Binaries.FullName,
             FileName         = "fhstage0.exe",
         };
@@ -276,6 +276,7 @@ internal static unsafe partial class ModManager {
     [SupportedOSPlatform("linux")]
     private static void play_linux(FhGameId game, bool debug) {
         ProcessStartInfo info = new() {
+            StartDetached    = true,
             WorkingDirectory = FhEnvironment.Finder.Binaries.FullName,
             FileName         = Config.path_proton_exe,
             Environment = {
@@ -288,6 +289,8 @@ internal static unsafe partial class ModManager {
         info.ArgumentList.Add("run");
         info.ArgumentList.Add("fhstage0.exe");
 
+        // To pass arguments to programs ran through Proton, we pass them in
+        // as a single argument after the program path.
         string fh_args = string.Join(' ', get_args_for_play(game, debug));
 
         info.ArgumentList.Add(fh_args);

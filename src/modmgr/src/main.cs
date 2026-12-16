@@ -94,7 +94,7 @@ internal unsafe sealed class Program {
         SDL.SetWindowPosition(sdl_window,
             (int)SDL.SDL_WINDOWPOS_CENTERED_MASK,
             (int)SDL.SDL_WINDOWPOS_CENTERED_MASK);
-        SDL.SetWindowMinimumSize(sdl_window, 500, 400);
+        SDL.SetWindowMinimumSize(sdl_window, 550, 400);
         SDL.ShowWindow       (sdl_window);
 
         // Setup Dear ImGui context

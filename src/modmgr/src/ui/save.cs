@@ -8,13 +8,16 @@ using System.Diagnostics.CodeAnalysis;
 namespace Fahrenheit.Tools.ModManager;
 
 internal static partial class ModManager {
-    private static bool   _save_transfer_queued;
-    private static int    _save_transfer_count_x;
-    private static int    _save_transfer_count_x2;
-    private static int    _save_transfer_count_lm;
-    private static string _save_transfer_path     = string.Empty;
-    private static string _save_transfer_target_1 = string.Empty;
-    private static string _save_transfer_target_2 = string.Empty;
+    private const string SAVE_TRANSFER_TARGET_1 = "default";
+    private const string SAVE_TRANSFER_TARGET_2 = "extra";
+
+    private static bool _save_transfer_queued;
+
+    private static int _save_transfer_count_x;
+    private static int _save_transfer_count_x2;
+    private static int _save_transfer_count_lm;
+
+    private static string _save_transfer_path = string.Empty;
 
     private static bool try_get_saves_path([NotNullWhen(true)] out string? saves_path) {
         saves_path = null;
@@ -79,15 +82,14 @@ internal static partial class ModManager {
 
     private static void show_save_transfer() {
         if (!check_for_saves()) {
-            // if (OperatingSystem.IsLinux()) {
-            //     FhLog.error("Could not transfer saves: proton prefix path is not set or not valid");
-            //     open_checks();
-            //     return;
-            // }
+            if (OperatingSystem.IsLinux()) {
+                Log.error("Could not transfer saves: proton prefix path may be not set or invalid");
+            }
 
             if (Config.first_launch) {
                 //Config.first_launch = false;
                 save_config();
+
                 return;
             }
         }
@@ -118,10 +120,6 @@ internal static partial class ModManager {
 
         ImGui.Text(text);
 
-        bool valid_target_1 = _save_transfer_target_1 != string.Empty;
-        bool valid_target_2 = _save_transfer_target_2 != string.Empty
-            && _save_transfer_target_2 != _save_transfer_target_1;
-
         float right = ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X;
 
         string button_text = "Transfer";
@@ -136,10 +134,7 @@ internal static partial class ModManager {
 
         ImGui.SetCursorPosY(ImGui.GetCursorPosY() - spacing.Y);
 
-        if (count == 0
-            || !valid_target_1
-            || (count > 100 && !valid_target_2)
-        ) {
+        if (count == 0) {
             ImGui.BeginDisabled();
             ImGui.Button($"{button_text}##{game}", button_size);
             ImGui.EndDisabled();
@@ -156,42 +151,35 @@ internal static partial class ModManager {
         }
 
         ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), new Vector2(0.5f));
-        ImGui.SetNextWindowSize(new Vector2(450f, 300f));
+        ImGui.SetNextWindowSize(new Vector2(420f, 332f));
 
         if (!ImGui.BeginPopupModal("Save Transfer", ImGuiWindowFlags.NoResize)) {
             return;
         }
+
+        Vector2 button_size = new() {
+            X = ImGui.GetContentRegionAvail().X,
+            Y = ImGui.GetTextLineHeightWithSpacing(),
+        };
 
         if (   _save_transfer_count_x == 0
             && _save_transfer_count_x2 == 0
             && _save_transfer_count_lm == 0
         ) {
             ImGui.Text("No saves found to transfer.");
-            ImGui.End();
+
+            if (ImGui.Button("Close", button_size)) {
+                if (Config.first_launch) {
+                    Config.first_launch = false;
+                    save_config();
+                }
+
+                ImGui.CloseCurrentPopup();
+            }
+
+            ImGui.EndPopup();
             return;
         }
-
-        ImGui.Text("Sets to transfer to:");
-
-        ImGui.Indent();
-
-        string text_target_1 = "First Set (Saves 000-100)";
-        string text_target_2 = "Second Set (Saves 101-199)";
-
-        float text_width = float.Max(
-            ImGui.CalcTextSize(text_target_1).X,
-            ImGui.CalcTextSize(text_target_2).X
-        );
-
-        float text_spacing = ImGui.GetStyle().ItemInnerSpacing.X;
-
-        ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X - text_width - text_spacing);
-        ImGui.InputText("First Set (Saves 000-100)",  ref _save_transfer_target_1, 50);
-
-        ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X - text_width - text_spacing);
-        ImGui.InputText("Second Set (Saves 101-199)", ref _save_transfer_target_2, 50);
-
-        ImGui.Unindent();
 
         ImGui.Text("Found save files:");
 
@@ -201,10 +189,20 @@ internal static partial class ModManager {
         render_save_transfer_line(FhGameId.FFX2LM);
         ImGui.Unindent();
 
-        Vector2 button_size = new() {
-            X = ImGui.GetContentRegionAvail().X,
-            Y = ImGui.GetTextLineHeightWithSpacing(),
-        };
+        ImGui.Separator();
+
+        ImGui.Text("Transferred save files will be copied to:");
+
+        ImGui.Indent();
+        ImGui.Text("The 'default' set for saves 001–100 and the autosave.");
+        ImGui.Text("The 'extra' set for saves 101–199.");
+        ImGui.Unindent();
+
+        Vector4 warning_yellow = new(0.86f, 0.83f, 0.10f, 1f);
+
+        ImGui.TextColored(warning_yellow, "Transferring may overwrite existing saves in those sets.");
+
+        ImGui.Separator();
 
         if (ImGui.Button("Close", button_size)) {
             if (Config.first_launch) {
@@ -219,14 +217,6 @@ internal static partial class ModManager {
     }
 
     private static void transfer_saves(FhGameId game) {
-        int count = game switch {
-            FhGameId.FFX    => _save_transfer_count_x,
-            FhGameId.FFX2   => _save_transfer_count_x2,
-            FhGameId.FFX2LM => _save_transfer_count_lm,
-
-            _ => throw new NotImplementedException(),
-        };
-
         string game_name = game switch {
             FhGameId.FFX    => "FINAL FANTASY X",
             FhGameId.FFX2   => "FINAL FANTASY X-2",
@@ -237,14 +227,14 @@ internal static partial class ModManager {
 
         string save_prefix = game switch {
             FhGameId.FFX    => "ffx_",
-            FhGameId.FFX2   or
-            FhGameId.FFX2LM => "ffx2_",
+            FhGameId.FFX2   or FhGameId.FFX2LM => "ffx2_",
 
             _ => throw new NotImplementedException(),
         };
 
         string path_vanilla      = Path.Join(_save_transfer_path, game_name);
-        string path_fahrenheit_1 = Path.Join(FhEnvironment.Finder.Saves.FullName, "0", _save_transfer_target_1, game_name);
+        string path_fahrenheit_1 = Path.Join(FhEnvironment.Finder.Saves.FullName, "0", SAVE_TRANSFER_TARGET_1, game_name);
+        string path_fahrenheit_2 = Path.Join(FhEnvironment.Finder.Saves.FullName, "0", SAVE_TRANSFER_TARGET_2, game_name);
 
         try {
             Directory.CreateDirectory(path_fahrenheit_1);
@@ -255,33 +245,42 @@ internal static partial class ModManager {
         }
 
         for (int i = 0; i < 101; i++) {
+            string filename = $"{save_prefix}{i:D03}";
+            string filepath = Path.Join(path_vanilla, filename);
+
             try {
-                string filename = $"{save_prefix}{i:D03}";
-                FileInfo save = new(Path.Join(path_vanilla, filename));
-                save.CopyTo(Path.Join(path_fahrenheit_1, filename));
+                string dest = Path.Join(path_fahrenheit_1, filename);
+                File.Copy(filepath, dest, true);
             }
-            catch { /* Ignored */ }
-        }
-
-        if (count <= 100) return;
-
-        string path_fahrenheit_2 = Path.Join(FhEnvironment.Finder.Saves.FullName, "0", _save_transfer_target_2, game_name);
-
-        try {
-            Directory.CreateDirectory(path_fahrenheit_2);
-        }
-        catch (Exception e) {
-            Log.error($"Failed to transfer saves: {e.Message}");
-            return;
+            catch {
+                /* Ignored */
+            }
         }
 
         for (int i = 100; i < 200; i++) {
+            string filename = $"{save_prefix}{i:D03}";
+            string filepath = Path.Join(path_vanilla, filename);
+
             try {
-                string filename = $"{save_prefix}{i:D03}";
-                FileInfo save = new(Path.Join(path_vanilla, filename));
-                save.CopyTo(Path.Join(path_fahrenheit_2, filename));
+                // Only create the extra set if necessary
+                if (File.Exists(filepath)) {
+                    Directory.CreateDirectory(path_fahrenheit_2);
+                }
             }
-            catch { /* Ignored */ }
+            catch (Exception e) {
+                Log.error($"Failed to transfer saves: {e.Message}");
+                return;
+            }
+
+            try {
+                string dest = Path.Join(path_fahrenheit_2, filename);
+                File.Copy(filepath, dest, true);
+            }
+            catch {
+                /* Ignored */
+            }
         }
+
+        Log.info($"Saves transferred for {game_name}");
     }
 }

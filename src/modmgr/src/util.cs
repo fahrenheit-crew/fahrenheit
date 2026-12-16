@@ -6,6 +6,15 @@
 namespace Fahrenheit.Tools.ModManager;
 
 public static class ModManagerUtil {
+    /// <summary>Calculate the size of a folder on disk.</summary>
+    /// <param name="dir">The directory to calculate the size of.</param>
+    /// <remarks>
+    ///     This method may throw various exceptions from: <ul>
+    ///         <li><see cref="FileInfo.Length"/></li>
+    ///         <li><see cref="DirectoryInfo.GetFiles()"/></li>
+    ///         <li><see cref="DirectoryInfo.GetDirectories()"/></li>
+    ///     </ul>
+    /// </remarks>
     public static long get_folder_size(DirectoryInfo dir) {
         long size = 0;
 
@@ -20,6 +29,16 @@ public static class ModManagerUtil {
         return size;
     }
 
+    /// <summary>Copy this directory to another one.</summary>
+    /// <param name="source">The directory to copy.</param>
+    /// <param name="destination">The directory to copy to.</param>
+    /// <remarks>
+    ///     This method may throw various exceptions from: <ul>
+    ///         <li><see cref="Directory.CreateDirectory(string)"/></li>
+    ///         <li><see cref="DirectoryInfo.GetFiles()"/></li>
+    ///         <li><see cref="DirectoryInfo.GetDirectories()"/></li>
+    ///     </ul>
+    /// </remarks>
     public static void copy(this DirectoryInfo source, DirectoryInfo destination) {
         Directory.CreateDirectory(destination.FullName);
 

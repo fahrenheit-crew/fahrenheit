@@ -3,8 +3,6 @@
 // This file is part of Fahrenheit, © 2023-2026 The Fahrenheit contributors.
 // It is licensed to you under the GNU Lesser General Public License, version 3.0 or later. See COPYING, COPYING.LESSER.
 
-using System.Buffers;
-
 namespace Fahrenheit.Tools.ModManager;
 
 using unsafe hostfxr_resolve_frameworks_result_fn = delegate* unmanaged[Cdecl]<PInvoke.hostfxr_resolve_frameworks_result*, void*, void>;
@@ -413,22 +411,20 @@ internal static partial class ModManager {
             using FileStream file_exe_x  = File.OpenRead(path_exe_x);
             using FileStream file_exe_x2 = File.OpenRead(path_exe_x2);
 
-            using Hasher hasher_x = Hasher.New();
+            using Hasher hasher_x  = Hasher.New();
+            using Hasher hasher_x2 = Hasher.New();
 
             int read_x;
             while ((read_x = file_exe_x.Read(buf.AsSpan())) != 0) {
                 hasher_x.Update(buf.AsSpan(0, read_x));
             }
 
-            Hash hash_x = hasher_x.Finalize();
-
-            using Hasher hasher_x2 = Hasher.New();
-
             int read_x2;
             while ((read_x2 = file_exe_x2.Read(buf.AsSpan())) != 0) {
                 hasher_x2.Update(buf.AsSpan(0, read_x2));
             }
 
+            Hash hash_x  = hasher_x .Finalize();
             Hash hash_x2 = hasher_x2.Finalize();
 
             bool valid_x  = hash_x  == HASH_STEAM_X  || hash_x  == HASH_GOG_X;
@@ -519,6 +515,8 @@ internal static partial class ModManager {
 
         Vector2 window_size = new(330f, 212f);
 
+        // We don't perform the VC++ Redist checks on Linux, so we adjust the
+        // window size and forgo rendering them.
         if (OperatingSystem.IsLinux()) {
             window_size.Y -= 56f;
         }

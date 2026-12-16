@@ -76,7 +76,7 @@ internal static partial class ModManager {
 
     public static void render_mod(LinkedListNode<ModData> node, int index) {
         FhManifest manifest = node.Value.manifest;
-        ModData mod = node.Value;
+        ModData    mod      = node.Value;
 
         // Icon
         // ImGui.TableSetColumnIndex(0);

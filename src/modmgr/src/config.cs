@@ -73,7 +73,16 @@ internal static unsafe partial class ModManager {
             ImGui.OpenPopup("Settings");
         }
 
-        if (!ImGui.BeginPopupModal("Settings")) {
+        Vector2 window_size = new(523f, 148f);
+
+        if (OperatingSystem.IsLinux()) {
+            window_size.Y += 68f;
+        }
+
+        ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), new Vector2(0.5f));
+        ImGui.SetNextWindowSize(window_size);
+
+        if (!ImGui.BeginPopupModal("Settings", ImGuiWindowFlags.NoResize)) {
             return;
         }
 
@@ -89,7 +98,11 @@ internal static unsafe partial class ModManager {
 
         ImGui.Separator();
 
-        if (ImGui.Button("Reset to Defaults")) {
+        Vector2 button_size = ImGui.GetContentRegionAvail();
+        button_size.X -= ImGui.GetStyle().ItemSpacing.X * 2f;
+        button_size.X /= 3f;
+
+        if (ImGui.Button("Reset to Defaults", button_size)) {
             config_backup = new() {
                 first_launch = false,
             };
@@ -99,16 +112,16 @@ internal static unsafe partial class ModManager {
 
         if (Config == config_backup) {
             ImGui.BeginDisabled();
-            ImGui.Button("Apply");
+            ImGui.Button("Apply", button_size);
             ImGui.EndDisabled();
-        } else if (ImGui.Button("Apply")) {
+        } else if (ImGui.Button("Apply", button_size)) {
             Config = config_backup;
             save_config();
         }
 
         ImGui.SameLine();
 
-        if (ImGui.Button("Cancel")) {
+        if (ImGui.Button("Cancel", button_size)) {
             config_backup = Config;
             ImGui.CloseCurrentPopup();
         }

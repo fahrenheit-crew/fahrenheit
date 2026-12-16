@@ -545,9 +545,7 @@ public partial class FhSettingsUiX {
 
             int precision = int.Min(number.precision, MAX_PRECISION);
 
-            string value_text = number.integers_only
-                ? value.ToString( "D",            CultureInfo.InvariantCulture)
-                : value.ToString($"F{precision}", CultureInfo.InvariantCulture);
+            string value_text = value.ToString($"F{precision}", CultureInfo.InvariantCulture);
 
             FhApi.Gui.draw_text(
                 draw,

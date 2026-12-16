@@ -279,7 +279,6 @@ public sealed class FhSettingsCategory : FhSetting {
     public FhSettingsCategory(string id, FhSetting[] settings) : base(id) {
         this.settings = settings;
         update_ids(id);
-        update_parents();
     }
 
     /// <summary>Prepends the category's ID to all subordinate settings.</summary>
@@ -319,6 +318,8 @@ public sealed class FhSettingsCategory : FhSetting {
         }
 
         settings = [ .. non_empty_settings ];
+
+        update_parents();
     }
 
     internal override void save(Utf8JsonWriter writer) {
@@ -371,15 +372,15 @@ public class FhSettingNumber : FhSetting<double> {
 
         ArgumentOutOfRangeException.ThrowIfGreaterThan(step, max - min);
 
+        ArgumentOutOfRangeException.ThrowIfLessThan   (precision,  0);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(precision, 15);
+
         if (integers_only) {
             ArgumentOutOfRangeException.ThrowIfEqual(double.IsInteger(min),  false);
             ArgumentOutOfRangeException.ThrowIfEqual(double.IsInteger(max),  false);
             ArgumentOutOfRangeException.ThrowIfEqual(double.IsInteger(step), false);
 
             precision = 0;
-        }
-        else {
-            ArgumentOutOfRangeException.ThrowIfGreaterThan(precision, 15);
         }
 
         this.min  = min;

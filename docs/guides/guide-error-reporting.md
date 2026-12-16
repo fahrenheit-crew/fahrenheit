@@ -4,7 +4,7 @@ Fahrenheit handles crash detection and dump collection for users and modders thr
 This guide explains how to collect error information and report errors.
 
 ## Reporting errors
-Report errors in the [#mod-help](https://discord.com/channels/1328407223528853598/1579575945193332869) 
+Report errors in the [#mod-help](https://discord.com/channels/1328407223528853598/1579575945193332869)
 channel in the [Cid's Salvage Ship](https://discord.gg/AGx2grw9nD) Discord.
 
 Read the [support and versioning guide](guide-support.md) to see whether things
@@ -23,9 +23,9 @@ They contain information that developers and modders need to diagnose and fix is
 | Module logs        | The [`logs`](../design/install-structure.md#logs) folder of your installation.   |
 
 > [!IMPORTANT]
-> When you crash, Stage 0 attempts to retrieve symbols from the Microsoft and Proton symbol servers. 
+> When you crash, Stage 0 attempts to retrieve symbols from the Microsoft and Proton symbol servers.
 >
-> This can take up to 20-60 seconds, during which time it may look frozen. Allow it to finish.
+> This can take up to 20-60 seconds, during which it may look frozen. Allow it to finish.
 
 > [!IMPORTANT]
 > Crash logs and dumps **may contain personally identifiable information.**
@@ -66,7 +66,7 @@ This disables its integrated debugger and crash reporting tools. You **must not*
 
 > [!IMPORTANT]
 > You **will not receive any assistance** with errors encountered while this switch is active.
-> 
+>
 > This mode may be removed or altered in the future without warning.
 
 ## Guidelines for modders

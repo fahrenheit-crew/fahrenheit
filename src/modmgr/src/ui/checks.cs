@@ -3,13 +3,15 @@
 // This file is part of Fahrenheit, © 2023-2026 The Fahrenheit contributors.
 // It is licensed to you under the GNU Lesser General Public License, version 3.0 or later. See COPYING, COPYING.LESSER.
 
+using System.Text;
+
 namespace Fahrenheit.Tools.ModManager;
 
 using unsafe hostfxr_resolve_frameworks_result_fn = delegate* unmanaged[Cdecl]<PInvoke.hostfxr_resolve_frameworks_result*, void*, void>;
 
 internal static partial class PInvoke {
     /* [fkelava 13/12/26 14:57]
-     * In `hostfxr` strings are UTF-16 on Windows and UTF-8 on non-Windows.
+     * In `hostfxr`, strings are UTF-16 on Windows and UTF-8 on non-Windows.
      * https://github.com/dotnet/runtime/blob/ae989d4dc9599943d80ff5ba833ec07eead71a11/src/native/corehost/hostfxr.h#L15
      *
      * `sbyte*` is chosen because the `sbyte*` string ctor is taken as "UTF-8 on non-Windows".
@@ -347,23 +349,6 @@ internal static partial class ModManager {
             return FhCheckResult.INTERNAL_ERROR;
         }
 
-        string program_files = Path.Join(
-            Config.path_proton_prefix,
-            "pfx",
-            "drive_c",
-            arch == FhCheckArch.X86
-                ? "Program Files (x86)"
-                : "Program Files"
-        );
-
-        byte*      path_dotnet = stackalloc byte[0x1000];
-        Span<char> span_dotnet = new(path_dotnet, 0x1000 * sizeof(byte) / sizeof(char));
-
-        if (!Path.TryJoin(program_files, "dotnet", span_dotnet, out _)) {
-            Console.WriteLine($"[!] Cannot create path to `dotnet`.");
-            return FhCheckResult.INTERNAL_ERROR;
-        }
-
         string rtcfg_name = arch switch {
             FhCheckArch.X86 => "fhr.runtimeconfig.json",      // Or anything else known to be x86 only.
             FhCheckArch.X64 => "fhmodmgr.runtimeconfig.json", // Or anything else known to be x64 only.
@@ -371,16 +356,39 @@ internal static partial class ModManager {
             _ => throw new UnreachableException(),
         };
 
-        byte*      path_rtcfg = stackalloc byte[0x1000];
-        Span<char> span_rtcfg = new(path_rtcfg, 0x1000 * sizeof(byte) / sizeof(char));
+        string dotnet = Path.Join(
+            Config.path_proton_prefix,
+            "pfx",
+            "drive_c",
+            arch == FhCheckArch.X86
+                ? "Program Files (x86)"
+                : "Program Files",
+            "dotnet"
+        );
 
-        if (!Path.TryJoin(Path.GetDirectoryName(Environment.ProcessPath), rtcfg_name, span_rtcfg, out _)) {
-            Console.WriteLine($"[!] Cannot create path to `{rtcfg_name}`.");
-            return FhCheckResult.INTERNAL_ERROR;
+        string rtcfg = Path.Join(
+            Path.GetDirectoryName(Environment.ProcessPath),
+            rtcfg_name
+        );
+
+        if (dotnet.Length > 0x1000 || rtcfg.Length > 0x1000) {
+            return FhCheckResult.FAILURE;
+        }
+
+        byte* path_dotnet = stackalloc byte[0x1001];
+
+        fixed (char* ptr_dotnet = dotnet.ToCharArray()) {
+            Encoding.UTF8.GetBytes(ptr_dotnet, dotnet.Length, path_dotnet, dotnet.Length);
+        }
+
+        byte* path_rtcfg = stackalloc byte[0x1001];
+
+        fixed (char* ptr_rtcfg = rtcfg.ToCharArray()) {
+            Encoding.UTF8.GetBytes(ptr_rtcfg, rtcfg.Length, path_rtcfg, rtcfg.Length);
         }
 
         PInvoke.hostfxr_initialize_parameters hostfxr_params;
-        hostfxr_params.dotnet_root = (sbyte*) path_dotnet;
+        hostfxr_params.dotnet_root = (sbyte*)path_dotnet;
 
         int rc = PInvoke.hostfxr_resolve_frameworks_for_runtime_config(
             path_rtcfg,

@@ -43,15 +43,13 @@ internal static partial class ModManager {
         return Directory.Exists(saves_path);
     }
 
-    private static int count_saves(string[] files, string prefix) {
+    private static int count_saves(string path, string prefix) {
         int count = 0;
 
-        for (int i = 0; i < files.Length; i++) {
-            files[i] = Path.GetFileName(files[i]);
-        }
-
         for (int i = 1; i < 200; i++) {
-            if (files.Contains($"{prefix}{i:D03}")) {
+            string filepath = Path.Join(path, $"{prefix}{i:D03}");
+
+            if (File.Exists(filepath)) {
                 count += 1;
             }
         }
@@ -70,13 +68,9 @@ internal static partial class ModManager {
         string saves_x2 = Path.Join(saves_path, "FINAL FANTASY X-2");
         string saves_lm = Path.Join(saves_path, "FINAL FANTASY X-2 LAST MISSION");
 
-        string[] files_x  = Directory.GetFiles(saves_x,  "ffx_*" );
-        string[] files_x2 = Directory.GetFiles(saves_x2, "ffx2_*");
-        string[] files_lm = Directory.GetFiles(saves_lm, "ffx2_*");
-
-        _save_transfer_count_x  = count_saves(files_x,  "ffx_");
-        _save_transfer_count_x2 = count_saves(files_x2, "ffx2_");
-        _save_transfer_count_lm = count_saves(files_lm, "ffx2_");
+        _save_transfer_count_x  = count_saves(saves_x,  "ffx_");
+        _save_transfer_count_x2 = count_saves(saves_x2, "ffx2_");
+        _save_transfer_count_lm = count_saves(saves_lm, "ffx2_");
 
         return _save_transfer_count_x  != 0
             || _save_transfer_count_x2 != 0
@@ -252,8 +246,6 @@ internal static partial class ModManager {
         string path_vanilla      = Path.Join(_save_transfer_path, game_name);
         string path_fahrenheit_1 = Path.Join(FhEnvironment.Finder.Saves.FullName, "0", _save_transfer_target_1, game_name);
 
-        DirectoryInfo vanilla = new(path_vanilla);
-
         try {
             Directory.CreateDirectory(path_fahrenheit_1);
         }
@@ -265,7 +257,7 @@ internal static partial class ModManager {
         for (int i = 0; i < 101; i++) {
             try {
                 string filename = $"{save_prefix}{i:D03}";
-                FileInfo save = vanilla.GetFiles(filename)[0];
+                FileInfo save = new(Path.Join(path_vanilla, filename));
                 save.CopyTo(Path.Join(path_fahrenheit_1, filename));
             }
             catch { /* Ignored */ }
@@ -286,7 +278,7 @@ internal static partial class ModManager {
         for (int i = 100; i < 200; i++) {
             try {
                 string filename = $"{save_prefix}{i:D03}";
-                FileInfo save = vanilla.GetFiles(filename)[0];
+                FileInfo save = new(Path.Join(path_vanilla, filename));
                 save.CopyTo(Path.Join(path_fahrenheit_2, filename));
             }
             catch { /* Ignored */ }

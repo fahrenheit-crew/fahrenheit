@@ -23,8 +23,8 @@ internal unsafe sealed class Program {
 
     // SDL3
     internal static SDLWindow*   sdl_window;
-    private  static uint         _sdl_window_id;
-    private  static SDLGLContext _sdl_context;
+    internal static uint         sdl_window_id;
+    internal static SDLGLContext sdl_context;
 
     // OGL3
     private static Hexa.NET.OpenGL.GL? _gl_context;
@@ -77,10 +77,10 @@ internal unsafe sealed class Program {
             return;
         }
 
-        _sdl_window_id = SDL.GetWindowID    (sdl_window);
-        _sdl_context   = SDL.GLCreateContext(sdl_window);
+        sdl_window_id = SDL.GetWindowID    (sdl_window);
+        sdl_context   = SDL.GLCreateContext(sdl_window);
 
-        if (_sdl_context == SDLGLContext.Null) {
+        if (sdl_context == SDLGLContext.Null) {
             Console.WriteLine($"Fault in SDL_GL_CreateContext() - {SDL.GetErrorS()}");
             return;
         }
@@ -89,7 +89,7 @@ internal unsafe sealed class Program {
          * For some reason we do not get SDL_WINDOWPOS_CENTERED defined. We improvise.
          */
 
-        SDL.GLMakeCurrent    (sdl_window, _sdl_context);
+        SDL.GLMakeCurrent    (sdl_window, sdl_context);
         SDL.GLSetSwapInterval(1); // Enable VSync
         SDL.SetWindowPosition(sdl_window,
             (int)SDL.SDL_WINDOWPOS_CENTERED_MASK,
@@ -117,7 +117,7 @@ internal unsafe sealed class Program {
 
         // Setup Platform/Renderer backends
         ImGuiImplSDL3.SetCurrentContext(ctx);
-        ImGuiImplSDL3.InitForOpenGL    (new SDLWindowPtrB((SDLWindowB*)sdl_window), (void*)_sdl_context.Handle);
+        ImGuiImplSDL3.InitForOpenGL    (new SDLWindowPtrB((SDLWindowB*)sdl_window), (void*)sdl_context.Handle);
 
         ImGuiImplOpenGL3.SetCurrentContext(ctx);
         ImGuiImplOpenGL3.Init             ((byte*)null);
@@ -128,7 +128,7 @@ internal unsafe sealed class Program {
          * See comment beneath main loop body.
          */
 
-        _gl_context = new(new FhGlContext(sdl_window, _sdl_context));
+        _gl_context = new(new FhGlContext(sdl_window, sdl_context));
 
         // Main loop
         bool     quit = false;
@@ -141,7 +141,7 @@ internal unsafe sealed class Program {
 
                 quit = (SDLEventType)msg.Type switch {
                     SDLEventType.Quit                                                            => true,
-                    SDLEventType.WindowCloseRequested when msg.Window.WindowID == _sdl_window_id => true,
+                    SDLEventType.WindowCloseRequested when msg.Window.WindowID == sdl_window_id => true,
                     _                                                                            => false
                 };
             }
@@ -179,7 +179,7 @@ internal unsafe sealed class Program {
 
         ImGui.DestroyContext();
 
-        SDL.GLDestroyContext(_sdl_context);
+        SDL.GLDestroyContext(sdl_context);
         SDL.DestroyWindow   (sdl_window);
         SDL.Quit();
     }

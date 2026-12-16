@@ -29,16 +29,22 @@ internal static unsafe partial class ModManager {
     private static bool _config_popup_queued;
 
     internal static void save_config() {
-        using FileStream config_fs = File.Open(config_fn, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read);
-        config_fs.Write(JsonSerializer.SerializeToUtf8Bytes(Config, FhUtil.InternalJsonOpts));
+        try {
+            using FileStream config_fs = File.Open(config_fn, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read);
+            config_fs.Write(JsonSerializer.SerializeToUtf8Bytes(Config, FhUtil.InternalJsonOpts));
+        }
+        catch (Exception e) {
+            Log.error($"Unable to save settings: {e.Message}");
+        }
     }
 
     internal static void load_config() {
         try {
             using FileStream config_fs = File.Open(config_fn, FileMode.Open, FileAccess.Read, FileShare.Read);
             Config = JsonSerializer.Deserialize<ModManagerConfig>(config_fs, FhUtil.InternalJsonOpts);
-        } catch {
-            // If anything goes wrong, we fall back to defaults
+        }
+        catch (Exception e) {
+            Log.warn($"Unable to load settings; falling back to defaults: {e.Message}");
         }
     }
 

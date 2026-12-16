@@ -375,13 +375,12 @@ internal static partial class ModManager {
             return FhCheckResult.FAILURE;
         }
 
-        byte* path_dotnet = stackalloc byte[0x1001];
+        byte* path_dotnet = (byte*)NativeMemory.AllocZeroed(0x1000);
+        byte* path_rtcfg  = (byte*)NativeMemory.AllocZeroed(0x1000);
 
         fixed (char* ptr_dotnet = dotnet.ToCharArray()) {
             Encoding.UTF8.GetBytes(ptr_dotnet, dotnet.Length, path_dotnet, dotnet.Length);
         }
-
-        byte* path_rtcfg = stackalloc byte[0x1001];
 
         fixed (char* ptr_rtcfg = rtcfg.ToCharArray()) {
             Encoding.UTF8.GetBytes(ptr_rtcfg, rtcfg.Length, path_rtcfg, rtcfg.Length);
@@ -396,6 +395,9 @@ internal static partial class ModManager {
             &setup_hostfxr_resolve_cb,
             null
         );
+
+        NativeMemory.Free(path_dotnet);
+        NativeMemory.Free(path_rtcfg);
 
         if (rc != 0) {
             Console.WriteLine($"[!] hostfxr: resolve_frameworks_for_runtime_config() failed with code 0x{rc:X}.");

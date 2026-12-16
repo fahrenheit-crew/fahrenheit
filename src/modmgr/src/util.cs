@@ -6,6 +6,14 @@
 namespace Fahrenheit.Tools.ModManager;
 
 public static class ModManagerUtil {
+    public static bool is_valid_filename(string filename) {
+        const string posix_pattern = "^[A-Za-z0-9._][A-Za-z0-9._-]*$";
+
+        Regex regex = new(posix_pattern);
+
+        return regex.IsMatch(filename);
+    }
+
     /// <summary>Calculate the size of a folder on disk.</summary>
     /// <param name="dir">The directory to calculate the size of.</param>
     /// <remarks>

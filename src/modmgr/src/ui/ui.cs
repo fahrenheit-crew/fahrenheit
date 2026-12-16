@@ -148,7 +148,7 @@ internal static unsafe partial class ModManager {
             ImGui.OpenPopup("Import EFL Mod");
         }
 
-        ImGui.SetNextWindowSize(new(350f, 306f));
+        ImGui.SetNextWindowSize(new(350f, 338f));
         ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), new Vector2(0.5f));
         if (!ImGui.BeginPopupModal("Import EFL Mod", ImGuiWindowFlags.NoResize)) {
             if (!_efl_import_was_open)
@@ -164,7 +164,20 @@ internal static unsafe partial class ModManager {
             return;
         }
 
-        ImGui.InputText("ID",          ref _efl_import_id,       50);
+        Vector4 color_error = new(0.88f, 0.20f, 0.12f, 1f);
+
+        bool bad_id = !ModManagerUtil.is_valid_filename(_efl_import_id);
+
+        if (bad_id) {
+            ImGui.PushStyleColor(ImGuiCol.Text, color_error);
+        }
+
+        ImGui.InputText("ID", ref _efl_import_id, 50);
+
+        if (bad_id) {
+            ImGui.PopStyleColor();
+        }
+
         ImGui.InputText("Name",        ref _efl_import_name,    100);
         ImGui.InputText("Description", ref _efl_import_desc,    200);
         ImGui.InputText("Author",      ref _efl_import_authors, 100);
@@ -173,7 +186,15 @@ internal static unsafe partial class ModManager {
 
         ImGui.Checkbox("Separate Saves", ref _efl_import_separate_saves);
 
-        if (ImGui.Button("Import", new Vector2(ImGui.GetContentRegionAvail().X, 0f))) {
+        Vector2 button_size = ImGui.GetContentRegionAvail();
+        button_size.Y = 0f;
+
+        if (bad_id) {
+            ImGui.BeginDisabled();
+            ImGui.Button("Import", button_size);
+            ImGui.EndDisabled();
+        }
+        else if (ImGui.Button("Import", button_size)) {
             try {
                 DirectoryInfo mod = new(Path.Join(FhEnvironment.Finder.Mods.FullName, _efl_import_id));
                 mod.Create();
@@ -232,6 +253,10 @@ internal static unsafe partial class ModManager {
                 Log.error($"Failed to import EFL mod: {e.Message}");
             }
 
+            ImGui.CloseCurrentPopup();
+        }
+
+        if (ImGui.Button("Close", button_size)) {
             ImGui.CloseCurrentPopup();
         }
 

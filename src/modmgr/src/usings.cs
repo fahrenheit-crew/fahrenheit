@@ -26,6 +26,7 @@ global using System.Runtime.CompilerServices;
 global using System.Runtime.InteropServices;
 global using System.Runtime.Versioning;
 global using System.Text.Json;
+global using System.Text.RegularExpressions;
 
 // ImGui C# binding
 global using Hexa.NET.ImGui;

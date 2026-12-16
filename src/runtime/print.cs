@@ -14,11 +14,9 @@ public unsafe sealed class FhPrintControlModule : FhModule {
     private sealed class Settings : FhSettingProvider<FhPrintControlModule> {
         protected internal override IEnumerable<FhSetting> get() => [
             enable,
-            wrap_width,
         ];
 
         public readonly FhSettingToggle enable = new("enable", false);
-        public readonly FhSettingNumber wrap_width = new("wrap_width", 2, 0, 5, 1, true);
     }
 
     private readonly Settings _settings = new();

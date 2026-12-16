@@ -21,6 +21,10 @@ internal static partial class ModManager {
 
         load_config();
         populate_installed_mods();
+
+        if (Config.first_launch) {
+            show_first_launch();
+        }
     }
 
     internal static void populate_installed_mods() {

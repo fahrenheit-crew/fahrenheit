@@ -83,13 +83,19 @@ internal static partial class ModManager {
             || _save_transfer_count_lm != 0;
     }
 
-    private static void open_save_transfer() {
+    private static void show_save_transfer() {
         if (!check_for_saves()) {
             // if (OperatingSystem.IsLinux()) {
             //     FhLog.error("Could not transfer saves: proton prefix path is not set or not valid");
             //     open_checks();
             //     return;
             // }
+
+            if (Config.first_launch) {
+                //Config.first_launch = false;
+                save_config();
+                return;
+            }
         }
 
         _save_transfer_queued = true;
@@ -207,6 +213,11 @@ internal static partial class ModManager {
         };
 
         if (ImGui.Button("Close", button_size)) {
+            if (Config.first_launch) {
+                Config.first_launch = false;
+                save_config();
+            }
+
             ImGui.CloseCurrentPopup();
         }
 

@@ -6,6 +6,8 @@
 namespace Fahrenheit.Tools.ModManager;
 
 internal record struct ModManagerConfig() {
+    public bool first_launch = true;
+
     public bool   show_advanced_options = false;
     public string path_game             = string.Empty;
 
@@ -82,7 +84,9 @@ internal static partial class ModManager {
         ImGui.Separator();
 
         if (ImGui.Button("Reset to Defaults")) {
-            config_backup = new();
+            config_backup = new() {
+                first_launch = false,
+            };
         }
 
         ImGui.SameLine();

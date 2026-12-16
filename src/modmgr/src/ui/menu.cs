@@ -96,7 +96,7 @@ internal static unsafe partial class ModManager {
         }
 
         if (ImGui.MenuItem("Transfer Saves from Vanilla")) {
-            open_save_transfer();
+            show_save_transfer();
         }
 
         ImGui.EndMenu();

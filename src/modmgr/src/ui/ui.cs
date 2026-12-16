@@ -21,6 +21,8 @@ internal static unsafe partial class ModManager {
     private static string _efl_import_link    = string.Empty;
     private static bool   _efl_import_separate_saves;
 
+    private static bool _first_launch_queued;
+
     public static void render() {
         ImGuiWindowFlags main_window_flags =
               ImGuiWindowFlags.MenuBar
@@ -230,6 +232,67 @@ internal static unsafe partial class ModManager {
             catch (Exception e) {
                 Log.error($"Failed to import EFL mod: {e.Message}");
             }
+
+            ImGui.CloseCurrentPopup();
+        }
+
+        ImGui.EndPopup();
+    }
+
+    public static void show_first_launch() {
+        _first_launch_queued = true;
+
+        bool has_all_paths = Config.path_game != string.Empty;
+
+        if (OperatingSystem.IsLinux()) {
+            has_all_paths &= Config.path_proton_exe    != string.Empty;
+            has_all_paths &= Config.path_proton_prefix != string.Empty;
+        }
+
+        if (has_all_paths) {
+            _first_launch_queued = false;
+            show_checks();
+        }
+    }
+
+    public static void render_first_launch() {
+        if (_first_launch_queued) {
+            _first_launch_queued = false;
+            ImGui.OpenPopup("First Launch Configuration");
+        }
+
+        if (!ImGui.BeginPopupModal("First Launch Configuration")) {
+            return;
+        }
+
+        // Unfortunately `PathInternal.MaxShortPath` is internal, so we must hardcode 260
+        render_config_path("Path to Game", ref config_backup.path_game, 260);
+
+        if (OperatingSystem.IsLinux()) {
+            render_config_path("Path to Proton Executable", ref config_backup.path_proton_exe,    4096);
+            render_config_path("Path to Proton Prefix",     ref config_backup.path_proton_prefix, 4096);
+        }
+
+        bool has_all_paths = Config.path_game != string.Empty;
+
+        if (OperatingSystem.IsLinux()) {
+            has_all_paths &= Config.path_proton_exe    != string.Empty;
+            has_all_paths &= Config.path_proton_prefix != string.Empty;
+        }
+
+        Vector2 button_size = new() {
+            X = ImGui.GetContentRegionAvail().X,
+            Y = ImGui.GetTextLineHeightWithSpacing(),
+        };
+
+        if (!has_all_paths) {
+            ImGui.BeginDisabled();
+            ImGui.Button("Continue", button_size);
+            ImGui.EndDisabled();
+        }
+        else if (ImGui.Button("Continue", button_size)) {
+            save_config();
+            show_checks();
 
             ImGui.CloseCurrentPopup();
         }

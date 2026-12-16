@@ -62,10 +62,8 @@ internal static unsafe partial class ModManager {
         if (!_initialized_dockspace) {
             _initialized_dockspace = true;
 
-            ImGuiP.DockBuilderRemoveNode(dockspace_id);
-
-            ImGuiP.DockBuilderAddNode(dockspace_id, ImGuiDockNodeFlags.NoUndocking);
-
+            ImGuiP.DockBuilderRemoveNode (dockspace_id);
+            ImGuiP.DockBuilderAddNode    (dockspace_id, ImGuiDockNodeFlags.NoUndocking);
             ImGuiP.DockBuilderSetNodeSize(dockspace_id, ImGui.GetWindowSize());
 
             uint main = dockspace_id;
@@ -76,7 +74,7 @@ internal static unsafe partial class ModManager {
             ImGuiP.DockBuilderDockWindow("Log", logger);
         }
 
-        _render_menu_bar();
+        render_menu_bar();
 
         render_modlist();
 

@@ -12,17 +12,17 @@ internal static unsafe partial class ModManager {
     private static string _about_popup_version =
         Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "Unknown";
 
-    private static void _render_menu_bar() {
+    private static void render_menu_bar() {
         if (!ImGui.BeginMenuBar()) return;
 
-        _render_menu_mods();
-        _render_menu_play();
-        _render_menu_manager();
+        render_menu_mods();
+        render_menu_play();
+        render_menu_manager();
 
         ImGui.EndMenuBar();
     }
 
-    private static void _render_menu_mods() {
+    private static void render_menu_mods() {
         if (!ImGui.BeginMenu("Mods")) return;
 
         if (ImGui.MenuItem("Install Mod")) {
@@ -102,7 +102,7 @@ internal static unsafe partial class ModManager {
         ImGui.EndMenu();
     }
 
-    private static void _render_menu_play() {
+    private static void render_menu_play() {
         if (!ImGui.BeginMenu("Play")) return;
 
         if (ImGui.MenuItem("Final Fantasy X"))
@@ -130,7 +130,7 @@ internal static unsafe partial class ModManager {
         ImGui.EndMenu();
     }
 
-    private static void _render_menu_manager() {
+    private static void render_menu_manager() {
         if (!ImGui.BeginMenu("Manager")) return;
 
         if (ImGui.MenuItem("Settings")) {

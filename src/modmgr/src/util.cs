@@ -5,13 +5,12 @@
 
 namespace Fahrenheit.Tools.ModManager;
 
-public static class ModManagerUtil {
+public static partial class ModManagerUtil {
+    [GeneratedRegex("^[A-Za-z0-9._][A-Za-z0-9._-]*$")]
+    internal static partial Regex regex_valid_filename { get; }
+
     public static bool is_valid_filename(string filename) {
-        const string posix_pattern = "^[A-Za-z0-9._][A-Za-z0-9._-]*$";
-
-        Regex regex = new(posix_pattern);
-
-        return regex.IsMatch(filename);
+        return regex_valid_filename.IsMatch(filename);
     }
 
     /// <summary>Calculate the size of a folder on disk.</summary>

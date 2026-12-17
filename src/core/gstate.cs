@@ -32,6 +32,9 @@ public static class FhGlobal {
     private static FhGameId _init_game_id() {
         FhGameId rv = FhGameId.NULL;
 
+        if (OperatingSystem.IsLinux())
+            return rv;
+
         if      (FhPInvoke.GetModuleHandle("FFX.exe")   != 0) rv = FhGameId.FFX;
         else if (FhPInvoke.GetModuleHandle("FFX-2.exe") != 0) rv = FhGameId.FFX2;
 

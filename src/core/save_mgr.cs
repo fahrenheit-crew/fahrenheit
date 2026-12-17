@@ -292,7 +292,10 @@ public sealed partial class FhSaves {
          */
 
         _sets_create_default();
-        _sets_query_all();
+
+        if (FhGlobal.game_id is not FhGameId.NULL) {
+            _sets_query_all();
+        }
     }
 
     /// <summary>
@@ -460,7 +463,7 @@ public sealed partial class FhSaves {
             if (File.Exists(pal_get_path_for_slot(i, set_name))) count++;
         }
 
-        _sets[set_name] = new FhSaveSet() {
+        _sets[set_name] = new FhSaveSet {
             name         = set_name,
             has_autosave = File.Exists(pal_get_path_for_slot(0, set_name)),
             count_saves  = count,

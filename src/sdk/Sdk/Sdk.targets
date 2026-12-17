@@ -49,7 +49,7 @@
     "Name":"$(AssemblyTitle)",
     "Desc":"$(Description)",
     "Authors":"$(Authors)",
-    "Version":"$(InformationalVersion)",
+    "Version":"$(Version)",
     "Link":"$(FhManifestHomePage)",
     "Dependencies":[],
     "Flags":"$(FhManifestFlags)"

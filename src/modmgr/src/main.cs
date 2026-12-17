@@ -106,9 +106,6 @@ internal unsafe sealed class Program {
         io.ConfigFlags |= ImGuiConfigFlags.NavEnableGamepad;  // Enable Gamepad Controls
         io.ConfigFlags |= ImGuiConfigFlags.DockingEnable;     // Enable Docking
 
-        // Setup Dear ImGui style
-        //ModManager.Gui.init();
-
         // Setup scaling
         style.ScaleAllSizes(main_display_scale); // Bake a fixed style scale. (Changing this requires resetting Style + calling this again).
         style.FontScaleDpi = main_display_scale; // Set initial font scale.

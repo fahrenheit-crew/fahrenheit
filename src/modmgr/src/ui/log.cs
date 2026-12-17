@@ -10,7 +10,7 @@ namespace Fahrenheit.Tools.ModManager;
 internal static partial class ModManager {
     public static List<LogLine> log = [];
 
-    private static class Log {
+    internal static class Log {
         public static void add(FhLogLevel level, string message) {
             log.Insert(0, (level, $"[{level}] {message}"));
         }

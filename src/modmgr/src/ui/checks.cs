@@ -3,8 +3,6 @@
 // This file is part of Fahrenheit, © 2023-2026 The Fahrenheit contributors.
 // It is licensed to you under the GNU Lesser General Public License, version 3.0 or later. See COPYING, COPYING.LESSER.
 
-using System.Text;
-
 namespace Fahrenheit.Tools.ModManager;
 
 using unsafe hostfxr_resolve_frameworks_result_fn = delegate* unmanaged[Cdecl]<PInvoke.hostfxr_resolve_frameworks_result*, void*, void>;
@@ -356,7 +354,7 @@ internal static partial class ModManager {
             _ => throw new UnreachableException(),
         };
 
-        string dotnet = Path.Join(
+        string path_dotnet_root = Path.Join(
             Config.path_proton_prefix,
             "pfx",
             "drive_c",
@@ -366,24 +364,24 @@ internal static partial class ModManager {
             "dotnet"
         );
 
-        string rtcfg = Path.Join(
+        string path_rtcfg_file = Path.Join(
             Path.GetDirectoryName(Environment.ProcessPath),
             rtcfg_name
         );
 
-        if (dotnet.Length > 0x1000 || rtcfg.Length > 0x1000) {
+        if (path_dotnet_root.Length > 0x1000 || path_rtcfg_file.Length > 0x1000) {
             return FhCheckResult.FAILURE;
         }
 
         byte* path_dotnet = (byte*)NativeMemory.AllocZeroed(0x1000);
         byte* path_rtcfg  = (byte*)NativeMemory.AllocZeroed(0x1000);
 
-        fixed (char* ptr_dotnet = dotnet.ToCharArray()) {
-            Encoding.UTF8.GetBytes(ptr_dotnet, dotnet.Length, path_dotnet, dotnet.Length);
+        fixed (char* ptr_dotnet = path_dotnet_root) {
+            Encoding.UTF8.GetBytes(ptr_dotnet, path_dotnet_root.Length, path_dotnet, path_dotnet_root.Length);
         }
 
-        fixed (char* ptr_rtcfg = rtcfg.ToCharArray()) {
-            Encoding.UTF8.GetBytes(ptr_rtcfg, rtcfg.Length, path_rtcfg, rtcfg.Length);
+        fixed (char* ptr_rtcfg = path_rtcfg_file) {
+            Encoding.UTF8.GetBytes(ptr_rtcfg, path_rtcfg_file.Length, path_rtcfg, path_rtcfg_file.Length);
         }
 
         PInvoke.hostfxr_initialize_parameters hostfxr_params;
@@ -505,7 +503,7 @@ internal static partial class ModManager {
             FhCheckResult.SUCCESS        => "Valid",
             FhCheckResult.FAILURE        => "Missing",
             FhCheckResult.MISSING_BIN    => "Missing binaries",
-            FhCheckResult.INVALID_BIN    => "Invalid binaries",
+            FhCheckResult.INVALID_BIN    => "Unsupported game version",
             FhCheckResult.MISSING_VBF    => "Missing archives",
             FhCheckResult.INTERNAL_ERROR => "Internal error",
 
@@ -523,7 +521,7 @@ internal static partial class ModManager {
             ImGui.OpenPopup("Requirement Checks");
         }
 
-        Vector2 window_size = new(330f, 212f);
+        Vector2 window_size = new(355f, 212f);
 
         // We don't perform the VC++ Redist checks on Linux, so we adjust the
         // window size and forgo rendering them.

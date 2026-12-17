@@ -3,14 +3,13 @@
 // This file is part of Fahrenheit, © 2023-2026 The Fahrenheit contributors.
 // It is licensed to you under the GNU Lesser General Public License, version 3.0 or later. See COPYING, COPYING.LESSER.
 
-using System.Reflection;
-
 namespace Fahrenheit.Tools.ModManager;
 
 internal static unsafe partial class ModManager {
     private static bool   _about_popup_queued;
-    private static string _about_popup_version =
-        Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "Unknown";
+    private static string _about_popup_version = FileVersionInfo.GetVersionInfo(
+        Path.Join(FhEnvironment.Finder.Binaries.FullName, "fh.dll")
+    ).FileVersion ?? "Unknown";
 
     private static void render_menu_bar() {
         if (!ImGui.BeginMenuBar()) return;
@@ -54,17 +53,8 @@ internal static unsafe partial class ModManager {
             }
         }
 
-        if (ImGui.MenuItem("Import Legacy EFL Mod")) {
-            if (ImGui.IsKeyDown(ImGuiKey.ModShift)) {
-                SDL.ShowOpenFolderDialog(
-                    cb_import_efl,
-                    null,
-                    Program.sdl_window,
-                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                    allowMany: false
-                );
-            }
-            else {
+        if (ImGui.BeginMenu("Import Legacy EFL Mod")) {
+            if (ImGui.MenuItem("From ZIP")) {
                 //TODO: Localize this filter name
                 fixed (byte* zip_name    = "Mod archive (*.zip)"u8)
                 fixed (byte* zip_pattern = "zip"u8) {
@@ -86,6 +76,18 @@ internal static unsafe partial class ModManager {
                     );
                 }
             }
+
+            if (ImGui.MenuItem("From Folder")) {
+                SDL.ShowOpenFolderDialog(
+                    cb_import_efl,
+                    null,
+                    Program.sdl_window,
+                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                    allowMany: false
+                );
+            }
+
+            ImGui.EndMenu();
         }
 
         ImGui.Separator();
@@ -279,12 +281,11 @@ internal static unsafe partial class ModManager {
             StartDetached    = true,
             WorkingDirectory = FhEnvironment.Finder.Binaries.FullName,
             FileName         = Config.path_proton_exe,
-            Environment = {
-                { "STEAM_COMPAT_DATA_PATH",           Config.path_proton_prefix  },
-                { "STEAM_COMPAT_CLIENT_INSTALL_PATH", Config.path_proton_install },
-                { "WINEDLLOVERRIDES", "dbghelp=n,b" },
-            },
         };
+
+        info.Environment.Add("STEAM_COMPAT_DATA_PATH",           Config.path_proton_prefix);
+        info.Environment.Add("STEAM_COMPAT_CLIENT_INSTALL_PATH", Config.path_proton_install);
+        info.Environment.Add("WINEDLLOVERRIDES", "dbghelp=n,b");
 
         info.ArgumentList.Add("run");
         info.ArgumentList.Add("fhstage0.exe");
@@ -335,7 +336,7 @@ internal static unsafe partial class ModManager {
             return;
         }
 
-        ImGui.Text($"Fahrenheit Version {_about_popup_version}");
+        ImGui.Text($"Fahrenheit v{_about_popup_version}");
         ImGui.Text( "© 2023-2026 The Fahrenheit contributors");
 
         ImGui.Dummy(new Vector2(0f, 8f));

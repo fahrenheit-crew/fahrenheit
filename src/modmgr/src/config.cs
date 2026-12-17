@@ -5,7 +5,7 @@
 
 namespace Fahrenheit.Tools.ModManager;
 
-internal record struct ModManagerConfig() {
+internal record struct ModManagerConfig {
     public bool first_launch = true;
 
     public bool   show_advanced_options = false;
@@ -17,6 +17,8 @@ internal record struct ModManagerConfig() {
 
     public string path_proton_install =>
         Path.GetFullPath(Path.Combine(path_proton_exe, "..", "..", ".."));
+
+    public ModManagerConfig() { }
 }
 
 internal static unsafe partial class ModManager {
@@ -75,6 +77,8 @@ internal static unsafe partial class ModManager {
 
         Vector2 window_size = new(523f, 148f);
 
+        // We also ask for the proton executable and prefix paths on Linux, so we adjust the
+        // window size and render those settings.
         if (OperatingSystem.IsLinux()) {
             window_size.Y += 68f;
         }

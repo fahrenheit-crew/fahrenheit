@@ -10,7 +10,19 @@ public static partial class ModManagerUtil {
     internal static partial Regex regex_valid_filename { get; }
 
     public static bool is_valid_filename(string filename) {
-        return regex_valid_filename.IsMatch(filename);
+        try {
+            return regex_valid_filename.IsMatch(filename);
+        }
+        catch (Exception e) {
+            try {
+                ModManager.Log.error($"Could not verify filename '{filename}': {e.Message}");
+            }
+            catch {
+                ModManager.Log.error("Could not verify filename");
+            }
+
+            return false;
+        }
     }
 
     /// <summary>Calculate the size of a folder on disk.</summary>

@@ -285,10 +285,13 @@ internal static unsafe partial class ModManager {
             ImGui.OpenPopup("First Launch Configuration");
         }
 
-        Vector2 window_size = new(529f, 174f);
+        Vector2 window_size = new(529f, 108f);
 
-        if (!OperatingSystem.IsLinux()) {
-            window_size.Y -= 66f;
+
+        // We also ask for the proton executable and prefix paths on Linux, so we adjust the
+        // window size and render those settings.
+        if (OperatingSystem.IsLinux()) {
+            window_size.Y += 66f;
         }
 
         ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), new Vector2(0.5f));

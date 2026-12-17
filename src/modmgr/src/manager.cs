@@ -76,10 +76,15 @@ internal static partial class ModManager {
         }
 
         // Load new mods not in the modorder file, putting them at the bottom
-        foreach (DirectoryInfo mod_dir in FhEnvironment.Finder.Mods.EnumerateDirectories()) {
-            if (!modorder.Contains(mod_dir.Name)) {
-                try_add_mod(mod_dir.Name);
+        try {
+            foreach (DirectoryInfo mod_dir in FhEnvironment.Finder.Mods.EnumerateDirectories()) {
+                if (!modorder.Contains(mod_dir.Name)) {
+                    try_add_mod(mod_dir.Name);
+                }
             }
+        }
+        catch (Exception e) {
+            Log.error($"Could not find mods: {e.Message}");
         }
 
         Log.info($"Found {installed_mods.Count} mods");
@@ -222,7 +227,15 @@ internal static partial class ModManager {
             temp?.try_delete(true);
         }
 
-        DirectoryInfo mod = new(path);
+        DirectoryInfo mod;
+
+        try {
+            mod = new(path);
+        }
+        catch (Exception e) {
+            Log.error($"Failed to import EFL mod: {e.Message}");
+            return;
+        }
 
         bool has_valid_directory = false;
 

@@ -204,23 +204,24 @@ internal static unsafe partial class ModManager {
                     IndentSize = 4,
                 };
 
-                using FileStream     manifest_fs     = new(Path.Join(mod.FullName, $"{_efl_import_id}.manifest.json"), FileMode.CreateNew);
-                using Utf8JsonWriter manifest_writer = new(manifest_fs, json_opts);
+                using (FileStream     manifest_fs     = new(Path.Join(mod.FullName, $"{_efl_import_id}.manifest.json"), FileMode.CreateNew))
+                using (Utf8JsonWriter manifest_writer = new(manifest_fs, json_opts)) {
+                    FhManifest manifest = new(
+                        _efl_import_id,
+                        _efl_import_name,
+                        _efl_import_desc,
+                        _efl_import_authors,
+                        _efl_import_version,
+                        _efl_import_link,
+                        Dependencies: [ ],
+                        _efl_import_separate_saves
+                            ? FhManifestFlags.SEPARATE_SAVES
+                            : FhManifestFlags.NONE
+                    );
 
-                FhManifest manifest = new(
-                    _efl_import_id,
-                    _efl_import_name,
-                    _efl_import_desc,
-                    _efl_import_authors,
-                    _efl_import_version,
-                    _efl_import_link,
-                    Dependencies: [ ],
-                    _efl_import_separate_saves
-                        ? FhManifestFlags.SEPARATE_SAVES
-                        : FhManifestFlags.NONE
-                );
+                    JsonSerializer.Serialize(manifest_writer, manifest, FhUtil.InternalJsonOpts);
+                }
 
-                JsonSerializer.Serialize(manifest_writer, manifest, FhUtil.InternalJsonOpts);
 
                 ReadOnlySpan<string> efl_directories = [
                     "ffx_data",

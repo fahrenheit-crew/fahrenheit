@@ -232,9 +232,9 @@ internal static unsafe partial class ModManager {
         List<string> args = [ ];
 
         string exe = game switch {
-            FhGameId.FFX    => $"{Config.path_game}/FFX.exe",
+            FhGameId.FFX    => Path.Join(Config.path_game, "FFX.exe"),
             FhGameId.FFX2   or
-            FhGameId.FFX2LM => $"{Config.path_game}/FFX-2.exe",
+            FhGameId.FFX2LM => Path.Join(Config.path_game, "FFX-2.exe"),
             _ => throw new ArgumentOutOfRangeException(nameof(game)),
         };
 
@@ -256,7 +256,6 @@ internal static unsafe partial class ModManager {
     [SupportedOSPlatform("windows")]
     private static void play_windows(FhGameId game, bool debug) {
         ProcessStartInfo info = new() {
-            StartDetached    = true,
             WorkingDirectory = FhEnvironment.Finder.Binaries.FullName,
             FileName         = "fhstage0.exe",
         };

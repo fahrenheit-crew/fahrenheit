@@ -57,8 +57,8 @@ internal static partial class ModManager {
     public static void setup_modlist_headers() {
         //ImGui.TableSetupColumn("Icon",    ColumnFlags.WidthFixed | ColumnFlags.NoResize);
         ImGui.TableSetupColumn("Name",    ColumnFlags.WidthStretch | ColumnFlags.NoHide);
-        ImGui.TableSetupColumn("Version", ColumnFlags.DefaultHide);
-        ImGui.TableSetupColumn("Size",    ColumnFlags.DefaultHide);
+        ImGui.TableSetupColumn("Version");
+        ImGui.TableSetupColumn("Size");
         ImGui.TableSetupColumn("Enabled", ColumnFlags.DefaultSort | ColumnFlags.WidthFixed | ColumnFlags.NoResize | ColumnFlags.NoHide);
 
         ImGui.TableSetupColumn(

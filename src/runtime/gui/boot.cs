@@ -134,20 +134,24 @@ public sealed unsafe class FhBootUiModule : FhModule {
 
         Vector2 pos_fh   = ptr_viewport.GetCenter();
         Vector2 size_fh  = data_fh .size * 1.25F * FhApi.Gui.aspect_helper.size;
-        Vector2 size_sub = data_sub.size * 0.80F * FhApi.Gui.aspect_helper.size;
+        Vector2 size_sub = data_sub.size         * FhApi.Gui.aspect_helper.size;
 
         pos_fh.Y -= FhGlobal.game_id is FhGameId.FFX
-            ? (0.05F * ptr_viewport.WorkSize.Y)
-            : (0.08F * ptr_viewport.WorkSize.Y);
+            ? 0.05F * ptr_viewport.WorkSize.Y
+            : 0.08F * ptr_viewport.WorkSize.Y;
 
         UV tuv    = new(Vector2.Zero, Vector2.One);
         UV suv_fh = new Rect {
             pos = pos_fh
         }.expand(size_fh, Alignment2D.CENTER).as_uv();
 
+        float offset_sub = FhGlobal.game_id is FhGameId.FFX
+            ? 0.03F * ptr_viewport.WorkSize.Y
+            : 0.01F * ptr_viewport.WorkSize.Y;
+
         UV suv_sub = new Rect {
             pos = pos_fh with {
-                Y = pos_fh.Y + size_fh.Y / 2
+                Y = (pos_fh.Y + size_fh.Y / 2) - offset_sub
             }
         }.expand(size_sub, Alignment2D.CENTER).as_uv();
 

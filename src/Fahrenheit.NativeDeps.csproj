@@ -27,7 +27,7 @@ Do not modify or unload it. See `src/stage0/inc/dbgshim/README.md`, `src/stage1/
         <DestDirLegal>$([MSBuild]::NormalizeDirectory('$(_FhOutDir)', 'legal'))</DestDirLegal>
     </PropertyGroup>
 
-    <Target Name="__FhCopyDbgshim" Condition="$([MSBuild]::IsOsPlatform('Windows'))" BeforeTargets="Build">
+    <Target Name="__FhCopyDbgshim" BeforeTargets="Build">
         <PropertyGroup>
             <DbgShimDll>$(PkgMicrosoft_Diagnostics_DbgShim_win-x86)/runtimes/win-x86/native/dbgshim.dll</DbgShimDll>
         </PropertyGroup>

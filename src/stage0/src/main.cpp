@@ -314,7 +314,7 @@ int __cdecl wmain(
      * User-mode debuggers by default force the use of the Windows debug heap. While helpful,
      * it also imposes a sizable performance penalty, especially at shader compilation time.
      *
-     * We disable it by setting _NO_DEBUG_HEAP=1. Stage 0's job is report crashes, not be a full debugger.
+     * We disable it by setting _NO_DEBUG_HEAP=1. Stage 0's job is to report crashes, not be a full debugger.
      *
      * See https://preshing.com/20110717/the-windows-heap-is-slow-when-launched-from-the-debugger/,
      * https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/general-environment-variables.

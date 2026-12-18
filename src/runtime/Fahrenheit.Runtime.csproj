@@ -66,6 +66,19 @@
         </None>
     </ItemGroup>
 
+    <Target Name="__FhCopyDistLicenses" BeforeTargets="Build">
+        <PropertyGroup>
+            <DestDirLegal>$([MSBuild]::NormalizeDirectory('$(_FhOutDir)', 'legal'))</DestDirLegal>
+
+            <_FhLicense>$(_FhRootDir)/COPYING;$(_FhRootDir)/COPYING.LESSER</_FhLicense>
+            <_FhLicenseThirdParty>$(_FhRootDir)/THIRD-PARTY-NOTICES.md</_FhLicenseThirdParty>
+        </PropertyGroup>
+
+        <MakeDir Directories="$(DestDirLegal)" />
+
+        <Copy SourceFiles="$(_FhLicense);$(_FhLicenseThirdParty)" DestinationFolder="$(DestDirLegal)" SkipUnchangedFiles="true" />
+    </Target>
+
     <Target Name="__FhEmitManifest" AfterTargets="Publish">
         <PropertyGroup>
             <!--

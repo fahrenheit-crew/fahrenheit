@@ -24,10 +24,9 @@ Do not modify or unload it. See `src/stage0/inc/dbgshim/README.md`, `src/stage1/
         <NetHostDll>$(NetHostDirX86)/nethost.dll</NetHostDll>
 
         <DestDirStage1>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', 'stage1', 'inc', 'nethost'))</DestDirStage1>
-        <DestDirLegal>$([MSBuild]::NormalizeDirectory('$(_FhOutDir)', 'legal'))</DestDirLegal>
     </PropertyGroup>
 
-    <Target Name="__FhCopyDbgshim" BeforeTargets="Build">
+    <Target Name="__FhCopyDbgshim" Condition="$([MSBuild]::IsOsPlatform('Windows'))" BeforeTargets="Build">
         <PropertyGroup>
             <DbgShimDll>$(PkgMicrosoft_Diagnostics_DbgShim_win-x86)/runtimes/win-x86/native/dbgshim.dll</DbgShimDll>
         </PropertyGroup>
@@ -40,17 +39,6 @@ Do not modify or unload it. See `src/stage0/inc/dbgshim/README.md`, `src/stage1/
 
         <Copy SourceFiles="$(NetHostInc);$(NetHostLib)" DestinationFolder="$(DestDirStage1)" SkipUnchangedFiles="true" />
         <Copy SourceFiles="$(NetHostDll)" DestinationFolder="$(_FhOutDirBin)" SkipUnchangedFiles="true" />
-    </Target>
-
-    <Target Name="__FhCopyDistLicenses" BeforeTargets="Build">
-        <MakeDir Directories="$(DestDirLegal)" />
-
-        <PropertyGroup>
-            <_FhLicense>$(_FhRootDir)/COPYING;$(_FhRootDir)/COPYING.LESSER</_FhLicense>
-            <_FhLicenseThirdParty>$(_FhRootDir)/THIRD-PARTY-NOTICES.md</_FhLicenseThirdParty>
-        </PropertyGroup>
-
-        <Copy SourceFiles="$(_FhLicense);$(_FhLicenseThirdParty)" DestinationFolder="$(DestDirLegal)" SkipUnchangedFiles="true" />
     </Target>
 
 </Project>

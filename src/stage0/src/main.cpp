@@ -310,6 +310,21 @@ int __cdecl wmain(
 
     si.cb = sizeof(STARTUPINFOW);
 
+    /* [fkelava 18/12/26 13:10]
+     * User-mode debuggers by default force the use of the Windows debug heap. While helpful,
+     * it also imposes a sizable performance penalty, especially at shader compilation time.
+     *
+     * We disable it by setting _NO_DEBUG_HEAP=1. Stage 0's job is to report crashes, not be a full debugger.
+     *
+     * See https://preshing.com/20110717/the-windows-heap-is-slow-when-launched-from-the-debugger/,
+     * https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/general-environment-variables.
+     */
+
+    if (!SetEnvironmentVariableW(L"_NO_DEBUG_HEAP", L"1")) {
+        fwprintf_s(stderr, L"Failed to disable debug heap.\n");
+        return 1;
+    }
+
     // Create target process in suspended or debugged state.
     if (!CreateProcessW(
         g_target,

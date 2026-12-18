@@ -454,7 +454,8 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
          * Settings can be generic-only, such as choices. In this case we have to construct the appropriate type on the spot.
          */
 
-        return renderer != null || get_generic_renderer(typeof(Renderer_Choice<>), setting, out renderer);
+        return renderer != null
+            || get_generic_renderer(typeof(Renderer_Choice<>), setting, out renderer);
     }
 
     private void ui_setting(FhSetting setting, Rect outer_bounds) {

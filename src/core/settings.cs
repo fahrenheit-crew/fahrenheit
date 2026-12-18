@@ -424,11 +424,7 @@ public abstract class FhSettingChoice<T> : FhSetting<T> {
 /// <typeparam name="T">The enum to select a member of.</typeparam>
 public sealed class FhSettingEnumChoice<T> : FhSettingChoice<T> where T : struct, Enum {
 
-    private static readonly T[] _vals;
-
-    static FhSettingEnumChoice() {
-        _vals = Enum.GetValues<T>();
-    }
+    private static readonly T[] _vals = Enum.GetValues<T>();
 
     public FhSettingEnumChoice(string id, T def_value) : base(id, def_value) {
         // This will be unnecessary once we can constrain T to be 'closed'
@@ -444,16 +440,6 @@ public sealed class FhSettingEnumChoice<T> : FhSettingChoice<T> where T : struct
     internal override void set(T new_value) {
         SetEventArgs args = new(value);
 
-        if (!Enum.IsDefined(typeof(T), new_value)) {
-            FhInternal.Log.Error($"Value '{new_value}' rejected as invalid for setting '{id}'. Valid values:");
-
-            foreach (T valid_value in _vals) {
-                FhInternal.Log.Error($"  {valid_value}");
-            }
-
-            throw new ArgumentOutOfRangeException();
-        }
-
         value = new_value;
 
         PostSet.invoke(args);
@@ -464,7 +450,7 @@ public sealed class FhSettingEnumChoice<T> : FhSettingChoice<T> where T : struct
 /// <param name="id">The setting's identifier.</param>
 /// <param name="def_value">The default value of the setting.</param>
 public abstract class FhSettingDynamicChoice<T>(string id, T def_value) : FhSettingChoice<T>(id, def_value) where T : notnull {
-    private List<T> _choices = [];
+    private readonly List<T> _choices = [];
 
     public sealed override ReadOnlySpan<T> get_choice_values() => CollectionsMarshal.AsSpan(_choices);
 
@@ -500,5 +486,4 @@ public abstract class FhSettingDynamicChoice<T>(string id, T def_value) : FhSett
     }
 
     protected abstract IReadOnlyList<T> init_choices();
-
 }

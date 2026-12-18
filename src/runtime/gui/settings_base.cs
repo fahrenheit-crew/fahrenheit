@@ -184,7 +184,7 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
 
     protected FhSettingsUiSelector? ui_selector;
 
-    protected static readonly Dictionary<Type, SettingRenderer> _constructed_renderers = [];
+    protected static readonly Dictionary<(Type, Type), SettingRenderer> _constructed_renderers = [];
 
     // Display
     protected readonly FadeHelper fade;
@@ -983,9 +983,10 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
                                 FhSetting        setting,
         [NotNullWhen(true)] out SettingRenderer? renderer
     ) {
-        Type type_set = setting.GetType();
+        Type         type_set = setting.GetType();
+        (Type, Type) key      = (type_set, type_renderer);
 
-        if (_constructed_renderers.TryGetValue(type_set, out renderer))
+        if (_constructed_renderers.TryGetValue(key, out renderer))
             return true;
 
         Type? type_cur = type_set;
@@ -1009,7 +1010,7 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
             if ((renderer = Activator.CreateInstance(gen) as SettingRenderer) == null)
                 return false;
 
-            _constructed_renderers[type_set] = renderer;
+            _constructed_renderers[key] = renderer;
             return true;
         }
 

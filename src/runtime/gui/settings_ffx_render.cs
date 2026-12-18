@@ -1028,12 +1028,4 @@ public partial class FhSettingsUiX {
             return false;
         }
     }
-
-    private sealed class Renderer_EnumChoice : Renderer_Choice<long> {
-        public static readonly Renderer_EnumChoice instance = new();
-    }
-
-    private sealed class Renderer_DynamicChoice : Renderer_Choice<object> {
-        public static readonly Renderer_DynamicChoice instance = new();
-    }
 }

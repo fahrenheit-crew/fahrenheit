@@ -20,10 +20,10 @@ public sealed class FhSettingsUiSelector : FhModule {
     internal bool is_open { get; private set; }
 
     internal sealed class UiSelectionSetting(string id, string def_value) : FhSettingDynamicChoice<string>(id, def_value) {
-        public override string get_choice_name(object choice) => $"{typeof(FhSettingsUi).FullName}.ui.{choice}.name";
-        public override string get_choice_desc(object choice) => $"{typeof(FhSettingsUi).FullName}.ui.{choice}.desc";
+        public override string get_choice_name(string choice) => $"{typeof(FhSettingsUi).FullName}.ui.{choice}.name";
+        public override string get_choice_desc(string choice) => $"{typeof(FhSettingsUi).FullName}.ui.{choice}.desc";
 
-        protected override IReadOnlyList<object> init_choices() {
+        protected override IReadOnlyList<string> init_choices() {
             //TODO: Unhardcode this once we can safely retrieve all registered UIs (post module ctor, pre module init)
             List<string> ui_types = [
                 typeof(FhSettingsUiX) .FullName!,

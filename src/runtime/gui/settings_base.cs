@@ -184,6 +184,8 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
 
     protected FhSettingsUiSelector? ui_selector;
 
+    protected static readonly Dictionary<(Type, Type), SettingRenderer> _constructed_renderers = [];
+
     // Display
     protected readonly FadeHelper fade;
 
@@ -968,4 +970,70 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
             arrow_color_top
         );
     }
+
+    /// <summary>
+    ///     Constructs and caches a generic renderer for a generic setting.
+    /// </summary>
+    /// <param name="type_renderer">The open generic type of the renderer.</param>
+    /// <param name="setting">The generic setting to obtain the renderer for.</param>
+    /// <param name="renderer">The constructed renderer.</param>
+    /// <returns>Whether the operation succeeded.</returns>
+    protected static bool get_generic_renderer(
+                                Type             type_renderer,
+                                FhSetting        setting,
+        [NotNullWhen(true)] out SettingRenderer? renderer
+    ) {
+        Type  type_set = setting.GetType();
+        Type? type_cur = type_set;
+
+        (Type, Type) key = (type_set, type_renderer);
+
+        if (_constructed_renderers.TryGetValue(key, out renderer))
+            return true;
+
+        ReadOnlySpan<Type> gen_setting_types = [
+            typeof(FhSettingChoice<>)
+            // EnumChoice<> and DynamicChoice<> are derivations and do not need mentioning.
+        ];
+
+        while (type_cur != null) {
+            if (!type_cur.IsGenericType) {
+                type_cur = type_cur?.BaseType;
+                continue;
+            }
+
+            Type gen_def    = type_cur.GetGenericTypeDefinition();
+            bool assignable = false;
+
+            foreach (Type gen_type in gen_setting_types) {
+                if (gen_def.IsAssignableFrom(gen_type)) {
+                    assignable = true;
+                    break;
+                }
+            }
+
+            if (!assignable) {
+                type_cur = type_cur?.BaseType;
+                continue;
+            }
+
+            /* [fkelava 18/12/26 12:38]
+             * Careful! The assumption is that the renderer and the setting have
+             * equal arity/genericity and that the setting is no less constrained than the renderer.
+             */
+
+            Type gen = type_renderer.MakeGenericType(
+                type_cur.GetGenericArguments()
+            );
+
+            if ((renderer = Activator.CreateInstance(gen) as SettingRenderer) == null)
+                return false;
+
+            _constructed_renderers[key] = renderer;
+            return true;
+        }
+
+        return false;
+    }
+
 }

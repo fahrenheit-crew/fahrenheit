@@ -5,8 +5,8 @@
 
 namespace Fahrenheit;
 
-using UserInterfaces = Dictionary          <string, FhSettingsUi>;
 using ModuleSettings = ConcurrentDictionary<Type,   FhSettingData>;
+using UserInterfaces = Dictionary          <string, FhSettingsUi>;
 
 /// <summary>
 ///     Pairs a setting category with data
@@ -420,26 +420,13 @@ public abstract class FhSettingChoice<T> : FhSetting<T> {
     public virtual string get_choice_desc(T choice) => $"{id}.values.{choice}.desc";
 }
 
-public abstract class FhSettingEnumChoice(string id, long def_value) : FhSettingChoice<long>(id, def_value);
-
 /// <summary>A carousel of enum members to choose from.</summary>
 /// <typeparam name="T">The enum to select a member of.</typeparam>
-public sealed class FhSettingEnumChoice<T> : FhSettingEnumChoice
-    where T : struct, Enum {
+public sealed class FhSettingEnumChoice<T> : FhSettingChoice<T> where T : struct, Enum {
 
-    private static long[] _vals;
+    private static readonly T[] _vals = Enum.GetValues<T>();
 
-    static FhSettingEnumChoice() {
-        T[] values = Enum.GetValues<T>();
-
-        _vals = new long[values.Length];
-
-        for (int i = 0; i < values.Length; i++) {
-            _vals[i] = Convert.ToInt64(values[i]);
-        }
-    }
-
-    public FhSettingEnumChoice(string id, T def_value) : base(id, Convert.ToInt64(def_value)) {
+    public FhSettingEnumChoice(string id, T def_value) : base(id, def_value) {
         // This will be unnecessary once we can constrain T to be 'closed'
         ArgumentOutOfRangeException.ThrowIfEqual(
             Enum.IsDefined(def_value),
@@ -448,28 +435,10 @@ public sealed class FhSettingEnumChoice<T> : FhSettingEnumChoice
         );
     }
 
-    public override ReadOnlySpan<long> get_choice_values() => _vals;
+    public override ReadOnlySpan<T> get_choice_values() => _vals;
 
-    public new T get() {
-        return (T)Enum.ToObject(typeof(T), base.get());
-    }
-
-    internal override void set(long new_value) {
+    internal override void set(T new_value) {
         SetEventArgs args = new(value);
-
-        // This will be unnecessary once we can constrain T to be 'closed'
-
-        object new_enum_val = Convert.ChangeType(new_value, Enum.GetUnderlyingType(typeof(T)));
-
-        if (!Enum.IsDefined(typeof(T), new_enum_val)) {
-            FhInternal.Log.Error($"Value '{new_value}' rejected as invalid for setting '{id}'. Valid values:");
-
-            foreach (T valid_value in Enum.GetValues<T>()) {
-                FhInternal.Log.Error($"  {valid_value}");
-            }
-
-            throw new ArgumentOutOfRangeException();
-        }
 
         value = new_value;
 
@@ -477,18 +446,21 @@ public sealed class FhSettingEnumChoice<T> : FhSettingEnumChoice
     }
 }
 
-public abstract class FhSettingDynamicChoice(string id, object def_value) : FhSettingChoice<object>(id, def_value) {
-    internal List<object> choices = [];
+/// <summary>A carousel of options to choose from. The possible options are initialized after the module construction.</summary>
+/// <param name="id">The setting's identifier.</param>
+/// <param name="def_value">The default value of the setting.</param>
+public abstract class FhSettingDynamicChoice<T>(string id, T def_value) : FhSettingChoice<T>(id, def_value) where T : notnull {
+    private readonly List<T> _choices = [];
 
-    public sealed override ReadOnlySpan<object> get_choice_values() => CollectionsMarshal.AsSpan(choices);
+    public sealed override ReadOnlySpan<T> get_choice_values() => CollectionsMarshal.AsSpan(_choices);
 
-    internal sealed override void set(object new_value) {
+    internal sealed override void set(T new_value) {
         SetEventArgs args = new(value);
 
-        if (!choices.Contains(new_value)) {
+        if (!_choices.Contains(new_value)) {
             FhInternal.Log.Error($"Value '{new_value}' rejected as invalid for setting '{id}'. Valid values:");
 
-            foreach (object valid_value in choices) {
+            foreach (T valid_value in _choices) {
                 FhInternal.Log.Error($"  {valid_value}");
             }
 
@@ -501,43 +473,17 @@ public abstract class FhSettingDynamicChoice(string id, object def_value) : FhSe
     }
 
     internal override void init() {
-        choices = [ .. init_choices() ];
+        _choices.AddRange(init_choices());
 
-        if (choices.Count == 0) {
+        if (_choices.Count == 0) {
             throw new ArgumentException($"Dynamic choice setting '{id}' has no valid options.");
         }
 
-        if (!choices.Contains(default_value)) {
+        if (!_choices.Contains(default_value)) {
             //TODO: Also modify the `default_value`.
-            set(choices[0]);
+            set(_choices[0]);
         }
     }
 
-    protected abstract IReadOnlyList<object> init_choices();
-}
-
-/// <summary>A carousel of options to choose from. The possible options are initialized after the module construction.</summary>
-/// <param name="id">The setting's identifier.</param>
-/// <param name="def_value">The default value of the setting.</param>
-public abstract class FhSettingDynamicChoice<T>(string id, T def_value) : FhSettingDynamicChoice(id, def_value)
-    where T : notnull {
-
-    /*
-     * The underlying type of an `FhSettingDynamicChoice` is `object`, which is constrained to `T` here.
-     * Loading an `object` returns a `JsonElement`, which will never match the choice's `T`.
-     * Hence, we must load a value of type `T` ourselves.
-     */
-    internal sealed override void load(Utf8JsonReader reader) {
-        Utf8JsonReader copy = reader;
-        if (!copy.try_find_key_and_deserialize(id, out T? loaded_value)) {
-            FhInternal.Log.Warning($"failed to load setting {id}");
-            return;
-        }
-
-        set(loaded_value);
-    }
-
-    public new T get() {
-        return (T)base.get();
-    }
+    protected abstract IReadOnlyList<T> init_choices();
 }

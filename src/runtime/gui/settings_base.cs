@@ -991,28 +991,28 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
         if (_constructed_renderers.TryGetValue(key, out renderer))
             return true;
 
+        ReadOnlySpan<Type> gen_setting_types = [
+            typeof(FhSettingChoice<>)
+            // EnumChoice<> and DynamicChoice<> are derivations and do not need mentioning.
+        ];
+
         while (type_cur != null) {
             if (!type_cur.IsGenericType) {
                 type_cur = type_cur?.BaseType;
                 continue;
             }
 
-            Type gen_def = type_cur.GetGenericTypeDefinition();
+            Type gen_def    = type_cur.GetGenericTypeDefinition();
+            bool assignable = false;
 
-            ReadOnlySpan<Type> gen_setting_types = [
-                typeof(FhSettingChoice<>)
-                // EnumChoice<> and DynamicChoice<> are derivations and do not need mentioning.
-            ];
-
-            bool type_matches = false;
             foreach (Type gen_type in gen_setting_types) {
                 if (gen_def.IsAssignableFrom(gen_type)) {
-                    type_matches = true;
+                    assignable = true;
                     break;
                 }
             }
 
-            if (!type_matches) {
+            if (!assignable) {
                 type_cur = type_cur?.BaseType;
                 continue;
             }

@@ -29,10 +29,11 @@ The minor version (the "API level") **is not reset** when the game version chang
 > - **Mods may be compatible between minor versions**.
 > - **Mods are always compatible between hotfix versions**.
 
-> [!IMPORTANT]
-> The major versions/game versions are, in order:
-> #### `1`: 
-> - Steam: Oct 1st, 2026 update (manifest ID `1235377778411650212`)
-> - GOG: Dec 11th, 2026 update (`1.0 GOG v1`)
+The following table shows the supported game versions for each version of Fahrenheit.
+
+| Fahrenheit version | Steam                                             | GOG                          |
+| ------------------ | ------------------------------------------------- | ---------------------------- |
+| <= `1.0.0-alpha11` | Mar 27, 2019 (manifest  ID `553332685512943283`)  | Unsupported                  |
+| `1.x`              | Oct 1, 2026 (manifest  ID `1235377778411650212`)  | Dec 11, 2026 (`1.0 GOG v1`)  |
 
 Support is typically only provided for the latest Fahrenheit and game version. We do not backport fixes except in exceptional circumstances.

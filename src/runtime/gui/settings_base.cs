@@ -1003,6 +1003,11 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
                 continue;
             }
 
+            /* [fkelava 18/12/26 12:38]
+             * Careful! The assumption is that the renderer and the setting have
+             * equal arity/genericity and that the setting is no less constrained than the renderer.
+             */
+
             Type gen = type_renderer.MakeGenericType(
                 type_cur.GetGenericArguments()
             );

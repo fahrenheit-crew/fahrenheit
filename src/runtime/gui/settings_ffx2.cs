@@ -444,15 +444,17 @@ public partial class FhSettingsUiX2 : FhSettingsUiBase {
     protected override bool get_setting_renderer(FhSetting setting, [NotNullWhen(true)] out SettingRenderer? renderer) {
         //TODO: Simplify once FhSetting is marked `closed`
         renderer = 0 switch {
-            _ when setting is FhSettingsCategory     => Renderer_Category     .instance,
-            _ when setting is FhSettingToggle        => Renderer_Toggle       .instance,
-            _ when setting is FhSettingNumber        => Renderer_Number       .instance,
-            _ when setting is FhSettingEnumChoice    => Renderer_EnumChoice   .instance,
-            _ when setting is FhSettingDynamicChoice => Renderer_DynamicChoice.instance,
+            _ when setting is FhSettingsCategory => Renderer_Category.instance,
+            _ when setting is FhSettingToggle    => Renderer_Toggle  .instance,
+            _ when setting is FhSettingNumber    => Renderer_Number  .instance,
             _ => null,
         };
 
-        return renderer != null;
+        /* [fkelava 18/12/26 23:34]
+         * Settings can be generic-only, such as choices. In this case we have to construct the appropriate type on the spot.
+         */
+
+        return renderer != null || get_generic_renderer(typeof(Renderer_Choice<>), setting, out renderer);
     }
 
     private void ui_setting(FhSetting setting, Rect outer_bounds) {

@@ -184,6 +184,8 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
 
     protected FhSettingsUiSelector? ui_selector;
 
+    protected static readonly Dictionary<Type, SettingRenderer> _constructed_renderers = [];
+
     // Display
     protected readonly FadeHelper fade;
 
@@ -968,4 +970,50 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
             arrow_color_top
         );
     }
+
+    /// <summary>
+    ///     Constructs and caches a generic renderer for a generic setting.
+    /// </summary>
+    /// <param name="type_renderer">The open generic type of the renderer.</param>
+    /// <param name="setting">The generic setting to obtain the renderer for.</param>
+    /// <param name="renderer">The constructed renderer.</param>
+    /// <returns>Whether the operation succeeded.</returns>
+    protected static bool get_generic_renderer(
+                                Type             type_renderer,
+                                FhSetting        setting,
+        [NotNullWhen(true)] out SettingRenderer? renderer
+    ) {
+        Type type_set = setting.GetType();
+
+        if (_constructed_renderers.TryGetValue(type_set, out renderer))
+            return true;
+
+        Type? type_cur = type_set;
+
+        while ((type_cur = type_cur?.BaseType) != null) {
+            if (!type_cur.IsGenericType)
+                continue;
+
+            Type gen_def = type_cur.GetGenericTypeDefinition();
+
+            if (!gen_def.IsAssignableFrom(typeof(FhSettingEnumChoice   <>)) &&
+                !gen_def.IsAssignableFrom(typeof(FhSettingDynamicChoice<>))
+            ) {
+                continue;
+            }
+
+            Type gen = type_renderer.MakeGenericType(
+                type_cur.GetGenericArguments()
+            );
+
+            if ((renderer = Activator.CreateInstance(gen) as SettingRenderer) == null)
+                return false;
+
+            _constructed_renderers[type_set] = renderer;
+            return true;
+        }
+
+        return false;
+    }
+
 }

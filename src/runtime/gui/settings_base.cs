@@ -983,23 +983,37 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
                                 FhSetting        setting,
         [NotNullWhen(true)] out SettingRenderer? renderer
     ) {
-        Type         type_set = setting.GetType();
-        (Type, Type) key      = (type_set, type_renderer);
+        Type  type_set = setting.GetType();
+        Type? type_cur = type_set;
+
+        (Type, Type) key = (type_set, type_renderer);
 
         if (_constructed_renderers.TryGetValue(key, out renderer))
             return true;
 
-        Type? type_cur = type_set;
-
-        while ((type_cur = type_cur?.BaseType) != null) {
-            if (!type_cur.IsGenericType)
+        while (type_cur != null) {
+            if (!type_cur.IsGenericType) {
+                type_cur = type_cur?.BaseType;
                 continue;
+            }
 
             Type gen_def = type_cur.GetGenericTypeDefinition();
 
-            if (!gen_def.IsAssignableFrom(typeof(FhSettingEnumChoice   <>)) &&
-                !gen_def.IsAssignableFrom(typeof(FhSettingDynamicChoice<>))
-            ) {
+            ReadOnlySpan<Type> gen_setting_types = [
+                typeof(FhSettingChoice<>)
+                // EnumChoice<> and DynamicChoice<> are derivations and do not need mentioning.
+            ];
+
+            bool type_matches = false;
+            foreach (Type gen_type in gen_setting_types) {
+                if (gen_def.IsAssignableFrom(gen_type)) {
+                    type_matches = true;
+                    break;
+                }
+            }
+
+            if (!type_matches) {
+                type_cur = type_cur?.BaseType;
                 continue;
             }
 

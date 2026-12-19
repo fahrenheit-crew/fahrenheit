@@ -17,7 +17,7 @@ using LocaleData = Dictionary<string, string>;
 /// <summary>
 ///     The game's supported languages.
 /// </summary>
-public enum FhLangId : byte {
+public enum FhLangId {
     JP    = 0,
     US    = 1,
     FR    = 2,
@@ -33,7 +33,7 @@ public enum FhLangId : byte {
 ///     The game's region. Used mainly to distinguish between FMV lists.
 /// </summary>
 /// <remarks>Regions EU and ASIA_CHS are not used or supported by most Remasters.</remarks>
-public enum FhRegionId : byte {
+public enum FhRegionId {
     JP       = 0,
     US       = 1,
     EU       = 2,
@@ -165,6 +165,30 @@ public sealed partial class FhLocalization {
         foreach (FhModContext mod in FhApi.Mods.get_mods()) {
             _init_mod(mod);
         }
+    }
+
+    /// <summary>
+    ///     Maps a given language ID to its matching region ID.
+    /// </summary>
+    /// <param name="lang_id">The language ID to match.</param>
+    /// <returns>The corresponding region ID.</returns>
+    /// <remarks>
+    ///     This follows the PC Remaster rules; EU and ASIA-CHS are ignored,
+    ///     and US is the region for all Western languages.
+    /// </remarks>
+    internal FhRegionId lang_to_region(FhLangId lang_id) {
+        return lang_id switch {
+            FhLangId.JP    or
+            FhLangId.DEBUG => FhRegionId.JP,
+            FhLangId.US    or
+            FhLangId.FR    or
+            FhLangId.SP    or
+            FhLangId.DE    or
+            FhLangId.IT    => FhRegionId.US,
+            FhLangId.KR    or
+            FhLangId.CH_T  => FhRegionId.ASIA,
+            _              => throw new UnreachableException("Unknown language ID.")
+        };
     }
 
     /// <summary>

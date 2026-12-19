@@ -7,11 +7,11 @@ namespace Fahrenheit;
 
 [ExtendedLayout(ExtendedLayoutKind.CStruct)]
 public struct LocalizationManager {
-    public FhLangId lang_video;
-    public FhLangId lang_text;
-    public FhLangId lang_voice;
-    public uint     _0x0C;
-    public uint     _0x10;
-    public uint     _0x14;
-    public uint     _0x18;
+    public FhRegionId master_version;
+    public FhLangId   lang_text;
+    public FhLangId   lang_voice;
+    public uint       _0x0C;
+    public uint       _0x10;
+    public uint       ptr_lockit_0x14;
+    public uint       ptr_lockit_0x18;
 }

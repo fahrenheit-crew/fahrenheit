@@ -106,7 +106,7 @@ internal unsafe sealed class Program {
         io.ConfigFlags |= ImGuiConfigFlags.NavEnableGamepad;  // Enable Gamepad Controls
         io.ConfigFlags |= ImGuiConfigFlags.DockingEnable;     // Enable Docking
 
-        string     path_ini        = Path.Join(FhEnvironment.Finder.State.FullName, "global", "modmgr_imgui.ini\0");
+        string     path_ini        = Path.Join(FhEnvironment.Finder.State.FullName, "global", "fhmodmgr.ini\0");
         Span<byte> path_ini_u8     = Encoding.UTF8.GetBytes(path_ini);
         byte*      ptr_path_ini_u8 = (byte*) NativeMemory.AllocZeroed((nuint) path_ini_u8.Length);
 

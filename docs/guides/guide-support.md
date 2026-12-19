@@ -2,7 +2,7 @@
 This guide elaborates on Fahrenheit's versioning, and what you can expect support for.
 
 ## Supported game versions
-Fahrenheit only works with **genuine, original Steam copies** of the [Final Fantasy X/X-2 HD Remaster](https://store.steampowered.com/app/359870/).
+Fahrenheit only works with **genuine, original Steam and GOG copies** of the [Final Fantasy X/X-2 HD Remaster](https://store.steampowered.com/app/359870/).
 
 We offer **no support**, and provide **no guarantee of functionality** for any other variants of this game.
 
@@ -29,8 +29,11 @@ The minor version (the "API level") **is not reset** when the game version chang
 > - **Mods may be compatible between minor versions**.
 > - **Mods are always compatible between hotfix versions**.
 
-> [!IMPORTANT]
-> The major versions/game versions are, in order:
-> - `1`: October 1st, 2026 Steam update (manifest ID `1235377778411650212`)
+The following table shows the supported game versions for each version of Fahrenheit.
+
+| Fahrenheit   | Steam                                            | GOG                          |
+| ------------ | ------------------------------------------------ | ---------------------------- |
+| <= `alpha11` | Mar 27, 2019 (manifest ID `553332685512943283`)  | Unsupported                  |
+| `1.x`        | Oct 1, 2026 (manifest ID `1235377778411650212`)  | Dec 11, 2026 (`1.0 GOG v1`)  |
 
 Support is typically only provided for the latest Fahrenheit and game version. We do not backport fixes except in exceptional circumstances.

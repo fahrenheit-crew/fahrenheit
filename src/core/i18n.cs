@@ -13,6 +13,44 @@ namespace Fahrenheit;
  */
 using LocaleData = Dictionary<string, string>;
 
+
+/// <summary>
+///     The game's supported languages.
+/// </summary>
+public enum FhLangId {
+    JP    = 0,
+    US    = 1,
+    FR    = 2,
+    SP    = 3,
+    DE    = 4,
+    IT    = 5,
+    KR    = 9,
+    CH_T  = 10,
+    DEBUG = 11, // In newer Remasters, reused for CH_S (zh-Hans, Simplified Chinese)
+}
+
+/// <summary>
+///     The game's region. Used mainly to distinguish between FMV lists.
+/// </summary>
+/// <remarks>Regions EU and ASIA_CHS are not used or supported by most Remasters.</remarks>
+public enum FhRegionId {
+    JP       = 0,
+    US       = 1,
+    EU       = 2,
+    ASIA     = 3,
+    ASIA_CHS = 4
+}
+
+public static class FhEnumExt {
+    extension (FhLangId lang_id) {
+        public bool is_cjk => lang_id
+            is FhLangId.JP
+            or FhLangId.KR
+            or FhLangId.CH_T
+            or FhLangId.DEBUG;
+    }
+}
+
 /// <summary>
 ///     Provides methods for retrieving localization data.
 /// </summary>
@@ -40,16 +78,16 @@ public sealed partial class FhLocalization {
     /// <returns>The ISO 639 language ID of the default localization language.</returns>
     private static string _init_locale_default() {
         return FhGlobal.lang_id switch {
-            FhLangId.English  => "en-US",
-            FhLangId.French   => "fr-FR",
-            FhLangId.Spanish  => "es-ES",
-            FhLangId.German   => "de-DE",
-            FhLangId.Italian  => "it-IT",
-            FhLangId.Japanese or
-            FhLangId.Debug    => "ja-JP",
-            FhLangId.Chinese  => "zh-Hant",
-            FhLangId.Korean   => "ko-KR",
-            _                 => "en-US"
+            FhLangId.US    => "en-US",
+            FhLangId.FR    => "fr-FR",
+            FhLangId.SP    => "es-ES",
+            FhLangId.DE    => "de-DE",
+            FhLangId.IT    => "it-IT",
+            FhLangId.JP    or
+            FhLangId.DEBUG => "ja-JP",
+            FhLangId.CH_T  => "zh-Hant",
+            FhLangId.KR    => "ko-KR",
+            _              => "en-US"
         };
     }
 
@@ -127,6 +165,30 @@ public sealed partial class FhLocalization {
         foreach (FhModContext mod in FhApi.Mods.get_mods()) {
             _init_mod(mod);
         }
+    }
+
+    /// <summary>
+    ///     Maps a given language ID to its matching region ID.
+    /// </summary>
+    /// <param name="lang_id">The language ID to match.</param>
+    /// <returns>The corresponding region ID.</returns>
+    /// <remarks>
+    ///     This follows the PC Remaster rules; EU and ASIA-CHS are ignored,
+    ///     and US is the region for all Western languages.
+    /// </remarks>
+    internal FhRegionId lang_to_region(FhLangId lang_id) {
+        return lang_id switch {
+            FhLangId.JP    or
+            FhLangId.DEBUG => FhRegionId.JP,
+            FhLangId.US    or
+            FhLangId.FR    or
+            FhLangId.SP    or
+            FhLangId.DE    or
+            FhLangId.IT    => FhRegionId.US,
+            FhLangId.KR    or
+            FhLangId.CH_T  => FhRegionId.ASIA,
+            _              => throw new UnreachableException("Unknown language ID.")
+        };
     }
 
     /// <summary>

@@ -734,11 +734,6 @@ public static partial class FhCall {
     public static FhCallHandle<d_FUN_00256ae0> FUN_00256ae0
         => new( new FhCallLocation("FFX.exe", 0x256AE0) );
 
-    [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
-    public unsafe delegate void d_LocalizationManager_Initialize(LocalizationManager* ptr_this);
-    public static FhCallHandle<d_LocalizationManager_Initialize> LocalizationManager_Initialize
-        => new( new FhCallLocation("FFX.exe", 0x2DB090) );
-
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     internal delegate void d_FUN_002efeb0();
     internal static FhCallHandle<d_FUN_002efeb0> FUN_002efeb0

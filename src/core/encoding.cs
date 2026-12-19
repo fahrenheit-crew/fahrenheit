@@ -21,31 +21,6 @@ namespace Fahrenheit;
  */
 
 /// <summary>
-///     The game's supported languages.
-/// </summary>
-public enum FhLangId : byte {
-    Japanese = 0,
-    English  = 1,
-    French   = 2,
-    Spanish  = 3,
-    German   = 4,
-    Italian  = 5,
-    Korean   = 9,
-    Chinese  = 10,
-    Debug    = 11,
-}
-
-public static class FhEnumExt {
-    extension (FhLangId lang_id) {
-        public bool is_cjk => lang_id
-            is FhLangId.Japanese
-            or FhLangId.Korean
-            or FhLangId.Chinese
-            or FhLangId.Debug;
-    }
-}
-
-/// <summary>
 ///     These flags appear as the third byte of a composite text index. Their purpose is unknown.
 /// </summary>
 [Flags]

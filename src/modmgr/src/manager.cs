@@ -34,7 +34,7 @@ internal static partial class ModManager {
 
     internal static void save_mod_order() {
         try {
-            using FileStream   fs     = File.Open(modorder_fn, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read);
+            using FileStream   fs     = File.Open(modorder_fn, FileMode.Create, FileAccess.Write, FileShare.Read);
             using StreamWriter writer = new(fs);
 
             foreach (ModData mod in installed_mods) {
@@ -283,21 +283,21 @@ internal static partial class ModManager {
         (FhManifest? manifest, ModLoadResult result) load_result = try_load_mod(mod_name);
 
         if (load_result.result != ModLoadResult.OK) {
-            Log.error($"  Failed to load mod: {load_result.result.ToString()}");
+            Log.error($"  Failed to load mod {mod_name}: {load_result.result.ToString()}");
             return;
         }
 
         string mod_path = Path.Join(FhEnvironment.Finder.Mods.FullName, mod_name);
 
         DirectoryInfo mod_dir;
-        long mod_size = 0;
+        long mod_size;
 
         try {
             mod_dir  = new(mod_path);
             mod_size = ModManagerUtil.get_folder_size(mod_dir);
         }
         catch (Exception e) {
-            Log.error($"  Failed to load mod: {e.Message}");
+            Log.error($"  Failed to load mod {mod_name}: {e.Message}");
             return;
         }
 

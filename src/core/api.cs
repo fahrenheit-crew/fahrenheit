@@ -30,6 +30,7 @@ public static class FhApi {
     public static readonly FhAudio        Audio        = new();
     public static readonly FhInput        Input        = new();
     public static readonly FhEvents       Events       = new();
+    public static readonly FhRegistries   Registries   = new();
     public static readonly FhSaves        Saves        = new();
 }
 

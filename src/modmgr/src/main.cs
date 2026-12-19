@@ -106,6 +106,14 @@ internal unsafe sealed class Program {
         io.ConfigFlags |= ImGuiConfigFlags.NavEnableGamepad;  // Enable Gamepad Controls
         io.ConfigFlags |= ImGuiConfigFlags.DockingEnable;     // Enable Docking
 
+        string     path_ini        = Path.Join(FhEnvironment.Finder.State.FullName, "global", "fhmodmgr.ini\0");
+        Span<byte> path_ini_u8     = Encoding.UTF8.GetBytes(path_ini);
+        byte*      ptr_path_ini_u8 = (byte*) NativeMemory.AllocZeroed((nuint) path_ini_u8.Length);
+
+        path_ini_u8.CopyTo(new(ptr_path_ini_u8, path_ini_u8.Length));
+
+        io.IniFilename = ptr_path_ini_u8;
+
         // Setup scaling
         style.ScaleAllSizes(main_display_scale); // Bake a fixed style scale. (Changing this requires resetting Style + calling this again).
         style.FontScaleDpi = main_display_scale; // Set initial font scale.

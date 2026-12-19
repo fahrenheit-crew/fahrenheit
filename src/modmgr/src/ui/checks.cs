@@ -204,7 +204,7 @@ internal static partial class ModManager {
 
         const int MSC_MAJOR = 19;
         const int MSC_MINOR = 52;
-        const int MSC_BUILD = 37029;
+        const int MSC_BUILD = 37025;
 
         /* [fkelava 13/11/26 15:35]
          * https://learn.microsoft.com/en-us/cpp/porting/binary-compat-2015-2017?view=msvc-170

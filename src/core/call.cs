@@ -41,6 +41,11 @@ public static unsafe partial class FhCall {
      * circumvent it. We simply refuse to support any such scenario.
      */
 
+    [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+    public unsafe delegate void d_LocalizationManager_Initialize(LocalizationManager* ptr_this);
+    public static FhCallHandle<d_LocalizationManager_Initialize> LocalizationManager_Initialize
+        => new( new FhCallLocation(0x2DB090, 0xA02C0) );
+
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public unsafe delegate int d_MagicFile_Load();
     public static FhCallHandle<d_MagicFile_Load> MagicFile_Load =>

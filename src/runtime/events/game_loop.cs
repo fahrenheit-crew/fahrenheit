@@ -14,8 +14,8 @@ public class GameLoopEventsImplModule : FhModule {
         // TODO: Support `PostReturnToTitle` in FFX-2
         bool is_ffx = FhGlobal.game_id is FhGameId.FFX;
 
-        return FhCall.Sg_MainLoop.hook(this, raise_update_events)
-            && (!is_ffx || FFX.FhCall.AtelSetEventJump2.hook(this, handle_warp));
+        return FhCall.Sg_MainLoop.hook(this, h_main_loop)
+            && (!is_ffx || FFX.FhCall.AtelSetEventJump2.hook(this, h_event_jump));
     }
 
     /// <summary>
@@ -25,10 +25,13 @@ public class GameLoopEventsImplModule : FhModule {
     ///     events before and after every iteration, respectively.
     /// </summary>
     [UnmanagedCallConv(CallConvs = [ typeof(CallConvCdecl) ] )]
-    private void raise_update_events(float delta) {
+    private void h_main_loop(float delta) {
+        if (FhInternal.Execution.lock_get())
+            return;
+
         FhApi.Events.Common.GameLoop.PreUpdate.invoke(new() { delta = delta });
 
-        FhCall.Sg_MainLoop.chain_from(raise_update_events).fnptr!(delta);
+        FhCall.Sg_MainLoop.chain_from(h_main_loop).fnptr!(delta);
 
         FhApi.Events.Common.GameLoop.PostUpdate.invoke(new() { delta = delta });
     }
@@ -42,8 +45,8 @@ public class GameLoopEventsImplModule : FhModule {
     /// <param name="entrance">The entrance the main character will spawn at</param>
     /// <param name="do_fade">Non-zero if we should fade, zero if not</param>
     [UnmanagedCallConv(CallConvs = [ typeof(CallConvCdecl) ] )]
-    private void handle_warp(int room, int entrance, int do_fade) {
-        FFX.FhCall.AtelSetEventJump2.chain_from(handle_warp).fnptr!(room, entrance, do_fade);
+    private void h_event_jump(int room, int entrance, int do_fade) {
+        FFX.FhCall.AtelSetEventJump2.chain_from(h_event_jump).fnptr!(room, entrance, do_fade);
 
         if (room == 23 && entrance == 0) {
             // Warping to the title screen

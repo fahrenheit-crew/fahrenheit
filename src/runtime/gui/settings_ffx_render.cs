@@ -844,13 +844,13 @@ public partial class FhSettingsUiX {
                 render_option(ui, choice, choice_indices[i], spin, value_bounds);
             }
 
-            render_option(ui, choice, choice_indices[main_index], spin_progress, value_bounds);
-
             for (int i = main_index + 1; i < choice_indices.Length; i++) {
                 float spin = spin_progress + OPTION_SPIN_DIFF * (i - main_index);
 
                 render_option(ui, choice, choice_indices[i], spin, value_bounds);
             }
+
+            render_option(ui, choice, choice_indices[main_index], spin_progress, value_bounds);
         }
 
         private void render_arrows(FhSettingsUiX ui, FhSettingChoice<T> choice, Rect value_bounds) {

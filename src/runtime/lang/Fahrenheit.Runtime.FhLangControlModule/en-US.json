@@ -2,10 +2,7 @@
     "settings.name": "Language",
     "settings.desc": "Configure the game's voice and text languages.",
 
-    "settings.enable.name": "Enable",
-    "settings.enable.desc": "Whether to override the game's voice and text languages.",
-
-    "settings.ui.name": "Interface",
+    "settings.ui.name": "Fahrenheit",
     "settings.ui.desc": "The default language for Fahrenheit's UI and localization system.",
 
     "settings.ui.values.US.name": "English",
@@ -44,6 +41,6 @@
     "settings.text.values.KR.name": "Korean",
     "settings.text.values.KR.desc": "Use Korean for game text.",
 
-    "settings.text.values.CH_T.name": "Traditional Chinese",
+    "settings.text.values.CH_T.name": "Trad. Chinese",
     "settings.text.values.CH_T.desc": "Use Traditional Chinese for game text."
 }

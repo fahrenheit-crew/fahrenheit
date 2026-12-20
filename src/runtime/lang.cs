@@ -56,13 +56,12 @@ public sealed class FhTextLangSetting(
 }
 
 internal sealed class FhLangControlSettings : FhSettingProvider<FhLangControlModule> {
-    public readonly FhSettingToggle   enable = new("enable", false);
-    public readonly FhUiLangSetting   ui     = new("ui",     FhLangId.US);
-    public readonly FhVOLangSetting   voice  = new("voice",  FhLanguage.lang_boot is FhLangId.JP ? FhLangId.JP : FhLangId.US);
-    public readonly FhTextLangSetting text   = new("text",   FhLanguage.lang_boot);
+    public readonly FhUiLangSetting   ui     = new("ui",    FhLangId.US);
+    public readonly FhVOLangSetting   voice  = new("voice", FhLanguage.lang_boot is FhLangId.JP ? FhLangId.JP : FhLangId.US);
+    public readonly FhTextLangSetting text   = new("text",  FhLanguage.lang_boot);
 
     protected internal override IEnumerable<FhSetting> get() {
-        return [ enable, ui, voice, text ];
+        return [ ui, voice, text ];
     }
 }
 
@@ -90,10 +89,10 @@ public sealed class FhLangControlModule : FhModule {
     private unsafe void h_loc_mgr_init(LocalizationManager* ptr_loc_mgr) {
         FhCall.LocalizationManager_Initialize.chain_from(h_loc_mgr_init).fnptr!(ptr_loc_mgr);
 
-        if (!_settings.enable.get())
-            return;
-
-        ptr_loc_mgr->region_id = FhLanguage.get_lang_region(_settings.text.get());
+        ptr_loc_mgr->region_id = _settings.voice.get() switch {
+            FhLangId.JP => FhRegionId.JP,
+            _           => FhRegionId.US,
+        };
 
         FhLanguage.lang_text  = _settings.text .get();
         FhLanguage.lang_voice = _settings.voice.get() switch {

@@ -19,7 +19,6 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
     public const float CATEGORY_MARGIN_SIZE = 10f;
 
     // Textures
-    internal readonly FhTexture texture_help         = new(Path.Join(DIR_X_HIKU, "0_0_512_448_0.dds.phyre"), FhTextureType.GAME_PHYRE_2D);
     internal readonly FhTexture texture_bg           = new(Path.Join(DIR_X_MENU, "ffx_bg.dds.phyre"),        FhTextureType.GAME_PHYRE_2D);
     internal readonly FhTexture texture_battle       = new(Path.Join(DIR_X_MENU, "battle.dds.phyre"),        FhTextureType.GAME_PHYRE_2D);
     internal readonly FhTexture texture_meswin       = new(Path.Join(DIR_X_MENU, "meswin.dds.phyre"),        FhTextureType.GAME_PHYRE_2D);
@@ -27,7 +26,6 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
     internal readonly FhTexture texture_battle_kuang = new(Path.Join(DIR_X_MENU, "battle_kuang.dds.phyre"),  FhTextureType.GAME_PHYRE_2D);
 
     protected override FhTexture[] textures => [
-        texture_help,
         texture_bg,
         texture_battle,
         texture_meswin,

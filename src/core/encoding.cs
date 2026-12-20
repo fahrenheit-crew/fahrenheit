@@ -224,7 +224,7 @@ public static class FhEncoding {
            FhLangId           lang,
            FhGameId           game
     ) {
-        return lang.is_cjk
+        return FhLanguage.is_cjk(lang)
             ? _decode_cjk(src, dest, lang, game)
             : _decode_we (src, dest, lang, game);
     }
@@ -593,8 +593,8 @@ public static class FhEncoding {
            FhGameId?          game  = default,
            FhEncodingFlags    flags = default
     ) {
-        FhLangId lang_id = lang ?? FhGlobal.lang_id;
-        FhGameId game_id = game ?? FhGlobal.game_id;
+        FhLangId lang_id = lang ?? FhLanguage.lang_text;
+        FhGameId game_id = game ?? FhGlobal  .game_id;
 
         string sjistbl  = FhShiftJisTables.get_table(lang_id, game_id);
         var    rune_key = (game_id, lang_id);
@@ -657,7 +657,7 @@ public static class FhEncoding {
              * If the character is NOT an op statement opener, find it in the Shift-JIS table and emit its index.
              */
         encode:
-            if (flags.HasFlag(FhEncodingFlags.IMPLICIT_CJK_EXTENSION) && lang_id.is_cjk) {
+            if (flags.HasFlag(FhEncodingFlags.IMPLICIT_CJK_EXTENSION) && FhLanguage.is_cjk(lang_id)) {
                 _extend_cjk(ref code_point);
             }
 
@@ -710,8 +710,8 @@ public static class FhEncoding {
            FhGameId?          game  = default,
            FhEncodingFlags    flags = default
     ) {
-        FhLangId lang_id = lang ?? FhGlobal.lang_id;
-        FhGameId game_id = game ?? FhGlobal.game_id;
+        FhLangId lang_id = lang ?? FhLanguage.lang_text;
+        FhGameId game_id = game ?? FhGlobal  .game_id;
 
         int src_offset, dest_offset;
 

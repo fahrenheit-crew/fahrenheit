@@ -1,0 +1,49 @@
+{
+    "settings.name": "Language",
+    "settings.desc": "Configure the game's voice and text languages.",
+
+    "settings.enable.name": "Enable",
+    "settings.enable.desc": "Whether to override the game's voice and text languages.",
+
+    "settings.ui.name": "Interface",
+    "settings.ui.desc": "The default language for Fahrenheit's UI and localization system.",
+
+    "settings.ui.values.US.name": "English",
+    "settings.ui.values.US.desc": "Use English UI and localization.",
+
+    "settings.voice.name": "Voice",
+    "settings.voice.desc": "The language to use for voice lines and cutscenes.",
+
+    "settings.voice.values.JP.name": "Japanese",
+    "settings.voice.values.JP.desc": "Use Japanese voice lines and cutscenes.",
+
+    "settings.voice.values.US.name": "English",
+    "settings.voice.values.US.desc": "Use English voice lines and cutscenes.",
+
+    "settings.text.name": "Text",
+    "settings.text.desc": "The language to use for text.",
+
+    "settings.text.values.JP.name": "Japanese",
+    "settings.text.values.JP.desc": "Use Japanese for game text.",
+
+    "settings.text.values.US.name": "English",
+    "settings.text.values.US.desc": "Use English for game text.",
+
+    "settings.text.values.FR.name": "French",
+    "settings.text.values.FR.desc": "Use French for game text.",
+
+    "settings.text.values.SP.name": "Spanish",
+    "settings.text.values.SP.desc": "Use Spanish for game text.",
+
+    "settings.text.values.DE.name": "German",
+    "settings.text.values.DE.desc": "Use German for game text.",
+
+    "settings.text.values.IT.name": "Italian",
+    "settings.text.values.IT.desc": "Use Italian for game text.",
+
+    "settings.text.values.KR.name": "Korean",
+    "settings.text.values.KR.desc": "Use Korean for game text.",
+
+    "settings.text.values.CH_T.name": "Traditional Chinese",
+    "settings.text.values.CH_T.desc": "Use Traditional Chinese for game text."
+}

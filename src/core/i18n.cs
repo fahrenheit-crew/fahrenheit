@@ -11,45 +11,8 @@ namespace Fahrenheit;
  *
  * It must contain a flat map with string keys and string values.
  */
-using LocaleData = Dictionary<string, string>;
-
-
-/// <summary>
-///     The game's supported languages.
-/// </summary>
-public enum FhLangId {
-    JP    = 0,
-    US    = 1,
-    FR    = 2,
-    SP    = 3,
-    DE    = 4,
-    IT    = 5,
-    KR    = 9,
-    CH_T  = 10,
-    DEBUG = 11, // In newer Remasters, reused for CH_S (zh-Hans, Simplified Chinese)
-}
-
-/// <summary>
-///     The game's region. Used mainly to distinguish between FMV lists.
-/// </summary>
-/// <remarks>Regions EU and ASIA_CHS are not used or supported by most Remasters.</remarks>
-public enum FhRegionId {
-    JP       = 0,
-    US       = 1,
-    EU       = 2,
-    ASIA     = 3,
-    ASIA_CHS = 4
-}
-
-public static class FhEnumExt {
-    extension (FhLangId lang_id) {
-        public bool is_cjk => lang_id
-            is FhLangId.JP
-            or FhLangId.KR
-            or FhLangId.CH_T
-            or FhLangId.DEBUG;
-    }
-}
+using Locale  = Dictionary<string, string>;
+using Locales = Dictionary<string, Dictionary<string, string>>;
 
 /// <summary>
 ///     Provides methods for retrieving localization data.
@@ -61,34 +24,20 @@ public sealed partial class FhLocalization {
      */
 
     private static readonly string[] _s_locale_ids;
-    private static readonly string   _s_locale_default = _init_locale_default();
+    private static readonly Locales  _s_locales;
 
-    private static readonly Dictionary<string, LocaleData> _s_locales = [];
+    public FhLocalization() {
+        /* [fkelava 07/07/26 23:44]
+         * The expected directory structure is mods/{MOD_ID}/lang/{MODULE_TYPE_NAME}/{LANG_ID}.json,
+         * ex. `mods/fhtemplate/lang/Fahrenheit.Modules.TemplateModule/en_US.json`
+         *
+         * Since this results in quite a bit of nesting, loading is broken up into multiple methods
+         * to avoid three levels of `foreach` in a single method.
+         */
 
-    /* [fkelava 30/09/26 19:47]
-     * One of the rare differences between previous and later remaster
-     * versions is that Simplified Chinese (zh-Hans) support was later added.
-     *
-     * Steam only supports Traditional (zh-Hant) though.
-     */
-
-    /// <summary>
-    ///     Gets the default localization language for the current game language.
-    /// </summary>
-    /// <returns>The ISO 639 language ID of the default localization language.</returns>
-    private static string _init_locale_default() {
-        return FhGlobal.lang_id switch {
-            FhLangId.US    => "en-US",
-            FhLangId.FR    => "fr-FR",
-            FhLangId.SP    => "es-ES",
-            FhLangId.DE    => "de-DE",
-            FhLangId.IT    => "it-IT",
-            FhLangId.JP    or
-            FhLangId.DEBUG => "ja-JP",
-            FhLangId.CH_T  => "zh-Hant",
-            FhLangId.KR    => "ko-KR",
-            _              => "en-US"
-        };
+        foreach (FhModContext mod in FhApi.Mods.get_mods()) {
+            _init_mod(mod);
+        }
     }
 
     /// <summary>
@@ -113,7 +62,7 @@ public sealed partial class FhLocalization {
             string mod_name    = mod.Manifest.Id;
             string module_name = module_lang_dir.Name; // ex. Fahrenheit.Runtime.FhSaveUiModule
 
-            if (!_s_locales.TryGetValue(lang_id, out LocaleData? locale)) {
+            if (!_s_locales.TryGetValue(lang_id, out Locale? locale)) {
                 FhInternal.Log.Warning($"Mod '{mod_name}', module '{module_name}': ignoring unknown locale '{lang_id}'.");
                 continue;
             }
@@ -122,11 +71,11 @@ public sealed partial class FhLocalization {
              * Per our usual policy, we throw on I/O errors in our own directories.
              * The try-block is simply to provide a description of what locale faulted.
              */
-            LocaleData user_locale;
+            Locale user_locale;
             try {
                 using FileStream lang_file_stream = lang_file.Open(FileMode.Open, FileAccess.Read);
 
-                user_locale = JsonSerializer.Deserialize<LocaleData>(lang_file_stream, FhUtil.InternalJsonOpts)
+                user_locale = JsonSerializer.Deserialize<Locale>(lang_file_stream, FhUtil.InternalJsonOpts)
                     ?? throw new Exception("Invalid or uninterpretable language file.");
             }
             catch {
@@ -134,61 +83,18 @@ public sealed partial class FhLocalization {
                 throw;
             }
 
-            foreach (KeyValuePair<string, string> user_string in user_locale) {
-                string user_key = user_string.Key;
-                string key      = $"{module_name}.{user_key}";
+            foreach ((string user_key, string value) in user_locale) {
+                string key = $"{module_name}.{user_key}";
 
                 if (locale.ContainsKey(key)) {
                     FhInternal.Log.Warning($"Key '{user_key}' in locale '{lang_id}' of module '{module_name}' superseded by '{mod_name}'.");
                 }
 
-                locale[key] = user_string.Value;
+                locale[key] = value;
             }
 
             FhInternal.Log.Info($"Loaded locale {lang_id} from mod {mod_name} for module {module_name}.");
         }
-    }
-
-
-    /// <summary>
-    ///     Loads localization data for all mods.
-    /// </summary>
-    internal void initialize() {
-        /* [fkelava 07/07/26 23:44]
-         * The expected directory structure is mods/{MOD_ID}/lang/{MODULE_TYPE_NAME}/{LANG_ID}.json,
-         * ex. `mods/fhtemplate/lang/Fahrenheit.Modules.TemplateModule/en_US.json`
-         *
-         * Since this results in quite a bit of nesting, loading is broken up into multiple methods
-         * to avoid three levels of `foreach` in a single method.
-         */
-
-        foreach (FhModContext mod in FhApi.Mods.get_mods()) {
-            _init_mod(mod);
-        }
-    }
-
-    /// <summary>
-    ///     Maps a given language ID to its matching region ID.
-    /// </summary>
-    /// <param name="lang_id">The language ID to match.</param>
-    /// <returns>The corresponding region ID.</returns>
-    /// <remarks>
-    ///     This follows the PC Remaster rules; EU and ASIA-CHS are ignored,
-    ///     and US is the region for all Western languages.
-    /// </remarks>
-    internal FhRegionId lang_to_region(FhLangId lang_id) {
-        return lang_id switch {
-            FhLangId.JP    or
-            FhLangId.DEBUG => FhRegionId.JP,
-            FhLangId.US    or
-            FhLangId.FR    or
-            FhLangId.SP    or
-            FhLangId.DE    or
-            FhLangId.IT    => FhRegionId.US,
-            FhLangId.KR    or
-            FhLangId.CH_T  => FhRegionId.ASIA,
-            _              => throw new UnreachableException("Unknown language ID.")
-        };
     }
 
     /// <summary>
@@ -213,8 +119,8 @@ public sealed partial class FhLocalization {
             ? id
             : $"{owner.ModuleType}.{id}";
 
-        lang_id ??= _s_locale_default;
-        return _s_locales.TryGetValue(lang_id, out LocaleData? locale) && locale.TryGetValue(composite_id, out string? localized_string)
+        lang_id ??= FhLanguage.get_lang_locale(FhLanguage.lang_interface);
+        return _s_locales.TryGetValue(lang_id, out Locale? locale) && locale.TryGetValue(composite_id, out string? localized_string)
             ? localized_string
             : id;
     }

@@ -81,26 +81,47 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
 
     /// <summary>Render the help text.</summary>
     protected override void ui_help() {
-        if (!texture_help.try_use(out ImTextureRef help, out FhTextureMetadata? help_meta)) {
+        if (!texture_battle_kuang.try_use(out ImTextureRef help,   out FhTextureMetadata? help_meta)
+            || !texture_meswin   .try_use(out ImTextureRef meswin, out FhTextureMetadata? meswin_meta)
+        ) {
             return;
         }
 
-        UV bg_tuv = new Rect {
-            pos  = new( 154f, 1761f),
-            size = new(1740f,  134f),
+        UV bg_texture = new Rect {
+            pos  = new(   0f, 425f),
+            size = new(1600f,  55f),
         }.as_uv(help_meta.size);
 
         // Saving this one as a rect to more easily calculate the text position later
         Rect bg_screen = new Rect {
-            pos  = new( 151f, 80f),
-            size = new(1618f, 70f),
+            pos  = new( 145f, 96f),
+            size = new(1600f, 55f),
         }.scale_to_aspect();
-
-        UV bg_suv = bg_screen.as_uv();
 
         ImDrawListPtr draw = ImGui.GetBackgroundDrawList();
 
-        draw.AddImage(help, bg_suv.p0, bg_suv.p1, bg_tuv.p0, bg_tuv.p1);
+        FhApi.Gui.draw_image_gradient(
+            draw,
+            texture_battle_kuang,
+            bg_screen,
+            bg_texture,
+            0xFFFFFFFF,
+            0x00FFFFFF,
+            0x00FFFFFF,
+            0xFFFFFFFF
+        );
+
+        UV title_tuv = new Rect {
+            pos  = new(669f, 36f),
+            size = new(104f, 24f),
+        }.as_uv(meswin_meta.size);
+
+        UV title_suv = new Rect {
+            pos  = new(145f, 78f),
+            size = new( 95f, 22f),
+        }.scale_to_aspect().as_uv();
+
+        draw.AddImage(meswin, title_suv.p0, title_suv.p1, title_tuv.p0, title_tuv.p1);
 
         string text = focus switch {
             UiFocus.MODS     => localize("help.mod_list"),
@@ -110,7 +131,7 @@ public partial class FhSettingsUiX : FhSettingsUiBase {
             _ => throw new NotImplementedException(),
         };
 
-        Vector2 text_pos = bg_screen.left + new Vector2(24f, 5f) * aspect_scale;
+        Vector2 text_pos = bg_screen.left + new Vector2(90f, -3f) * aspect_scale;
 
         FhApi.Gui.draw_text(
             draw,

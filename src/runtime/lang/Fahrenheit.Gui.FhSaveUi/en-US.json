@@ -1,7 +1,7 @@
 {
-    "help.set": "Select save set",
-    "help.save": "Select save area",
-    "help.load": "Select save data",
+    "help.set": "Select save set.",
+    "help.save": "Select save area.",
+    "help.load": "Select save data.",
 
     "save_count.saves": "{0}/100",
     "save_count.separator": " + ",
@@ -26,8 +26,8 @@
     "popup.confirm_overwrite": "Overwrite existing file?",
 
     "ui.Fahrenheit.Runtime.Gui.FhSaveUiX.name": "FFX",
-    "ui.Fahrenheit.Runtime.Gui.FhSaveUiX.desc": "Fahrenheit's default UI for FFX",
+    "ui.Fahrenheit.Runtime.Gui.FhSaveUiX.desc": "Fahrenheit's default UI for FFX.",
 
     "ui.Fahrenheit.Runtime.Gui.FhSaveUiX2.name": "FFX-2",
-    "ui.Fahrenheit.Runtime.Gui.FhSaveUiX2.desc": "Fahrenheit's default UI for FFX-2"
+    "ui.Fahrenheit.Runtime.Gui.FhSaveUiX2.desc": "Fahrenheit's default UI for FFX-2."
 }

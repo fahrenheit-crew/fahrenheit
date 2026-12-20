@@ -1,10 +1,10 @@
 {
     "settings.name": "Settings Menu",
-    "settings.desc": "Configure the settings menu",
+    "settings.desc": "Configure the settings menu.",
 
     "settings.selected_ui_x.name": "UI",
-    "settings.selected_ui_x.desc": "Select which UI to use for the settings menu",
+    "settings.selected_ui_x.desc": "Select which UI to use for the settings menu.",
 
     "settings.selected_ui_x2.name": "UI",
-    "settings.selected_ui_x2.desc": "Select which UI to use for the settings menu"
+    "settings.selected_ui_x2.desc": "Select which UI to use for the settings menu."
 }

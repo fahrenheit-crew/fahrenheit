@@ -689,4 +689,43 @@ public unsafe partial class FhGui {
             draw_list.PrimWriteVtx(points[i], uv, colors[i]);
         }
     }
+
+    public void draw_image_gradient(
+        ImDrawListPtr draw_list,
+        FhTexture     image,
+        Rect          screen_bounds,
+        UV            texture_bounds,
+        uint          color_tl,
+        uint          color_tr,
+        uint          color_br,
+        uint          color_bl
+    ) {
+        if (((color_tl | color_tr | color_br | color_bl) & 0xFF000000) == 0) {
+            return;
+        }
+
+        if (!image.try_use(out ImTextureRef tex, out _)) {
+            return;
+        }
+
+        draw_list.PushTexture(tex);
+
+        draw_list.PrimReserve(6, 4);
+
+        ushort idx = (ushort)draw_list.VtxCurrentIdx;
+
+        draw_list.PrimWriteIdx((ushort)(idx + 0));
+        draw_list.PrimWriteIdx((ushort)(idx + 1));
+        draw_list.PrimWriteIdx((ushort)(idx + 2));
+        draw_list.PrimWriteIdx((ushort)(idx + 0));
+        draw_list.PrimWriteIdx((ushort)(idx + 2));
+        draw_list.PrimWriteIdx((ushort)(idx + 3));
+
+        draw_list.PrimWriteVtx(screen_bounds.top_left,         texture_bounds.p0,                         color_tl);
+        draw_list.PrimWriteVtx(screen_bounds.top_right,    new(texture_bounds.p1.X, texture_bounds.p0.Y), color_tr);
+        draw_list.PrimWriteVtx(screen_bounds.bottom_right,     texture_bounds.p1,                         color_br);
+        draw_list.PrimWriteVtx(screen_bounds.bottom_left,  new(texture_bounds.p0.X, texture_bounds.p1.Y), color_bl);
+
+        draw_list.PopTexture();
+    }
 }

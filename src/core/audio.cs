@@ -38,7 +38,7 @@ public sealed class FhAudio {
 }
 
 [ExtendedLayout(ExtendedLayoutKind.CStruct)] // 0x50
-public struct FmodManager {
+internal struct FmodManager {
     public uint     ptr_vftable;
     public uint     _0x04;
     public FfxFmod* ptr_ffx_fmod;
@@ -62,7 +62,7 @@ public struct FmodManager {
 }
 
 [ExtendedLayout(ExtendedLayoutKind.CStruct)] // 0x28
-public struct FfxFmod {
+internal struct FfxFmod {
     public uint       _0x00;
     public uint       ptr_event_system;
     public uint       ptr_system;
@@ -76,7 +76,7 @@ public struct FfxFmod {
 }
 
 [ExtendedLayout(ExtendedLayoutKind.CStruct)] // 0x90
-public struct FmodVoice {
+internal struct FmodVoice {
     public uint _0x00;
     public uint _0x04;
     public uint _0x08;
@@ -116,7 +116,7 @@ public struct FmodVoice {
 }
 
 [ExtendedLayout(ExtendedLayoutKind.CStruct)] // 0x34
-public struct FmodMusic {
+internal struct FmodMusic {
     public uint ptr_event_group_arr;
     public uint ptr_event_group_orig;
     public uint ptr_event_proj_arr;

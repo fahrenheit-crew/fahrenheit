@@ -721,10 +721,15 @@ public unsafe partial class FhGui {
         draw_list.PrimWriteIdx((ushort)(idx + 2));
         draw_list.PrimWriteIdx((ushort)(idx + 3));
 
-        draw_list.PrimWriteVtx(screen_bounds.top_left,         texture_bounds.p0,                         color_tl);
-        draw_list.PrimWriteVtx(screen_bounds.top_right,    new(texture_bounds.p1.X, texture_bounds.p0.Y), color_tr);
-        draw_list.PrimWriteVtx(screen_bounds.bottom_right,     texture_bounds.p1,                         color_br);
-        draw_list.PrimWriteVtx(screen_bounds.bottom_left,  new(texture_bounds.p0.X, texture_bounds.p1.Y), color_bl);
+        Vector2 tex_tl = new(texture_bounds.p0.X, texture_bounds.p0.Y);
+        Vector2 tex_tr = new(texture_bounds.p1.X, texture_bounds.p0.Y);
+        Vector2 tex_br = new(texture_bounds.p1.X, texture_bounds.p1.Y);
+        Vector2 tex_bl = new(texture_bounds.p0.X, texture_bounds.p1.Y);
+
+        draw_list.PrimWriteVtx(screen_bounds.top_left,     tex_tl, color_tl);
+        draw_list.PrimWriteVtx(screen_bounds.top_right,    tex_tr, color_tr);
+        draw_list.PrimWriteVtx(screen_bounds.bottom_right, tex_br, color_br);
+        draw_list.PrimWriteVtx(screen_bounds.bottom_left,  tex_bl, color_bl);
 
         draw_list.PopTexture();
     }

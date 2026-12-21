@@ -22,14 +22,15 @@ public sealed class FhUiLangSetting(
 /// <summary>
 ///     A setting to control the voice language.
 /// </summary>
-public sealed class FhVOLangSetting(
-    string   id,
-    FhLangId def_value
-) : FhSettingDynamicChoice<FhLangId>(id, def_value) {
+public sealed class FhRegionSetting(
+    string     id,
+    FhRegionId def_value
+) : FhSettingDynamicChoice<FhRegionId>(id, def_value) {
 
-    protected override IReadOnlyList<FhLangId> init_choices() => [
-        FhLangId.JP,
-        FhLangId.US
+    protected override IReadOnlyList<FhRegionId> init_choices() => [
+        FhRegionId.JP,
+        FhRegionId.US,
+        FhRegionId.ASIA
     ];
 
 }
@@ -56,12 +57,12 @@ public sealed class FhTextLangSetting(
 }
 
 internal sealed class FhLangControlSettings : FhSettingProvider<FhLangControlModule> {
-    public readonly FhUiLangSetting   ui     = new("ui",    FhLangId.US);
-    public readonly FhVOLangSetting   voice  = new("voice", FhLanguage.lang_boot is FhLangId.JP ? FhLangId.JP : FhLangId.US);
-    public readonly FhTextLangSetting text   = new("text",  FhLanguage.lang_boot);
+    public readonly FhUiLangSetting   ui     = new("ui",     FhLangId  .US);
+    public readonly FhRegionSetting   region = new("region", FhLanguage.get_lang_region(FhLanguage.lang_boot));
+    public readonly FhTextLangSetting text   = new("text",   FhLanguage.lang_boot);
 
     protected internal override IEnumerable<FhSetting> get() {
-        return [ ui, voice, text ];
+        return [ ui, region, text ];
     }
 }
 
@@ -89,16 +90,8 @@ public sealed class FhLangControlModule : FhModule {
     private unsafe void h_loc_mgr_init(LocalizationManager* ptr_loc_mgr) {
         FhCall.LocalizationManager_Initialize.chain_from(h_loc_mgr_init).fnptr!(ptr_loc_mgr);
 
-        ptr_loc_mgr->region_id = _settings.voice.get() switch {
-            FhLangId.JP => FhRegionId.JP,
-            _           => FhRegionId.US,
-        };
-
-        FhLanguage.lang_text  = _settings.text .get();
-        FhLanguage.lang_voice = _settings.voice.get() switch {
-            FhLangId.JP => FhLangId.JP,
-            _           => FhLangId.US,
-        };
+        FhLanguage.lang_text = _settings.text  .get();
+        FhLanguage.region    = _settings.region.get();
 
         /* [fkelava 21/12/26 01:57]
          * In FF X-2 this function has an added side-effect of

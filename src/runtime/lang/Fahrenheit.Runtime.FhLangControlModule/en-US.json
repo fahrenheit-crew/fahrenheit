@@ -8,17 +8,20 @@
     "settings.ui.values.US.name": "English",
     "settings.ui.values.US.desc": "Use English UI and localization.",
 
-    "settings.voice.name": "Voice",
-    "settings.voice.desc": "The language to use for voice lines and cutscenes.",
+    "settings.region.name": "Region",
+    "settings.region.desc": "Controls the audio and FMV tracks. Change requires game restart.",
 
-    "settings.voice.values.JP.name": "Japanese",
-    "settings.voice.values.JP.desc": "Use Japanese voice lines and cutscenes.",
+    "settings.region.values.JP.name": "Japan",
+    "settings.region.values.JP.desc": "Use Japanese audio and FMVs.",
 
-    "settings.voice.values.US.name": "English",
-    "settings.voice.values.US.desc": "Use English voice lines and cutscenes.",
+    "settings.region.values.US.name": "US",
+    "settings.region.values.US.desc": "Use English audio and FMVs.",
+
+    "settings.region.values.ASIA.name": "Asia",
+    "settings.region.values.ASIA.desc": "Use Japanese audio and Asia region FMVs.",
 
     "settings.text.name": "Text",
-    "settings.text.desc": "The language to use for text.",
+    "settings.text.desc": "The language to use for text. Change requires game restart.",
 
     "settings.text.values.JP.name": "Japanese",
     "settings.text.values.JP.desc": "Use Japanese for game text.",

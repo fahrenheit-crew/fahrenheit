@@ -21,7 +21,7 @@ public enum FhLangId : byte {
 }
 
 /// <summary>
-///     The game's region. Used mainly to distinguish between FMV lists.
+///     The game's region. Used mainly to select audio and FMV tracks.
 /// </summary>
 /// <remarks>Regions EU and ASIA_CHS are not used or supported by most Remasters.</remarks>
 public enum FhRegionId {
@@ -34,9 +34,9 @@ public enum FhRegionId {
 
 [StructLayout(LayoutKind.Explicit, Size = 0x1C, Pack = 4)]
 public struct LocalizationManager {
-    [FieldOffset(0x00)] public FhRegionId region_id;
+    [FieldOffset(0x00)] public FhRegionId region;
     [FieldOffset(0x04)] public FhLangId   lang_text;
-    [FieldOffset(0x08)] public FhLangId   lang_voice;
+    [FieldOffset(0x08)] public uint       _0x08;
     [FieldOffset(0x0C)] public uint       _0x0C;
     [FieldOffset(0x10)] public uint       _0x10;
     [FieldOffset(0x14)] public uint       ptr_lockit_0x14;
@@ -81,12 +81,12 @@ public sealed class FhLanguage {
     }
 
     /// <summary>
-    ///     The game's current voice language.
+    ///     The game's current region. Controls voice and FMV selection.
     /// </summary>
-    /// <remarks>Only ever Japanese or English.</remarks>
-    public static FhLangId lang_voice {
-                 get { unsafe { return _pal_get_loc_mgr()->lang_voice;  } }
-        internal set { unsafe { _pal_get_loc_mgr()->lang_voice = value; } }
+    /// <remarks>Regions EU and ASIA_CHS are not used or supported by most Remasters.</remarks>
+    public static FhRegionId region {
+                 get { unsafe { return _pal_get_loc_mgr()->region;  } }
+        internal set { unsafe { _pal_get_loc_mgr()->region = value; } }
     }
 
     /// <summary>

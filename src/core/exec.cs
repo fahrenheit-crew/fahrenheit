@@ -75,6 +75,9 @@ internal sealed class FhExecution {
         if (Interlocked.Increment(ref _exec_lock) == 1) {
             uint ptr_fmv_mgr = FhCall.PhyFMVPlayerManager_GetInstance.fnptr!();
             FhCall.PhyFMVPlayerManager_pauseMovie.fnptr!(ptr_fmv_mgr);
+
+            FhCall.iVoiceSetPaused.fnptr!(1);
+            FhCall.iSfxPause      .fnptr!(1);
         }
     }
 
@@ -86,6 +89,9 @@ internal sealed class FhExecution {
         if (uint.Max(0, Interlocked.Decrement(ref _exec_lock)) == 0) {
             uint ptr_fmv_mgr = FhCall.PhyFMVPlayerManager_GetInstance.fnptr!();
             FhCall.PhyFMVPlayerManager_pauseMovie.fnptr!(ptr_fmv_mgr);
+
+            FhCall.iVoiceSetPaused.fnptr!(0);
+            FhCall.iSfxPause      .fnptr!(0);
         }
     }
 

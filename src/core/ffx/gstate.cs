@@ -9,7 +9,6 @@ using Fahrenheit.FFX.Battle;
 namespace Fahrenheit.FFX;
 
 public unsafe static class Globals {
-    public static LocalizationManager* localization_manager => (LocalizationManager*)FhUtil.get_at<nint>(0x8DED58);
 
     public static class Map {
         // public static int*        tri_count => FhUtil.ptr_at<int>       (0xF01A48);

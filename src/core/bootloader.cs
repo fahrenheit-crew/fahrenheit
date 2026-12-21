@@ -35,9 +35,8 @@ internal static class FhEnvironment {
 
     [UnmanagedCallersOnly]
     public static void boot() {
-        FhApi     .Localization.initialize();
-        FhInternal.Settings    .initialize();
-        FhApi     .Mods        .initialize();
+        FhInternal.Settings.initialize();
+        FhApi     .Mods    .initialize();
 
         // post-init - may require later editing
         FhInternal.Calls.chain_finalize();

@@ -41,6 +41,11 @@ public static unsafe partial class FhCall {
      * circumvent it. We simply refuse to support any such scenario.
      */
 
+    [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+    public unsafe delegate void d_LocalizationManager_Initialize(LocalizationManager* ptr_this);
+    public static FhCallHandle<d_LocalizationManager_Initialize> LocalizationManager_Initialize
+        => new( new FhCallLocation(0x2DB090, 0xA02C0) );
+
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     internal unsafe delegate uint d_PhyFMVPlayerManager_GetInstance(); // PhyFMVPlayerManager* in reality, but we don't care (yet)
     internal static FhCallHandle<d_PhyFMVPlayerManager_GetInstance> PhyFMVPlayerManager_GetInstance

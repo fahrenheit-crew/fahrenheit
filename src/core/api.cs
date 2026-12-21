@@ -25,6 +25,7 @@ namespace Fahrenheit;
 public static class FhApi {
     public static readonly FhMods         Mods         = new();
     public static readonly FhLocalization Localization = new();
+    public static readonly FhLanguage     Language     = new();
     public static readonly FhResources    Resources    = new();
     public static readonly FhGui          Gui          = new();
     public static readonly FhAudio        Audio        = new();

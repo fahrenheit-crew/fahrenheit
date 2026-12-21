@@ -39,14 +39,14 @@ public sealed class FhAudio {
 
 [ExtendedLayout(ExtendedLayoutKind.CStruct)] // 0x50
 internal struct FmodManager {
-    public uint     ptr_vftable;
+    public uint     vftable;
     public uint     _0x04;
     public FfxFmod* ptr_ffx_fmod;
     public uint     ptr_thread; // "FmodManager" thread
-    public HANDLE   ptr_mutex_0x10;
-    public HANDLE   ptr_mutex_0x14;
-    public HANDLE   ptr_event_0x18;
-    public HANDLE   ptr_event_0x1C;
+    public HANDLE   h_mutex_0x10;
+    public HANDLE   h_mutex_0x14;
+    public HANDLE   h_event_0x18;
+    public HANDLE   h_event_0x1C;
     public uint     _0x20;
     public uint     _0x24;
     public uint     _0x28;

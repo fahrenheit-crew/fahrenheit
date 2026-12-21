@@ -23,7 +23,7 @@ public class FhEncodingTests {
     [TestCase(FhLangId.JP,   FhGameId.FFX2)]
     [TestCase(FhLangId.KR,   FhGameId.FFX2)]
     public void roundtrip_shift_jis_tables(FhLangId lang, FhGameId game) {
-        string sjistbl      = FhShiftJisTables.get_table(lang, game);
+        string sjistbl      = FhLanguage.get_lang_sjistbl(lang, game);
         byte[] sjistbl_utf8 = Encoding.UTF8.GetBytes(sjistbl);
 
         byte[] to_game = new byte[ FhEncoding.compute_encode_buffer_size(sjistbl_utf8, lang, game, FhEncodingFlags.IGNORE_EXPRESSIONS) ];

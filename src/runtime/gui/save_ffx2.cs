@@ -1187,11 +1187,11 @@ public sealed class FhSaveUiX2 : FhSaveUiBase {
 
         // When running in CJK, we slightly reduce the text margin and hardcode
         // the "STORY COMPLETED" string to shorten it and prevent overlap.
-        string completion = FhLanguage.is_cjk(FhLanguage.lang_text)
+        string completion = FhLanguage.get_lang_cjk(FhLanguage.lang_text)
             ? $"STORY COMPLETED: {save.header.x2.completion}%"
             : save.completion;
 
-        if (FhLanguage.is_cjk(FhLanguage.lang_text)) {
+        if (FhLanguage.get_lang_cjk(FhLanguage.lang_text)) {
             float extra_offset = 92f;
 
             bounds.pos.X  -= extra_offset;

@@ -224,7 +224,7 @@ public static class FhEncoding {
            FhLangId           lang,
            FhGameId           game
     ) {
-        return FhLanguage.is_cjk(lang)
+        return FhLanguage.get_lang_cjk(lang)
             ? _decode_cjk(src, dest, lang, game)
             : _decode_we (src, dest, lang, game);
     }
@@ -302,7 +302,7 @@ public static class FhEncoding {
            FhGameId           game
     ) {
         // FFX.exe+646250 (DecodingGamecodeJPCHKR) - cleaned up rewrite
-        string sjistbl     = FhShiftJisTables.get_table(lang, game);
+        string sjistbl     = FhLanguage.get_lang_sjistbl(lang, game);
         int    sjistbl_idx = 0; // iVar4
 
         byte e0 = src[0];             // bVar2
@@ -349,7 +349,7 @@ public static class FhEncoding {
            FhGameId           game
     ) {
         // FFX.exe+6463a0 (DecodingGamecodeUK) - cleaned up rewrite
-        string sjistbl     = FhShiftJisTables.get_table(lang, game);
+        string sjistbl     = FhLanguage.get_lang_sjistbl(lang, game);
         int    sjistbl_idx = 0; // iVar2
 
         int  i  = 0; // simulates increment of `src` pointer
@@ -596,7 +596,7 @@ public static class FhEncoding {
         FhLangId lang_id = lang ?? FhLanguage.lang_text;
         FhGameId game_id = game ?? FhGlobal  .game_id;
 
-        string sjistbl  = FhShiftJisTables.get_table(lang_id, game_id);
+        string sjistbl  = FhLanguage.get_lang_sjistbl(lang_id, game_id);
         var    rune_key = (game_id, lang_id);
 
         if (!_sjistbl_runes.TryGetValue(rune_key, out Rune[]? runes)) {
@@ -657,7 +657,7 @@ public static class FhEncoding {
              * If the character is NOT an op statement opener, find it in the Shift-JIS table and emit its index.
              */
         encode:
-            if (flags.HasFlag(FhEncodingFlags.IMPLICIT_CJK_EXTENSION) && FhLanguage.is_cjk(lang_id)) {
+            if (flags.HasFlag(FhEncodingFlags.IMPLICIT_CJK_EXTENSION) && FhLanguage.get_lang_cjk(lang_id)) {
                 _extend_cjk(ref code_point);
             }
 

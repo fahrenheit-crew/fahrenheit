@@ -71,12 +71,22 @@ internal sealed class FhExecution {
     ///     Asserts the execution lock, blocking the game from executing.
     /// </summary>
     /// <remarks>The call must be paired with a call to <see cref="lock_off"/>.</remarks>
-    internal void lock_on() => Interlocked.Increment(ref _exec_lock);
+    internal void lock_on() {
+        if (Interlocked.Increment(ref _exec_lock) == 1) {
+            uint ptr_fmv_mgr = FhCall.PhyFMVPlayerManager_GetInstance.fnptr!();
+            FhCall.PhyFMVPlayerManager_pauseMovie.fnptr!(ptr_fmv_mgr);
+        }
+    }
 
     /// <summary>
     ///     Releases the execution lock, unblocking the game to continue executing.
     /// </summary>
     /// <remarks>The call must be paired with a call to <see cref="lock_on"/>.</remarks>
-    internal void lock_off() => uint.Max(0, Interlocked.Decrement(ref _exec_lock));
+    internal void lock_off() {
+        if (uint.Max(0, Interlocked.Decrement(ref _exec_lock)) == 0) {
+            uint ptr_fmv_mgr = FhCall.PhyFMVPlayerManager_GetInstance.fnptr!();
+            FhCall.PhyFMVPlayerManager_pauseMovie.fnptr!(ptr_fmv_mgr);
+        }
+    }
 
 }

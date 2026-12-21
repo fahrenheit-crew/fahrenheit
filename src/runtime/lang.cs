@@ -16,7 +16,6 @@ public sealed class FhUiLangSetting(
     protected override IReadOnlyList<FhLangId> init_choices() => [
         FhLangId.US
     ];
-
 }
 
 /// <summary>
@@ -32,7 +31,6 @@ public sealed class FhRegionSetting(
         FhRegionId.US,
         FhRegionId.ASIA
     ];
-
 }
 
 /// <summary>
@@ -53,7 +51,6 @@ public sealed class FhTextLangSetting(
         FhLangId.KR,
         FhLangId.CH_T,
     ];
-
 }
 
 internal sealed class FhLangControlSettings : FhSettingProvider<FhLangControlModule> {
@@ -95,7 +92,8 @@ public sealed class FhLangControlModule : FhModule {
 
         /* [fkelava 21/12/26 01:57]
          * In FF X-2 this function has an added side-effect of
-         * setting the following global prefix. We replicate it.
+         * reading the INI to set the following global prefix.
+         * We have to fix that up by hand.
          */
 
         if (FhGlobal.game_id is not FhGameId.FFX) {

@@ -21927,11 +21927,6 @@ public static unsafe partial class FhCall {
 
     public static FhCallHandle<Fahrenheit.FhCall.d_UnknownFn> FUN_002DA460_00039430 => new( new FhCallLocation(0x2DA460, 0x39430) );
 
-    // Fused unannotated identical entry: unknown undefined FUN_002da4b0()
-    // at (FFX.exe+2DA4B0, FFX-2.exe+39490)
-
-    public static FhCallHandle<Fahrenheit.FhCall.d_UnknownFn> FUN_002DA4B0_00039490 => new( new FhCallLocation(0x2DA4B0, 0x39490) );
-
     // Fused unannotated identical entry: unknown undefined FUN_002da8b0()
     // at (FFX.exe+2DA8B0, FFX-2.exe+399E0)
 

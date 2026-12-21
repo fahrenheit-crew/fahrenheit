@@ -319,7 +319,7 @@ public ref struct FhCallHandle<T> where T : Delegate {
     /// </remarks>
     public T? fnptr {
         get {
-            if (FhEnvironment.get_execution_state() != FhExecState.EXEC) {
+            if (FhInternal.Execution.get_state() != FhExecState.EXEC) {
                 throw new Exception("You cannot invoke calls until all module initializers have completed.");
             }
 

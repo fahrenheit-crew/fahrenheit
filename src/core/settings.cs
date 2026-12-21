@@ -59,7 +59,7 @@ internal sealed class FhSettings {
     /// <summary>Register a new settings UI for selection by the user.</summary>
     /// <param name="ui">The new UI to register.</param>
     public void register_ui(FhSettingsUi ui) {
-        if (FhEnvironment.get_execution_state() != FhExecState.INIT) {
+        if (FhInternal.Execution.get_state() != FhExecState.INIT) {
             throw new InvalidOperationException("Tried to register settings UI outside of module initialization.");
         }
 
@@ -71,7 +71,7 @@ internal sealed class FhSettings {
     /// </summary>
     /// <param name="provider">The <see cref="FhSettingProvider{T}"/> for the module.</param>
     internal void register_provider<T>(FhSettingProvider<T> provider) where T : FhModule {
-        if (FhEnvironment.get_execution_state() != FhExecState.CTOR) {
+        if (FhInternal.Execution.get_state() != FhExecState.CTOR) {
             throw new Exception($"{nameof(FhSettingProvider<>)} may only be instantiated in a module constructor.");
         }
 

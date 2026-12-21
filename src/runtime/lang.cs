@@ -20,7 +20,7 @@ public sealed class FhUiLangSetting(
 }
 
 /// <summary>
-///     A setting to control the voice language.
+///     A setting to control the game's region.
 /// </summary>
 public sealed class FhRegionSetting(
     string     id,
@@ -67,7 +67,7 @@ internal sealed class FhLangControlSettings : FhSettingProvider<FhLangControlMod
 }
 
 /// <summary>
-///     Provides the ability to have separate voice and text languages.
+///     Provides the ability to control various aspects of the game's localization.
 /// </summary>
 [FhLoad(FhGameId.FFX | FhGameId.FFX2 | FhGameId.FFX2LM)]
 public sealed class FhLangControlModule : FhModule {
@@ -99,10 +99,10 @@ public sealed class FhLangControlModule : FhModule {
          */
 
         if (FhGlobal.game_id is not FhGameId.FFX) {
-            Span<byte> region = new(FhUtil.ptr_at<byte>(0x18CE100), 0x100);
-            region.Clear();
+            Span<byte> prefix_span = new(FhUtil.ptr_at<byte>(0x18CE100), 0x100);
+            prefix_span.Clear();
 
-            ReadOnlySpan<char> str = FhLanguage.lang_text switch {
+            ReadOnlySpan<char> prefix = FhLanguage.lang_text switch {
                 FhLangId.JP    or
                 FhLangId.DEBUG => "/ffx_ps2/ffx2/master/new_jppc/",
                 FhLangId.US    => "/ffx_ps2/ffx2/master/new_uspc/",
@@ -115,7 +115,7 @@ public sealed class FhLangControlModule : FhModule {
                 _              => throw new UnreachableException($"Invalid lang ID {FhLanguage.lang_text}."),
             };
 
-            _ = Encoding.UTF8.GetBytes(str, region);
+            _ = Encoding.UTF8.GetBytes(prefix, prefix_span);
         }
 
     }

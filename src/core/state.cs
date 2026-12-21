@@ -50,7 +50,7 @@ internal sealed class FhState {
     /// </summary>
     internal void state_load_slot(int slot) {
         foreach (FhModContext mod_context in FhApi.Mods.get_mods()) {
-            foreach (FhModuleContext module_context in mod_context.Modules) {
+            foreach (FhModuleContext module_context in FhApi.Mods.get_mod_modules(mod_context)) {
                 string module_type   = module_context.Module.ModuleType;
                 string state_dir     = _get_state_dir_path(mod_context, module_context, slot);
 
@@ -76,7 +76,7 @@ internal sealed class FhState {
     /// </summary>
     internal void state_save_slot(int slot) {
         foreach (FhModContext mod_context in FhApi.Mods.get_mods()) {
-            foreach (FhModuleContext module_context in mod_context.Modules) {
+            foreach (FhModuleContext module_context in FhApi.Mods.get_mod_modules(mod_context)) {
                 string module_type   = module_context.Module.ModuleType;
                 string state_dir     = _get_state_dir_path(mod_context, module_context, slot);
 

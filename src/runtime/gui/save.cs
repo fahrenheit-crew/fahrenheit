@@ -27,7 +27,7 @@ public sealed class FhSaveUiSelector : FhModule {
         public override string get_choice_desc(string choice) => $"{typeof(FhSaveUi).FullName}.ui.{choice}.desc";
 
         protected override IReadOnlyList<string> init_choices() {
-            return [ .. FhApi.Registries.Common.SaveUi.get_all_types() ];
+            return [ .. FhRegistries.Common.SaveUi.get_all_types() ];
 
             //TODO: Unhardcode this once we can safely retrieve all registered UIs (post module ctor, pre module init)
             // List<string> ui_types = [

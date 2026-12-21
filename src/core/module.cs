@@ -12,15 +12,13 @@ namespace Fahrenheit;
 public sealed record FhModContext {
     public readonly FhModPaths            Paths;
     public readonly FhManifest            Manifest;
-    public readonly List<FhModuleContext> Modules;
 
-    internal FhModContext(FhManifest            manifest,
-                          FhModPaths            paths,
-                          List<FhModuleContext> modules)
-    {
+    internal FhModContext(
+        FhManifest manifest,
+        FhModPaths paths
+    ) {
         Paths    = paths;
         Manifest = manifest;
-        Modules  = modules;
     }
 }
 
@@ -32,9 +30,10 @@ public sealed record FhModuleContext {
     internal readonly FhModulePaths Paths;
     public   readonly FhModule      Module;
 
-    internal FhModuleContext(FhModule      module,
-                             FhModulePaths paths)
-    {
+    internal FhModuleContext(
+        FhModule      module,
+        FhModulePaths paths
+    ) {
         Paths  = paths;
         Module = module;
     }
@@ -74,12 +73,14 @@ public sealed record FhManifest(
 ///     other modules at runtime using <see cref="FhModuleHandle{TTarget}"/>.
 /// </remarks>
 public abstract class FhModule {
-    protected readonly string   _module_type_name;
-    protected readonly FhLogger _logger;
+    protected readonly string       _module_type_name;
+    protected readonly FhLogger     _logger;
+    protected readonly FhModContext _mod_context;
 
     protected FhModule() {
         _module_type_name = GetType().FullName!;
         _logger           = new FhLogger($"{_module_type_name}.log");
+        _mod_context      = FhApi.Mods.get_currently_loading_mod()!;
     }
 
     internal string ModuleType {

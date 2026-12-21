@@ -5,10 +5,10 @@
 
 namespace Fahrenheit;
 
-public class FhRegistries {
-    public readonly FhCommonRegistries  Common = new();
-    public readonly FFX.FhXRegistries   FFX    = new();
-    public readonly FFX2.FhX2Registries FFX2   = new();
+public static class FhRegistries {
+    public static readonly FhCommonRegistries  Common = new();
+    public static readonly FFX.FhXRegistries   FFX    = new();
+    public static readonly FFX2.FhX2Registries FFX2   = new();
 }
 
 public class FhCommonRegistries {

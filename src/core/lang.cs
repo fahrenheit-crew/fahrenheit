@@ -113,6 +113,10 @@ public sealed class FhLanguage {
         // linebreaks can be inconsistent depending on whether INI edited by hand or by launcher
         char[] line_breaks  = [ '\r', '\n' ];
 
+        /* [fkelava 21/12/26 20:14]
+         * This fallback is also performed by the game in the same case.
+         */
+
         if (!File.Exists(ini_path)) {
             FhInternal.Log.Warning($"no game INI available to probe language from; fallback to JP");
             return FhLangId.JP;

@@ -616,3 +616,16 @@ internal struct PStreamFile {
 [StructLayout(LayoutKind.Explicit, Size = 0x3A0)]
 public struct PApplication { }
 // this class (descriptor) has a parent; PClassDescriptor<PBase (sz 0x0, align 0x1)>
+
+/* [fkelava 21/12/26 01:10]
+ * Obtained from PFreeList ctor -> +9C480
+ */
+
+[ExtendedLayout(ExtendedLayoutKind.CStruct)] // 0x14
+public struct PMapPair {
+    public uint _0x00;
+    public uint _0x04;
+    public uint _0x08;
+    public uint _0x0C;
+    public uint _0x10;
+}

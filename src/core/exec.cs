@@ -57,14 +57,14 @@ internal sealed class FhExecution {
     }
 
     /* [fkelava 04/10/26 14:42]
-     * The execution lock is used while displaying the settings,
-     * to avoid the game from continuing to execute while system variables are being changed.
+     * The execution lock is used while displaying the settings, to avoid the
+     * game continuing to execute while the configuration is being changed.
      */
 
     /// <summary>
     ///     Returns whether the execution lock is asserted.
-    ///     While it is, the game's main loop is suspended.
     /// </summary>
+    /// <remarks>While it is, the game's main loop, FMVs, voice and SFX tracks are suspended.</remarks>
     internal bool lock_get() => _exec_lock != 0;
 
     /// <summary>

@@ -709,17 +709,16 @@ public unsafe partial class FhGui {
         }
 
         draw_list.PushTexture(tex);
-
         draw_list.PrimReserve(6, 4);
 
-        ushort idx = (ushort)draw_list.VtxCurrentIdx;
+        ushort idx = (ushort) draw_list.VtxCurrentIdx;
 
-        draw_list.PrimWriteIdx((ushort)(idx + 0));
-        draw_list.PrimWriteIdx((ushort)(idx + 1));
-        draw_list.PrimWriteIdx((ushort)(idx + 2));
-        draw_list.PrimWriteIdx((ushort)(idx + 0));
-        draw_list.PrimWriteIdx((ushort)(idx + 2));
-        draw_list.PrimWriteIdx((ushort)(idx + 3));
+        draw_list.PrimWriteIdx((ushort) (idx + 0));
+        draw_list.PrimWriteIdx((ushort) (idx + 1));
+        draw_list.PrimWriteIdx((ushort) (idx + 2));
+        draw_list.PrimWriteIdx((ushort) (idx + 0));
+        draw_list.PrimWriteIdx((ushort) (idx + 2));
+        draw_list.PrimWriteIdx((ushort) (idx + 3));
 
         Vector2 tex_tl = new(texture_bounds.p0.X, texture_bounds.p0.Y);
         Vector2 tex_tr = new(texture_bounds.p1.X, texture_bounds.p0.Y);

@@ -165,6 +165,6 @@ internal struct FmodSfx {
     public PFreeList<PMapPair> PFreeList_PMapPair_0xAC;
     public uint                _0xC4;
     public uint                _0xC8;
-    public HANDLE              ptr_mutex;
+    public HANDLE              h_mutex;
     public float               _0xD0;
 }

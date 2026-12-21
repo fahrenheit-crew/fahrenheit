@@ -1107,7 +1107,7 @@ public sealed class FhSaveUiX : FhSaveUiBase {
         };
 
         // When running in CJK, we hardcode the "STORY COMPLETED" string.
-        string completion = FhLanguage.get_lang_cjk(FhLanguage.lang_text)
+        string completion = FhLanguage.is_lang_cjk(FhLanguage.lang_text)
             ? $"STORY COMPLETED: {save.header.x2.completion}%"
             : save.completion;
 

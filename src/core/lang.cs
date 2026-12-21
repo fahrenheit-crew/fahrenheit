@@ -105,7 +105,7 @@ public sealed class FhLanguage {
     }
 
     /// <summary>
-    ///     Determines the language the game will use for the session.
+    ///     Retrieves the game's intended display language from its INI file.
     /// </summary>
     private static FhLangId get_lang_boot() {
         string ini_path     = FhEnvironment.Finder.get_path_settings();
@@ -236,7 +236,7 @@ public sealed class FhLanguage {
     /// <param name="lang_id">The language ID to test.</param>
     /// <returns>Whether the language is a CJK language.</returns>
     /// <remarks>This is used to apply different game encoding rules to those languages.</remarks>
-    public static bool get_lang_cjk(FhLangId lang_id) {
+    public static bool is_lang_cjk(FhLangId lang_id) {
         return lang_id is FhLangId.JP
                        or FhLangId.KR
                        or FhLangId.CH_T

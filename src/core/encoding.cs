@@ -224,7 +224,7 @@ public static class FhEncoding {
            FhLangId           lang,
            FhGameId           game
     ) {
-        return FhLanguage.get_lang_cjk(lang)
+        return FhLanguage.is_lang_cjk(lang)
             ? _decode_cjk(src, dest, lang, game)
             : _decode_we (src, dest, lang, game);
     }
@@ -657,7 +657,7 @@ public static class FhEncoding {
              * If the character is NOT an op statement opener, find it in the Shift-JIS table and emit its index.
              */
         encode:
-            if (flags.HasFlag(FhEncodingFlags.IMPLICIT_CJK_EXTENSION) && FhLanguage.get_lang_cjk(lang_id)) {
+            if (flags.HasFlag(FhEncodingFlags.IMPLICIT_CJK_EXTENSION) && FhLanguage.is_lang_cjk(lang_id)) {
                 _extend_cjk(ref code_point);
             }
 

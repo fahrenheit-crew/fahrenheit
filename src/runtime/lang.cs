@@ -99,6 +99,32 @@ public sealed class FhLangControlModule : FhModule {
             FhLangId.JP => FhLangId.JP,
             _           => FhLangId.US,
         };
+
+        /* [fkelava 21/12/26 01:57]
+         * In FF X-2 this function has an added side-effect of
+         * setting the following global prefix. We replicate it.
+         */
+
+        if (FhGlobal.game_id is not FhGameId.FFX) {
+            Span<byte> region = new(FhUtil.ptr_at<byte>(0x18CE100), 0x100);
+            region.Clear();
+
+            ReadOnlySpan<char> str = FhLanguage.lang_text switch {
+                FhLangId.JP    or
+                FhLangId.DEBUG => "/ffx_ps2/ffx2/master/new_jppc/",
+                FhLangId.US    => "/ffx_ps2/ffx2/master/new_uspc/",
+                FhLangId.FR    => "/ffx_ps2/ffx2/master/new_frpc/",
+                FhLangId.SP    => "/ffx_ps2/ffx2/master/new_sppc/",
+                FhLangId.DE    => "/ffx_ps2/ffx2/master/new_depc/",
+                FhLangId.IT    => "/ffx_ps2/ffx2/master/new_itpc/",
+                FhLangId.KR    => "/ffx_ps2/ffx2/master/new_krpc/",
+                FhLangId.CH_T  => "/ffx_ps2/ffx2/master/new_chpc/",
+                _              => throw new UnreachableException($"Invalid lang ID {FhLanguage.lang_text}."),
+            };
+
+            _ = Encoding.UTF8.GetBytes(str, region);
+        }
+
     }
 
 }

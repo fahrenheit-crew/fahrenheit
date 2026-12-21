@@ -7,16 +7,11 @@ using System.Collections;
 
 namespace Fahrenheit;
 
-internal class FhRegistryKey {
-    public readonly FhModContext owner;
-    public readonly string        name;
+internal class FhRegistryKey(FhModContext owner, string name) {
+    public readonly FhModContext owner = owner;
+    public readonly string        name = name;
 
     public string id => $"{owner.Manifest.Id}:{name}";
-
-    internal FhRegistryKey(FhModContext owner, string name) {
-        this.owner = owner;
-        this.name  = name;
-    }
 
     public override string ToString() => id;
 }
@@ -91,6 +86,17 @@ public abstract class FhRegistry<T> : IEnumerable<T>
         }
 
         return result;
+    }
+
+    /// <summary>Attempt to obtain an element from the registry.</summary>
+    /// <param name="owner">The owner of the element</param>
+    /// <param name="id">The ID of the element.</param>
+    /// <param name="element">If found, the element registered under the given owner and ID.</param>
+    /// <returns>Whether an element was found.</returns>
+    public bool try_get(FhModContext owner, string id, out T? element) {
+        FhRegistryKey key = new(owner, id);
+
+        return registry.TryGetValue(key.ToString(), out element);
     }
 
     internal ImmutableArray<T> get_all() {

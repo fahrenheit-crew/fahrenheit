@@ -19,7 +19,7 @@ public abstract class FhSettingsUi : FhFullscreenUi {
         foreach (FhModContext mod in FhApi.Mods.get_mods()) {
             List<FhModuleContext> modules = [];
 
-            foreach (FhModuleContext module in FhApi.Mods.get_mod_modules(mod_context)) {
+            foreach (FhModuleContext module in mod.Modules) {
                 if (!FhInternal.Settings.try_get_settings(module.Module, out _))
                     continue;
 

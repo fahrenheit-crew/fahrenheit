@@ -18,17 +18,11 @@ public sealed class FhMods {
     private readonly ImmutableArray<FhModContext>    _mods;
     private readonly ImmutableArray<FhModuleContext> _modules;
 
-    private readonly Dictionary<FhModContext, ImmutableArray<FhModuleContext>> _mod_modules;
-
-    private static FhModContext? _currently_loading_mod;
-
     internal FhMods() {
         FhInternal.Execution.set_state(FhExecState.CTOR);
 
         FhModContext[]        mods    = new FhModContext[FhEnvironment.Manifests.Length];
         List<FhModuleContext> modules = [];
-
-        _mod_modules = [];
 
         FhModPaths[] mod_paths = FhEnvironment.ModPaths;
         FhManifest[] manifests = FhEnvironment.Manifests;
@@ -38,21 +32,13 @@ public sealed class FhMods {
         for (int i = 0; i < manifests.Length; i++) {
             FhModContext mod_context = new(
                 manifests[i],
-                mod_paths[i]
+                mod_paths[i],
+                [ .. FhInternal.Loader.load_mod(manifests[i]) ]
             );
 
-            _currently_loading_mod = mod_context;
-
-            ImmutableArray<FhModuleContext> mod_modules = [
-                .. FhInternal.Loader.load_mod(manifests[i]),
-            ];
-
             mods[i] = mod_context;
-            modules.AddRange(mod_modules);
-            _mod_modules.Add(mod_context, mod_modules);
+            modules.AddRange(mod_context.Modules);
         }
-
-        _currently_loading_mod = null;
 
         _mods    = [ .. mods    ];
         _modules = [ .. modules ];
@@ -67,7 +53,7 @@ public sealed class FhMods {
         FhInternal.Execution.set_state(FhExecState.INIT);
 
         foreach (FhModContext mod_ctx in _mods) {
-            foreach (FhModuleContext module_ctx in get_mod_modules(mod_ctx)) {
+            foreach (FhModuleContext module_ctx in mod_ctx.Modules) {
                 FhModule   fm       = module_ctx.Module;
                 FileStream fm_state = File.Open(
                     module_ctx.Paths.GlobalStatePath,
@@ -93,19 +79,6 @@ public sealed class FhMods {
     public IEnumerable<FhModContext> get_mods() => _mods;
 
     /// <summary>
-    ///     Searches all mods for one with the given <paramref name="mod_id"/>, then returns
-    ///     its <see cref="FhModContext"/> if it was found.
-    /// </summary>
-    public FhModContext? get_mod(string mod_id) {
-        foreach (FhModContext mod_ctx in _mods) {
-            if (mod_ctx.Manifest.Id == mod_id)
-                return mod_ctx;
-        }
-
-        return null;
-    }
-
-    /// <summary>
     ///     Returns the <see cref="FhModuleContext"/>s of all loaded modules for this session.
     /// </summary>
     public IEnumerable<FhModuleContext> get_modules() => _modules;
@@ -119,13 +92,5 @@ public sealed class FhMods {
             if (module_ctx.Module is TModule) return module_ctx;
         }
         return null;
-    }
-
-    public IEnumerable<FhModuleContext> get_mod_modules(FhModContext mod) {
-        return _mod_modules[mod];
-    }
-
-    internal static FhModContext? get_currently_loading_mod() {
-        return _currently_loading_mod;
     }
 }

@@ -18,8 +18,10 @@ public class FhRegistryKey {
         return new(id);
     }
 
-    public static FhRegistryKey from_owned(FhModContext owner, string id) {
-        return new($"{owner.Manifest.Id}.{id}");
+    public static FhRegistryKey from_owned<TOwner>(string id)
+        where TOwner : FhModule {
+
+        return new($"{typeof(TOwner).FullName!}.{id}");
     }
 
     public override string ToString() => id;
@@ -36,19 +38,7 @@ public closed class FhRegistry<T> : IEnumerable<T>
     protected abstract string get_name(); // => "Fahrenheit Registry"
 
     /// <summary>Get the name of an element of the registry for nicer error messages.</summary>
-    protected abstract string get_elem_name(); // => "Element"
-
-    /// <summary>Event arguments for <see cref="PostAdd"/>.</summary>
-    internal ref struct RegistryEventArgs {
-        /// <summary>The key of the added element.</summary>
-        public FhRegistryKey key;
-
-        /// <summary>The added element.</summary>
-        public T element;
-    }
-
-    /// <summary>Raised after an element is added to the registry.</summary>
-    internal static FhEvent<RegistryEventArgs> PostAdd = new();
+    protected virtual string get_elem_name() => typeof(T).Name; // => "Element"
 
     /// <summary>Register a new element to this registry.</summary>
     /// <param name="key">The registry key of the new element. Must be globally unique.</param>
@@ -67,13 +57,6 @@ public closed class FhRegistry<T> : IEnumerable<T>
             return false;
         }
 
-        RegistryEventArgs e = new() {
-            key     = key,
-            element = element,
-        };
-
-        PostAdd.invoke(e);
-
         FhInternal.Log.Info($"{get_name()}: Added '{key}'");
 
         return true;
@@ -81,7 +64,7 @@ public closed class FhRegistry<T> : IEnumerable<T>
 
     /// <summary>Obtain an element from the registry.</summary>
     /// <param name="key">The registry key of the element.</param>
-    /// <returns>The element registered under the given owner and ID.</returns>
+    /// <returns>The element registered under the given key.</returns>
     /// <exception cref="ArgumentException">If the requested element has not been registered.</exception>
     public virtual T get(FhRegistryKey key) {
         if (!registry.TryGetValue(key.ToString(), out T? result)) {
@@ -93,14 +76,10 @@ public closed class FhRegistry<T> : IEnumerable<T>
 
     /// <summary>Attempt to obtain an element from the registry.</summary>
     /// <param name="key">The registry key of the element.</param>
-    /// <param name="element">If found, the element registered under the given owner and ID.</param>
+    /// <param name="element">If found, the element registered under the given key.</param>
     /// <returns>Whether an element was found.</returns>
     public virtual bool try_get(FhRegistryKey key, [NotNullWhen(true)] out T? element) {
         return registry.TryGetValue(key.ToString(), out element);
-    }
-
-    internal ImmutableArray<T> get_all() {
-        return [ .. registry.Values ];
     }
 
     public IEnumerator<T> GetEnumerator() {
@@ -126,7 +105,6 @@ public closed class FhModuleRegistry<T> : FhRegistry<T> where T : FhModule {
     }
 
     /// <summary>Register a new module to this registry.</summary>
-    /// <param name="owner">The owner of the module.</param>
     /// <param name="module">The module to register.</param>
     /// <returns>Whether the operation succeeded.</returns>
     internal bool register(T module) {
@@ -143,27 +121,28 @@ public closed class FhModuleRegistry<T> : FhRegistry<T> where T : FhModule {
             return false;
         }
 
-        RegistryEventArgs e = new() {
-            key     = key,
-            element = module,
-        };
-
-        PostAdd.invoke(e);
-
         FhInternal.Log.Info($"{get_name()}: Added '{key}'");
 
         return true;
     }
 
+    /// <summary>Obtain a module from the registry.</summary>
+    /// <param name="type">The full type name of the module to obtain.</param>
+    /// <returns>The module registered under the given type.</returns>
+    /// <exception cref="KeyNotFoundException">If the requested element has not been registered.</exception>
     internal T get(string type) {
         return registry[type];
     }
 
+    /// <summary>Attempt to obtain a module from the registry.</summary>
+    /// <param name="type">The full type name of the module to obtain.</param>
+    /// <param name="module">If found, the module registered under the given type.</param>
+    /// <returns>Whether a module was found.</returns>
     internal bool try_get(string type, [NotNullWhen(true)] out T? module) {
         return registry.TryGetValue(type, out module);
     }
 
-    internal ImmutableArray<string> get_all_types() {
+    internal IEnumerable<string> get_all_types() {
         return [ .. registry.Keys ];
     }
 }

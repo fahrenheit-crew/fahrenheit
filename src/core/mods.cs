@@ -125,7 +125,7 @@ public sealed class FhMods {
         return _mod_modules[mod];
     }
 
-    internal FhModContext? get_currently_loading_mod() {
+    internal static FhModContext? get_currently_loading_mod() {
         return _currently_loading_mod;
     }
 }

@@ -8,7 +8,7 @@ namespace Fahrenheit.Gui;
 /// <summary>The base class for custom save/load user interfaces.</summary>
 public abstract class FhSaveUi : FhFullscreenUi {
     internal protected FhSaveUi() {
-        FhRegistries.Common.SaveUi.register(_mod_context, this);
+        FhRegistries.Common.SaveUi.register(this);
     }
 
     public override bool init(FhModContext mod_context, FileStream global_state_file) {

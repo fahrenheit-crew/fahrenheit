@@ -80,7 +80,7 @@ public abstract class FhModule {
     protected FhModule() {
         _module_type_name = GetType().FullName!;
         _logger           = new FhLogger($"{_module_type_name}.log");
-        _mod_context      = FhApi.Mods.get_currently_loading_mod()!;
+        _mod_context      = FhMods.get_currently_loading_mod()!;
     }
 
     internal string ModuleType {

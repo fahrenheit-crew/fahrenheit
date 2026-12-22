@@ -294,7 +294,7 @@ public abstract class FhSaveUiBase : FhSaveUi {
                 ? data.header.x .lang_id
                 : data.header.x2.lang_id;
 
-            if (FhGlobal.lang_id != save_lang) {
+            if (FhLanguage.lang_text != save_lang) {
                 popup_message = $"{popup_message}\n{localize("popup.confirm_load.language_warning")}";
             }
         }

@@ -317,9 +317,9 @@ static bool s0_dbg_w32_create_files(
     swprintf_s(
         crash_name,
         L"%02hu%02hu%02hu_%02hu%02hu%02hu",
-        time.wDay,
-        time.wMonth,
         time.wYear,
+        time.wMonth,
+        time.wDay,
         time.wHour,
         time.wMinute,
         time.wSecond

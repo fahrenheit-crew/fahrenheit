@@ -162,7 +162,6 @@ public abstract class FhSettingsUiBase : FhSettingsUi {
     protected const uint SOUND_X2_DISABLED = FFX2.Ids.SoundId.UI_DISABLED;
 
     protected const string DIR_X_MENU = "/FFX_Data/GameData/PS3Data/menu/D3D11/";
-    protected const string DIR_X_HIKU = "/FFX_Data/GameData/PS3Data/map/hiku/hiku22/2d/tex/D3D11/";
 
     protected const string DIR_X2_MENU    = "/FFX-2_Data/GameData/PS3Data/menu/D3D11/";
     protected const string DIR_X2_MAHOJIN = "/FFX-2_Data/GameData/PS3Data/menu/menu_mahojin/tex/D3D11/";

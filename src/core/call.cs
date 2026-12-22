@@ -41,6 +41,31 @@ public static unsafe partial class FhCall {
      * circumvent it. We simply refuse to support any such scenario.
      */
 
+    [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+    public unsafe delegate void d_LocalizationManager_Initialize(LocalizationManager* ptr_this);
+    public static FhCallHandle<d_LocalizationManager_Initialize> LocalizationManager_Initialize
+        => new( new FhCallLocation(0x2DB090, 0xA02C0) );
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    internal unsafe delegate uint d_PhyFMVPlayerManager_GetInstance(); // PhyFMVPlayerManager* in reality, but we don't care (yet)
+    internal static FhCallHandle<d_PhyFMVPlayerManager_GetInstance> PhyFMVPlayerManager_GetInstance
+        => new( new FhCallLocation(0x2D73A0, 0x34B30) );
+
+    [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+    internal unsafe delegate void d_PhyFMVPlayerManager_pauseMovie(uint ptr_this); // PhyFMVPlayerManager* in reality, but we don't care (yet)
+    internal static FhCallHandle<d_PhyFMVPlayerManager_pauseMovie> PhyFMVPlayerManager_pauseMovie
+        => new( new FhCallLocation(0x2DA4B0, 0x39490) );
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    internal unsafe delegate void d_iVoiceSetPaused(uint pause);
+    internal static FhCallHandle<d_iVoiceSetPaused> iVoiceSetPaused
+        => new(new FhCallLocation(0x27A750, 0x95E00) );
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    internal unsafe delegate void d_iSfxPause(uint pause);
+    internal static FhCallHandle<d_iSfxPause> iSfxPause
+        => new( new FhCallLocation(0x27A380, 0x95A60) );
+
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public unsafe delegate int d_MagicFile_Load();
     public static FhCallHandle<d_MagicFile_Load> MagicFile_Load =>

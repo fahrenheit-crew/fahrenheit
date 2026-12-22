@@ -6925,11 +6925,6 @@ public static unsafe partial class FhCall {
     public static FhCallHandle<Fahrenheit.FhCall.d_UnknownFn> FUN_0027a360 => new( new FhCallLocation("FFX.exe", 0x27A360) );
 
     // Unannotated function:
-    // unknown undefined FUN_0027a380() at 0027a380
-
-    public static FhCallHandle<Fahrenheit.FhCall.d_UnknownFn> FUN_0027a380 => new( new FhCallLocation("FFX.exe", 0x27A380) );
-
-    // Unannotated function:
     // unknown undefined FUN_0027a3a0() at 0027a3a0
 
     public static FhCallHandle<Fahrenheit.FhCall.d_UnknownFn> FUN_0027a3a0 => new( new FhCallLocation("FFX.exe", 0x27A3A0) );
@@ -7048,11 +7043,6 @@ public static unsafe partial class FhCall {
     // unknown undefined FUN_0027a720() at 0027a720
 
     public static FhCallHandle<Fahrenheit.FhCall.d_UnknownFn> FUN_0027a720 => new( new FhCallLocation("FFX.exe", 0x27A720) );
-
-    // Unannotated function:
-    // unknown undefined FUN_0027a750() at 0027a750
-
-    public static FhCallHandle<Fahrenheit.FhCall.d_UnknownFn> FUN_0027a750 => new( new FhCallLocation("FFX.exe", 0x27A750) );
 
     // Unannotated function:
     // unknown undefined FUN_0027a7a0() at 0027a7a0
@@ -15917,11 +15907,6 @@ public static unsafe partial class FhCall {
     // unknown undefined FUN_002d7370() at 002d7370
 
     public static FhCallHandle<Fahrenheit.FhCall.d_UnknownFn> FUN_002d7370 => new( new FhCallLocation("FFX.exe", 0x2D7370) );
-
-    // Unannotated function:
-    // unknown undefined FUN_002d73a0() at 002d73a0
-
-    public static FhCallHandle<Fahrenheit.FhCall.d_UnknownFn> FUN_002d73a0 => new( new FhCallLocation("FFX.exe", 0x2D73A0) );
 
     // Unannotated function:
     // unknown undefined FUN_002d73f0() at 002d73f0

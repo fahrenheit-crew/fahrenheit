@@ -31,7 +31,7 @@ public class FhEvent<TArgs> where TArgs : allows ref struct {
     /// </summary>
     /// <param name="handler">The handler to invoke when the event is raised.</param>
     public bool subscribe(FhEventHandler<TArgs> handler) {
-        if (FhEnvironment.get_execution_state() != FhExecState.INIT) {
+        if (FhInternal.Execution.get_state() != FhExecState.INIT) {
             throw new Exception("You cannot subscribe to events outside of a module's init() method.");
         }
 

@@ -34,25 +34,25 @@ internal struct BigFileStream {
 /// </summary>
 [ExtendedLayout(ExtendedLayoutKind.CStruct)]
 internal struct BigFileHandle {
-    public uint              _0x00;
-    public uint              _0x04;
-    public uint              _0x08;
-    public uint              _0x0C;
-    public uint              _0x10;
-    public uint              _0x14;
-    public uint              _0x18;
-    public PFreeList<nint>   PFreeList_PMapPair;
-    public uint              _0x34;
-    public uint              _0x38;
-    public uint              _0x3C;
-    public byte*             ptr_file_path;
-    public CRITICAL_SECTION* ptr_crit_sec;
-    public uint              _0x48;
-    public uint              _0x4C;
-    public uint              _0x50;
-    public uint              _0x54;
-    public uint              _0x58;
-    public VFile*            ptr_vfiles; // [32]
+    public uint                _0x00;
+    public uint                _0x04;
+    public uint                _0x08;
+    public uint                _0x0C;
+    public uint                _0x10;
+    public uint                _0x14;
+    public uint                _0x18;
+    public PFreeList<PMapPair> PFreeList_PMapPair;
+    public uint                _0x34;
+    public uint                _0x38;
+    public uint                _0x3C;
+    public byte*               ptr_file_path;
+    public CRITICAL_SECTION*   ptr_crit_sec;
+    public uint                _0x48;
+    public uint                _0x4C;
+    public uint                _0x50;
+    public uint                _0x54;
+    public uint                _0x58;
+    public VFile*              ptr_vfiles; // [32]
 }
 
 /// <summary>

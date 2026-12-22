@@ -40,8 +40,8 @@ public sealed class FhMods {
             modules.AddRange(mod_context.Modules);
         }
 
-        _mods    = ImmutableArray.Create     (mods);
-        _modules = ImmutableArray.CreateRange(modules);
+        _mods    = [ .. mods    ];
+        _modules = [ .. modules ];
 
         FhInternal.Execution.set_state(FhExecState.PREINIT);
     }

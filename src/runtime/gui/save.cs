@@ -27,13 +27,7 @@ public sealed class FhSaveUiSelector : FhModule {
         public override string get_choice_desc(string choice) => $"{typeof(FhSaveUi).FullName}.ui.{choice}.desc";
 
         protected override IReadOnlyList<string> init_choices() {
-            //TODO: Unhardcode this once we can safely retrieve all registered UIs (post module ctor, pre module init)
-            List<string> ui_types = [
-                typeof(FhSaveUiX) .FullName!,
-                typeof(FhSaveUiX2).FullName!,
-            ];
-
-            return ui_types;
+            return [ .. FhRegistries.Common.SaveUi.get_all_types() ];
         }
 
         internal override void init() {
@@ -78,7 +72,7 @@ public sealed class FhSaveUiSelector : FhModule {
     }
 
     private FhSaveUi get_ui() {
-        if (FhApi.Saves.ui_get(_settings.selected_ui.get(), out FhSaveUi? ui)) {
+        if (FhRegistries.Common.SaveUi.try_get(_settings.selected_ui.get(), out FhSaveUi? ui)) {
             return ui;
         }
 
@@ -88,7 +82,7 @@ public sealed class FhSaveUiSelector : FhModule {
 
         _settings.selected_ui.set(get_default_ui_id());
 
-        if (FhApi.Saves.ui_get(_settings.selected_ui.get(), out ui)) {
+        if (FhRegistries.Common.SaveUi.try_get(_settings.selected_ui.get(), out ui)) {
             return ui;
         }
 

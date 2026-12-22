@@ -10,14 +10,15 @@ namespace Fahrenheit;
 ///     Contains its <see cref="FhManifest"/> and a <see cref="FhModuleContext"/> for each of its modules.
 /// </summary>
 public sealed record FhModContext {
-    public readonly FhModPaths            Paths;
-    public readonly FhManifest            Manifest;
-    public readonly List<FhModuleContext> Modules;
+    public readonly FhModPaths                     Paths;
+    public readonly FhManifest                     Manifest;
+    public readonly IReadOnlyList<FhModuleContext> Modules;
 
-    internal FhModContext(FhManifest            manifest,
-                          FhModPaths            paths,
-                          List<FhModuleContext> modules)
-    {
+    internal FhModContext(
+        FhManifest                     manifest,
+        FhModPaths                     paths,
+        IReadOnlyList<FhModuleContext> modules
+    ) {
         Paths    = paths;
         Manifest = manifest;
         Modules  = modules;
@@ -32,9 +33,10 @@ public sealed record FhModuleContext {
     internal readonly FhModulePaths Paths;
     public   readonly FhModule      Module;
 
-    internal FhModuleContext(FhModule      module,
-                             FhModulePaths paths)
-    {
+    internal FhModuleContext(
+        FhModule      module,
+        FhModulePaths paths
+    ) {
         Paths  = paths;
         Module = module;
     }

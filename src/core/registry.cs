@@ -1,0 +1,143 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+// This file is part of Fahrenheit, © 2023-2026 The Fahrenheit contributors.
+// It is licensed to you under the GNU Lesser General Public License, version 3.0 or later. See COPYING, COPYING.LESSER.
+
+namespace Fahrenheit;
+
+public class FhRegistryKey {
+    public readonly string id;
+
+    private FhRegistryKey(string id) {
+        this.id = id;
+    }
+
+    internal static FhRegistryKey from_raw(string id) {
+        return new(id);
+    }
+
+    public static FhRegistryKey from_owned<TOwner>(string id)
+        where TOwner : FhModule {
+
+        return new($"{typeof(TOwner).FullName!}.{id}");
+    }
+
+    public override string ToString() => id;
+}
+
+/// <summary>
+///     Represents a runtime-constant collection of ID-value pairs.
+///     Fahrenheits adds registered elements to the game.
+/// </summary>
+/// <typeparam name="T">The type of element to register.</typeparam>
+public closed class FhRegistry<T> : IEnumerable<T>
+    where T : notnull {
+
+    protected readonly OrderedDictionary<string, T> registry = [];
+
+    /// <summary>Get the registry's name.</summary>
+    protected abstract string get_name(); // => "Fahrenheit Registry"
+
+    /// <summary>Get the name of an element of the registry.</summary>
+    protected virtual string get_elem_name() => typeof(T).Name; // => "Element"
+
+    /// <summary>Add a new element to this registry.</summary>
+    /// <param name="key">The registry key of the new element. Must be globally unique.</param>
+    /// <param name="element">The element to register.</param>
+    /// <returns>Whether the operation succeeded.</returns>
+    /// <exception cref="Exception">When registration is attempted outside of module construction.</exception>
+    public virtual bool register(FhRegistryKey key, T element) {
+        if (FhInternal.Execution.get_state() != FhExecState.CTOR) {
+            throw new Exception("You cannot add elements to registries outside of a module's constructor.");
+        }
+
+        if (!registry.TryAdd(key.id, element)) {
+            FhInternal.Log.Error($"{get_elem_name()} '{key}' already registered in {get_name()}.");
+            return false;
+        }
+
+        FhInternal.Log.Info($"{get_name()}: Added '{key}'");
+        return true;
+    }
+
+    /// <summary>Obtain an element from the registry.</summary>
+    /// <param name="key">The registry key of the element.</param>
+    /// <returns>The element registered under the given key.</returns>
+    /// <exception cref="ArgumentException">If the requested element has not been registered.</exception>
+    public virtual T get(FhRegistryKey key) {
+        if (!registry.TryGetValue(key.id, out T? result)) {
+            throw new ArgumentException($"{get_elem_name()} '{key}' not found in {get_name()}.");
+        }
+
+        return result;
+    }
+
+    /// <summary>Attempt to obtain an element from the registry.</summary>
+    /// <param name="key">The registry key of the element.</param>
+    /// <param name="element">If found, the element registered under the given key.</param>
+    /// <returns>Whether an element was found.</returns>
+    public virtual bool try_get(FhRegistryKey key, [NotNullWhen(true)] out T? element) {
+        return registry.TryGetValue(key.id, out element);
+    }
+
+    public IEnumerator<T> GetEnumerator() {
+        return registry.Values.GetEnumerator();
+    }
+
+    IEnumerator IEnumerable.GetEnumerator() {
+        return GetEnumerator();
+    }
+}
+
+public closed class FhModuleRegistry<T> : FhRegistry<T> where T : FhModule {
+    public sealed override bool register(FhRegistryKey key, T element) {
+        throw new NotSupportedException("Adding elements with a key is not supported for module registries.");
+    }
+
+    public sealed override T get(FhRegistryKey key) {
+        throw new NotSupportedException("Retrieving elements with a key is not supported for module registries.");
+    }
+
+    public sealed override bool try_get(FhRegistryKey key, [NotNullWhen(true)] out T? element) {
+        throw new NotSupportedException("Retrieving elements with a key is not supported for module registries.");
+    }
+
+    /// <summary>Add a new module to this registry.</summary>
+    /// <param name="module">The module to register.</param>
+    /// <returns>Whether the operation succeeded.</returns>
+    internal bool register(T module) {
+        if (FhInternal.Execution.get_state() != FhExecState.CTOR) {
+            throw new Exception("You cannot add elements to registries outside of a module's constructor.");
+        }
+
+        FhRegistryKey key = FhRegistryKey.from_raw(module.GetType().FullName!);
+
+        if (!registry.TryAdd(key.id, module)) {
+            FhInternal.Log.Error($"{get_elem_name()} '{key}' already registered in {get_name()}.");
+            return false;
+        }
+
+        FhInternal.Log.Info($"{get_name()}: Added '{key}'");
+        return true;
+    }
+
+    /// <summary>Obtain a module from the registry.</summary>
+    /// <param name="type">The full type name of the module to obtain.</param>
+    /// <returns>The module registered under the given type.</returns>
+    /// <exception cref="KeyNotFoundException">If the requested element has not been registered.</exception>
+    internal T get(string type) {
+        return registry[type];
+    }
+
+    /// <summary>Attempt to obtain a module from the registry.</summary>
+    /// <param name="type">The full type name of the module to obtain.</param>
+    /// <param name="module">If found, the module registered under the given type.</param>
+    /// <returns>Whether a module was found.</returns>
+    internal bool try_get(string type, [NotNullWhen(true)] out T? module) {
+        return registry.TryGetValue(type, out module);
+    }
+
+    internal IEnumerable<string> get_all_types() {
+        return registry.Keys;
+    }
+}

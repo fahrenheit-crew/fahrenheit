@@ -24,13 +24,7 @@ public sealed class FhSettingsUiSelector : FhModule {
         public override string get_choice_desc(string choice) => $"{typeof(FhSettingsUi).FullName}.ui.{choice}.desc";
 
         protected override IReadOnlyList<string> init_choices() {
-            //TODO: Unhardcode this once we can safely retrieve all registered UIs (post module ctor, pre module init)
-            List<string> ui_types = [
-                typeof(FhSettingsUiX) .FullName!,
-                typeof(FhSettingsUiX2).FullName!,
-            ];
-
-            return ui_types;
+            return [ .. FhRegistries.Common.SettingsUi.get_all_types() ];
         }
 
         internal override void init() {
@@ -75,7 +69,7 @@ public sealed class FhSettingsUiSelector : FhModule {
     }
 
     private FhSettingsUi get_ui() {
-        if (FhInternal.Settings.get_ui(_settings.selected_ui.get(), out FhSettingsUi? ui)) {
+        if (FhRegistries.Common.SettingsUi.try_get(_settings.selected_ui.get(), out FhSettingsUi? ui)) {
             return ui;
         }
 
@@ -85,7 +79,7 @@ public sealed class FhSettingsUiSelector : FhModule {
 
         _settings.selected_ui.set(get_default_ui_id());
 
-        if (FhInternal.Settings.get_ui(_settings.selected_ui.get(), out ui)) {
+        if (FhRegistries.Common.SettingsUi.try_get(_settings.selected_ui.get(), out ui)) {
             return ui;
         }
 
@@ -131,12 +125,12 @@ public sealed class FhSettingsUiSelector : FhModule {
             is_open = !is_open;
 
             if (is_open) {
-                FhApi.Audio.play_sound(SOUND_ID_ACTION, ACTION_VOLUME);
+                // FhApi.Audio.play_sound(SOUND_ID_ACTION, ACTION_VOLUME);
 
                 open();
             }
             else {
-                FhApi.Audio.play_sound(SOUND_ID_CANCEL);
+                // FhApi.Audio.play_sound(SOUND_ID_CANCEL);
 
                 close();
             }

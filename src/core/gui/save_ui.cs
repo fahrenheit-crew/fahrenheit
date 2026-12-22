@@ -12,9 +12,6 @@ public abstract class FhSaveUi : FhFullscreenUi {
     }
 
     public override bool init(FhModContext mod_context, FileStream global_state_file) {
-        _logger.Info($"Registering new save UI: {ModuleType}");
-        FhApi.Saves.ui_register(this);
-
         FhApi.Events.Common.GameLoop.PostOpenSaveMenu.subscribe(post_open_menu);
 
         return true;

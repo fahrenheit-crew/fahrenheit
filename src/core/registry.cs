@@ -108,7 +108,7 @@ public closed class FhRegistry<T> : IEnumerable<T>
     /// <param name="id">The ID of the element.</param>
     /// <param name="element">If found, the element registered under the given owner and ID.</param>
     /// <returns>Whether an element was found.</returns>
-    public virtual bool try_get<TOwner>(string id, out T? element)
+    public virtual bool try_get<TOwner>(string id, [NotNullWhen(true)] out T? element)
         where TOwner : FhModule {
 
         FhRegistryKey key = FhRegistryKey.from_owned<TOwner>(id);
@@ -140,7 +140,7 @@ public closed class FhModuleRegistry<T> : FhRegistry<T> where T : FhModule {
         return get(typeof(TOwner).FullName!);
     }
 
-    public sealed override bool try_get<TOwner>(string id, out T? module) {
+    public sealed override bool try_get<TOwner>(string id, [NotNullWhen(true)] out T? module) {
         FhInternal.Log.Warning($"Tried to try_get a module with an id: '{typeof(TOwner).FullName!}.{id}'. Redirecting to not use the id.");
         return try_get(typeof(TOwner).FullName!, out module);
     }
@@ -179,7 +179,7 @@ public closed class FhModuleRegistry<T> : FhRegistry<T> where T : FhModule {
         return registry[type];
     }
 
-    public bool try_get(string type, out T? module) {
+    public bool try_get(string type, [NotNullWhen(true)] out T? module) {
         return registry.TryGetValue(type, out module);
     }
 

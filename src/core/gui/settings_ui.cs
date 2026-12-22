@@ -9,10 +9,11 @@ namespace Fahrenheit.Gui;
 public abstract class FhSettingsUi : FhFullscreenUi {
     protected List<(FhModContext mod, List<FhModuleContext> modules)> settings_map = [];
 
-    public override bool init(FhModContext mod_context, FileStream global_state_file) {
-        _logger.Info($"Registering new settings UI: {ModuleType}");
-        FhInternal.Settings.register_ui(this);
+    internal protected FhSettingsUi() {
+        FhRegistries.Common.SettingsUi.register(this);
+    }
 
+    public override bool init(FhModContext mod_context, FileStream global_state_file) {
         FhApi.Events.Common.GameLoop.PostOpenSettingsMenu.subscribe(post_open_menu);
 
         foreach (FhModContext mod in FhApi.Mods.get_mods()) {

@@ -25,27 +25,30 @@ public class FhRegistryKey {
     public override string ToString() => id;
 }
 
-/// <summary>Represents a runtime-constant registry of values for Fahrenheit's use.</summary>
+/// <summary>
+///     Represents a runtime-constant collection of ID-value pairs.
+///     Fahrenheits adds registered elements to the game.
+/// </summary>
 /// <typeparam name="T">The type of element to register.</typeparam>
 public closed class FhRegistry<T> : IEnumerable<T>
     where T : notnull {
 
     protected readonly OrderedDictionary<string, T> registry = [];
 
-    /// <summary>Get the registry's name for nicer error messages.</summary>
+    /// <summary>Get the registry's name.</summary>
     protected abstract string get_name(); // => "Fahrenheit Registry"
 
-    /// <summary>Get the name of an element of the registry for nicer error messages.</summary>
+    /// <summary>Get the name of an element of the registry.</summary>
     protected virtual string get_elem_name() => typeof(T).Name; // => "Element"
 
-    /// <summary>Register a new element to this registry.</summary>
+    /// <summary>Add a new element to this registry.</summary>
     /// <param name="key">The registry key of the new element. Must be globally unique.</param>
     /// <param name="element">The element to register.</param>
     /// <returns>Whether the operation succeeded.</returns>
     /// <exception cref="Exception">When registration is attempted outside of module construction.</exception>
     public virtual bool register(FhRegistryKey key, T element) {
         if (FhInternal.Execution.get_state() != FhExecState.CTOR) {
-            throw new Exception("You cannot register elements to registries outside of a module's constructor.");
+            throw new Exception("You cannot add elements to registries outside of a module's constructor.");
         }
 
         if (!registry.TryAdd(key.id, element)) {
@@ -54,7 +57,6 @@ public closed class FhRegistry<T> : IEnumerable<T>
         }
 
         FhInternal.Log.Info($"{get_name()}: Added '{key}'");
-
         return true;
     }
 
@@ -89,7 +91,7 @@ public closed class FhRegistry<T> : IEnumerable<T>
 
 public closed class FhModuleRegistry<T> : FhRegistry<T> where T : FhModule {
     public sealed override bool register(FhRegistryKey key, T element) {
-        throw new NotSupportedException("Registering with a key is not supported for module registries.");
+        throw new NotSupportedException("Adding elements with a key is not supported for module registries.");
     }
 
     public sealed override T get(FhRegistryKey key) {
@@ -100,12 +102,12 @@ public closed class FhModuleRegistry<T> : FhRegistry<T> where T : FhModule {
         throw new NotSupportedException("Retrieving elements with a key is not supported for module registries.");
     }
 
-    /// <summary>Register a new module to this registry.</summary>
+    /// <summary>Add a new module to this registry.</summary>
     /// <param name="module">The module to register.</param>
     /// <returns>Whether the operation succeeded.</returns>
     internal bool register(T module) {
         if (FhInternal.Execution.get_state() != FhExecState.CTOR) {
-            throw new Exception("You cannot register elements to registries outside of a module's constructor.");
+            throw new Exception("You cannot add elements to registries outside of a module's constructor.");
         }
 
         FhRegistryKey key = FhRegistryKey.from_raw(module.GetType().FullName!);
@@ -116,7 +118,6 @@ public closed class FhModuleRegistry<T> : FhRegistry<T> where T : FhModule {
         }
 
         FhInternal.Log.Info($"{get_name()}: Added '{key}'");
-
         return true;
     }
 

@@ -5,7 +5,7 @@
 > are implemented.
 
 # Registries
-Fahrenheit provides many registries that allow adding new objects to the game: items, shops, UIs, etc
+Fahrenheit provides many registries that allow adding new objects to the game: items, shops, UIs, etc.
 
 Registries are available through the `FhRegistries` static class, and are split
 between `Common`, `FFX`, and `FFX2` for organization.
@@ -14,7 +14,7 @@ between `Common`, `FFX`, and `FFX2` for organization.
 To register or retrieve an element from a registry, you require a `FhRegistryKey`.
 
 To obtain a `FhRegistryKey`, use `FhRegistryKey.from_owned<TOwner>(string id)`.
-- The `TOwner` generic is the type of the modules that owns the element.
+- The `TOwner` generic is the type of the module that owns the element.
 - The `id` argument is the element's ID.
 
 > [!Note]

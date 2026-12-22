@@ -31,8 +31,8 @@ public sealed class FhDataFixModule : FhModule {
     public FhDataFixModule() { }
 
     public override bool init(FhModContext mod_context, FileStream global_state_file) {
-        if      (FhGlobal.game_id is FhGameId.FFX)  _fix_ffx ();
-        else if (FhGlobal.game_id is FhGameId.FFX2) _fix_ffx2();
+        if (FhGlobal.game_id is FhGameId.FFX) _fix_ffx();
+        else                                  _fix_ffx2();
 
         return true;
     }

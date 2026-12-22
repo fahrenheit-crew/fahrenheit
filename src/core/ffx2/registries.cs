@@ -5,6 +5,6 @@
 
 namespace Fahrenheit.FFX2;
 
-public class FhX2Registries {
+public class FhRegistriesX2 {
 
 }

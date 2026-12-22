@@ -6,12 +6,12 @@
 namespace Fahrenheit;
 
 public static class FhRegistries {
-    public static readonly FhCommonRegistries  Common = new();
-    public static readonly FFX.FhXRegistries   FFX    = new();
-    public static readonly FFX2.FhX2Registries FFX2   = new();
+    public static readonly FhRegistriesCommon  Common = new();
+    public static readonly FFX.FhRegistriesX   FFX    = new();
+    public static readonly FFX2.FhRegistriesX2 FFX2   = new();
 }
 
-public class FhCommonRegistries {
+public class FhRegistriesCommon {
     public readonly FhSaveUiRegistry     SaveUi     = new();
     public readonly FhSettingsUiRegistry SettingsUi = new();
 }

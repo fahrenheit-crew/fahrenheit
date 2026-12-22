@@ -110,8 +110,6 @@ public closed class FhModuleRegistry<T> : FhRegistry<T> where T : FhModule {
 
         FhRegistryKey key = FhRegistryKey.from_raw(module.GetType().FullName!);
 
-        FhInternal.Log.Info($"Registering '{key}' to {get_name()}...");
-
         if (!registry.TryAdd(key.id, module)) {
             FhInternal.Log.Error($"{get_elem_name()} '{key}' already registered in {get_name()}.");
             return false;

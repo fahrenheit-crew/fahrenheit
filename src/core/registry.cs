@@ -3,8 +3,6 @@
 // This file is part of Fahrenheit, © 2023-2026 The Fahrenheit contributors.
 // It is licensed to you under the GNU Lesser General Public License, version 3.0 or later. See COPYING, COPYING.LESSER.
 
-using System.Collections;
-
 namespace Fahrenheit;
 
 public class FhRegistryKey {
@@ -50,9 +48,7 @@ public closed class FhRegistry<T> : IEnumerable<T>
             throw new Exception("You cannot register elements to registries outside of a module's constructor.");
         }
 
-        FhInternal.Log.Info($"Registering '{key}' to {get_name()}...");
-
-        if (!registry.TryAdd(key.ToString(), element)) {
+        if (!registry.TryAdd(key.id, element)) {
             FhInternal.Log.Error($"{get_elem_name()} '{key}' already registered in {get_name()}.");
             return false;
         }
@@ -67,7 +63,7 @@ public closed class FhRegistry<T> : IEnumerable<T>
     /// <returns>The element registered under the given key.</returns>
     /// <exception cref="ArgumentException">If the requested element has not been registered.</exception>
     public virtual T get(FhRegistryKey key) {
-        if (!registry.TryGetValue(key.ToString(), out T? result)) {
+        if (!registry.TryGetValue(key.id, out T? result)) {
             throw new ArgumentException($"{get_elem_name()} '{key}' not found in {get_name()}.");
         }
 
@@ -79,7 +75,7 @@ public closed class FhRegistry<T> : IEnumerable<T>
     /// <param name="element">If found, the element registered under the given key.</param>
     /// <returns>Whether an element was found.</returns>
     public virtual bool try_get(FhRegistryKey key, [NotNullWhen(true)] out T? element) {
-        return registry.TryGetValue(key.ToString(), out element);
+        return registry.TryGetValue(key.id, out element);
     }
 
     public IEnumerator<T> GetEnumerator() {
@@ -116,7 +112,7 @@ public closed class FhModuleRegistry<T> : FhRegistry<T> where T : FhModule {
 
         FhInternal.Log.Info($"Registering '{key}' to {get_name()}...");
 
-        if (!registry.TryAdd(key.ToString(), module)) {
+        if (!registry.TryAdd(key.id, module)) {
             FhInternal.Log.Error($"{get_elem_name()} '{key}' already registered in {get_name()}.");
             return false;
         }
@@ -143,6 +139,6 @@ public closed class FhModuleRegistry<T> : FhRegistry<T> where T : FhModule {
     }
 
     internal IEnumerable<string> get_all_types() {
-        return [ .. registry.Keys ];
+        return registry.Keys;
     }
 }

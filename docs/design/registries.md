@@ -1,10 +1,11 @@
 > [!Note]
 > This articles mentions features that are planned but not yet implemented.
+>
 > Please refer to the [Table of Registries](#table-of-registries) to learn which registries
 > are implemented.
 
 # Registries
-Fahrenheit provides many registries for various things: items, shops, UIs, etc
+Fahrenheit provides many registries that allow adding new objects to the game: items, shops, UIs, etc
 
 Registries are available through the `FhRegistries` static class, and are split
 between `Common`, `FFX`, and `FFX2` for organization.
@@ -18,16 +19,17 @@ To obtain a `FhRegistryKey`, use `FhRegistryKey.from_owned<TOwner>(string id)`.
 
 > [!Note]
 > You do not need to register elements to the following registries.
-> They will be automatically registered when the relevant modules are constructed.
 > - `FhRegistries.Common.SaveUi`
 > - `FhRegistries.Common.SettingsUi`
+>
+> Constructing the appropriate module type will automatically register it.
 
 ## Table of Registries
 ### `Common` Registries
 | Registry Name | Elements         |
 | ------------- | ---------------- |
-| SaveUi        | Save / Load menu |
-| SettingsUi    | Settings menu    |
+| `SaveUi`      | Save / Load menu |
+| `SettingsUi`  | Settings menu    |
 
 ### `FFX` Registries
 No registries are currently implemented for Final Fantasy X.

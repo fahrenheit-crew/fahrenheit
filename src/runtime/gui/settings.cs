@@ -125,12 +125,12 @@ public sealed class FhSettingsUiSelector : FhModule {
             is_open = !is_open;
 
             if (is_open) {
-                FhApi.Audio.play_sound(SOUND_ID_ACTION, ACTION_VOLUME);
+                // FhApi.Audio.play_sound(SOUND_ID_ACTION, ACTION_VOLUME);
 
                 open();
             }
             else {
-                FhApi.Audio.play_sound(SOUND_ID_CANCEL);
+                // FhApi.Audio.play_sound(SOUND_ID_CANCEL);
 
                 close();
             }

@@ -44,8 +44,7 @@
 
     <!-- ASSETS: EXTERNAL FILE LOADER -->
     <ItemGroup>
-        <None Remove="efl/**" />
-        <None Include="efl/x/**/*;efl/x2/**/*" CopyToOutputDirectory="Always" />
+        <None Include="efl/**/*" CopyToOutputDirectory="Always" />
     </ItemGroup>
 
     <!-- ASSETS: GENERIC -->

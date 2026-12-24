@@ -44,7 +44,7 @@ public static unsafe partial class FhCall {
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     internal unsafe delegate void d_Sg_MemSetStr(byte* ptr, byte* ptr_str, uint param_3);
     internal static FhCallHandle<d_Sg_MemSetStr> Sg_MemSetStr
-        => new( new FhCallLocation(0x43C580, 0x0) );
+        => new( new FhCallLocation(0x43C580, 0x2EB810) );
 
     [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
     public unsafe delegate void d_LocalizationManager_Initialize(LocalizationManager* ptr_this);

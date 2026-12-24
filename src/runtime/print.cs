@@ -27,7 +27,19 @@ public unsafe sealed class FhPrintControlModule : FhModule {
                FhCall.dbgPrintf            .hook(this, h_printf)  &&
                FhCall.scePrintf            .hook(this, h_printf)  &&
                FhCall.AtelPs2DebugString   .hook(this, h_printf)  &&
-               FhCall.AtelPs2DebugString2  .hook(this, h_printf);
+               FhCall.AtelPs2DebugString2  .hook(this, h_printf)  &&
+               FhCall.Sg_MemSetStr         .hook(this, h_mstr);
+    }
+
+    [UnmanagedCallConv(CallConvs = new Type[] { typeof(CallConvCdecl) })]
+    private void h_mstr(byte* ptr, byte* ptr_str, uint param_3) {
+        if (!_settings.enable.get())
+            return;
+
+        string str = Marshal.PtrToStringAnsi((nint) ptr_str)!;
+        str        = str.ReplaceLineEndings("");
+
+        _logger.Log(FhLogLevel.Info, $"0x{(nint) ptr:X} {str}");
     }
 
     [UnmanagedCallConv(CallConvs = new Type[] { typeof(CallConvCdecl) })]

@@ -37,6 +37,18 @@ public sealed class FhAudio {
     }
 }
 
+internal enum FmodCommandType {
+    MUS_CROSS_PLAY        = 0x17,
+    VOL_DIRECT            = 0x23,
+    MUS_START             = 0x27,
+    SFX_START             = 0x33,
+    SFX_SET_VOL_TRANSLATE = 0x3C,
+    SET_VOL_FROM_CFG_1    = 0x42,
+    SET_VOL_FROM_CFG_2    = 0x42,
+    SET_VOL_FROM_CFG_3    = 0x42,
+    SET_VOL_FROM_CFG_4    = 0x42,
+}
+
 [ExtendedLayout(ExtendedLayoutKind.CStruct)] // 0x50
 internal struct FmodManager {
     public uint     vftable;
@@ -123,12 +135,12 @@ internal struct FmodMusic {
     public uint ptr_event_proj_orig;
     public uint _0x10;
     public uint _0x14;
-    public uint _0x18;
+    public uint last_seq;
     public uint _0x1C;
-    public uint _0x20;
+    public uint start_signal;
     public uint _0x24;
     public uint _0x28;
-    public uint _0x2C;
+    public uint music_ver;
     public uint _0x30;
 }
 

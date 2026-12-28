@@ -51,6 +51,16 @@ public static unsafe partial class FhCall {
     internal static FhCallHandle<d_Phyre_PRendering_PRenderInterfaceWin32_flip> Phyre_PRendering_PRenderInterfaceWin32_flip
         => new( new FhCallLocation(0x193760, 0x4BEF40) );
 
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public unsafe delegate uint d_AtelGetPlayStatusFanfare();
+    public static FhCallHandle<d_AtelGetPlayStatusFanfare> AtelGetPlayStatusFanfare
+        => new( new FhCallLocation(0x46C280, 0x326970) );
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public unsafe delegate uint d_FUN_00862470_0071CA80(uint* out_u4);
+    public static FhCallHandle<d_FUN_00862470_0071CA80> FUN_00862470_0071CA80
+        => new( new FhCallLocation(0x462470, 0x31CA80) );
+
     [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
     public unsafe delegate void d_LocalizationManager_Initialize(LocalizationManager* ptr_this);
     public static FhCallHandle<d_LocalizationManager_Initialize> LocalizationManager_Initialize

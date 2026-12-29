@@ -32,7 +32,7 @@ internal static unsafe partial class ModManager {
 
     internal static void save_config() {
         try {
-            using FileStream config_fs = File.Open(config_fn, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read);
+            using FileStream config_fs = File.Open(config_fn, FileMode.Create, FileAccess.Write, FileShare.Read);
             config_fs.Write(JsonSerializer.SerializeToUtf8Bytes(Config, FhUtil.InternalJsonOpts));
         }
         catch (Exception e) {

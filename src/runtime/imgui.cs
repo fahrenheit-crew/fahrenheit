@@ -22,14 +22,16 @@ public unsafe sealed class FhImguiModule : FhModule, IFhPlatformUser {
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void ImGui_ImplWin32_SetWindowFocus(
-        ImGuiViewportPtr viewport);
+        ImGuiViewportPtr viewport
+    );
 
     [UnmanagedFunctionPointer(CallingConvention.StdCall)]
     private delegate LRESULT WndProc(
         HWND   hWnd,
         uint   msg,
         WPARAM wParam,
-        LPARAM lParam);
+        LPARAM lParam
+    );
 
     // Win32 internals
     private          HWND    _hWnd;
@@ -57,7 +59,7 @@ public unsafe sealed class FhImguiModule : FhModule, IFhPlatformUser {
         FhModuleHandle<FhResourceLoaderModule> rlm_handle = new(this);
 
         return rlm_handle.try_get_module(out _rlm)
-            && FhCall.Phyre_PFramework_PInput_Update.hook(this, h_pinput);
+            && FhCall.Phyre_PRendering_PRenderInterfaceWin32_flip.hook(this, h_flip);
     }
 
     void IFhPlatformUser.platform_bind(
@@ -133,7 +135,6 @@ public unsafe sealed class FhImguiModule : FhModule, IFhPlatformUser {
 
         FhApi.Gui.init();
 
-        FhCall.DXGI_IDXGISwapChain_Present      (_ptr_swapchain).hook(this, h_present);
         FhCall.DXGI_IDXGISwapChain_ResizeBuffers(_ptr_swapchain).hook(this, h_resize_buffers);
     }
 
@@ -200,7 +201,7 @@ public unsafe sealed class FhImguiModule : FhModule, IFhPlatformUser {
     /// <summary>
     ///     Intercepts attempts to resize the game window to allow ImGui to continue drawing.
     /// </summary>
-    [UnmanagedCallConv( CallConvs = [ typeof(CallConvMemberFunction) ] )]
+    [UnmanagedCallConv(CallConvs = [ typeof(CallConvMemberFunction) ] )]
     private nint h_resize_buffers(
         IDXGISwapChain* pSwapChain,
         uint            BufferCount,
@@ -224,19 +225,17 @@ public unsafe sealed class FhImguiModule : FhModule, IFhPlatformUser {
     }
 
     /// <summary>
-    ///     Overrides the game's <see cref="IDXGISwapChain.Present(uint, uint)"/> call to display mods' user interfaces.
+    ///     Display mods' user interfaces on flip.
     /// </summary>
-    [UnmanagedCallConv( CallConvs = [ typeof(CallConvMemberFunction) ] )]
-    private nint h_present(
-        IDXGISwapChain* pSwapChain,
-        uint            SyncInterval,
-        uint            Flags
+    [UnmanagedCallConv(CallConvs = [ typeof(CallConvThiscall) ] )]
+    private uint h_flip(
+        uint ptr_this
     ) {
         if (Interlocked.CompareExchange(ref _rtv_generated, 1, 0) == 0) {
             ID3D11Resource* ptr_backbuffer;
 
             fixed (ID3D11RenderTargetView** ppRTView = &_ptr_rtv) {
-                _ptr_swapchain->GetBuffer(0, Windows.__uuidof<ID3D11Texture2D>(), (void**)&ptr_backbuffer);
+                _ptr_swapchain->GetBuffer(0, Windows.__uuidof<ID3D11Texture2D>(), (void**) &ptr_backbuffer);
                 _ptr_device   ->CreateRenderTargetView(ptr_backbuffer, null, ppRTView);
                 ptr_backbuffer->Release();
             }
@@ -260,7 +259,6 @@ public unsafe sealed class FhImguiModule : FhModule, IFhPlatformUser {
         ImGuiImplD3D11.RenderDrawData(ImGui.GetDrawData());
 
         _rlm!.release_pending_resources();
-        return FhCall.DXGI_IDXGISwapChain_Present(_ptr_swapchain).
-            chain_from(h_present).fnptr!(pSwapChain, SyncInterval, Flags);
+        return FhCall.Phyre_PRendering_PRenderInterfaceWin32_flip.chain_from(h_flip).fnptr!(ptr_this);
     }
 }

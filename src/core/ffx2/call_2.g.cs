@@ -7674,11 +7674,6 @@ public static unsafe partial class FhCall {
     public static FhCallHandle<Fahrenheit.FhCall.d_UnknownFn> FUN_002eb7e0 => new( new FhCallLocation("FFX-2.exe", 0x2EB7E0) );
 
     // Unannotated function:
-    // unknown undefined FUN_002eb810() at 002eb810
-
-    public static FhCallHandle<Fahrenheit.FhCall.d_UnknownFn> FUN_002eb810 => new( new FhCallLocation("FFX-2.exe", 0x2EB810) );
-
-    // Unannotated function:
     // unknown undefined FUN_002eb820() at 002eb820
 
     public static FhCallHandle<Fahrenheit.FhCall.d_UnknownFn> FUN_002eb820 => new( new FhCallLocation("FFX-2.exe", 0x2EB820) );

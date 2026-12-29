@@ -12,8 +12,6 @@ public struct Color {
     // But that is yet not clear, depending on what is accessed more often
     // and if 12 bytes extra for each color is worth it. Right now, there are very few
     // accesses to FadeHelper which Color.
-    private float hue, saturation, lightness;
-
     public float A => alpha;
     public float R => red;
     public float G => green;
@@ -23,11 +21,6 @@ public struct Color {
     public byte r8 => red;
     public byte g8 => green;
     public byte b8 => blue;
-
-    public float h => hue;
-    public float s => saturation;
-    public float l => lightness;
-
     /// <summary>
     /// Create a new instance of a color using bytes. Alpha set to 100% (no opacity).
     /// </summary>

@@ -7,11 +7,7 @@ namespace Fahrenheit.Gui;
 
 public struct Color {
     private byte alpha, red, green, blue;
-    // NOTE: Populated only when created via from_ahsl.
-    // For perf. reasons it might be wise to keep hls separate
-    // But that is yet not clear, depending on what is accessed more often
-    // and if 12 bytes extra for each color is worth it. Right now, there are very few
-    // accesses to FadeHelper which Color.
+
     public float A => alpha;
     public float R => red;
     public float G => green;
@@ -21,6 +17,7 @@ public struct Color {
     public byte r8 => red;
     public byte g8 => green;
     public byte b8 => blue;
+
     /// <summary>
     /// Create a new instance of a color using bytes. Alpha set to 100% (no opacity).
     /// </summary>
@@ -53,14 +50,14 @@ public struct Color {
     }
 
     /// <summary>
-    /// Create a new instance of color using floats. Values are outside of byte range (0-255) will return default color,
-    /// which is {A,R,B,G} = 0. Alpha set to 100% (no opacity).
+    /// Create a new instance of color using floats. If any value is outside of byte range (0-255), the default color
+    /// is returned, which is {A,R,G,B} = 0. Alpha set to 100% (no opacity).
     /// </summary>
     /// <param name="r">Red</param>
-    /// <param name="g">Gree</param>
+    /// <param name="g">Green</param>
     /// <param name="b">Blue</param>
     public static Color from_rgb(float r, float g, float b) {
-        // Values outside of the 0-255 (inclusive) do not produce color. Instead defautl value is returned.
+        // Values outside of the 0-255 (inclusive) do not produce color. Instead default value is returned.
         // TODO: Should we allow to return null values?
         if (r < 0 || r > 255) return new Color();
         if (g < 0 || g > 255) return new Color();
@@ -70,6 +67,7 @@ public struct Color {
         // Example: using cast to byte, value 245.9, will be rounded to 245.
         // To round up, we can use Math.Clamp(MathF.Round(245.9), 0f, 225f) which would produce 246.
         // TODO: Are we accepting values from 0..255 or 0.0..1.0?
+        // TODO: Update code such that it can deal with NaN.
         return new Color {
             alpha = 255,
             red = (byte) r,
@@ -79,8 +77,8 @@ public struct Color {
     }
 
     /// <summary>
-    /// Create a new instance of color using floats. Values are outside of byte range (0-255) will return default color,
-    /// which is {A,R,B,G} = 0.
+    /// Create a new instance of color using floats. If any value is outside of byte range (0-255), the default color
+    /// is returned, which is {A,R,G,B} = 0.
     /// </summary>
     /// <param name="a">Alpha</param>
     /// <param name="r">Red</param>
@@ -101,8 +99,8 @@ public struct Color {
     }
 
     /// <summary>
-    /// Create a new instance of color using single vector. Values outside of byte range (0-255) will return default color,
-    /// which is {A,R,B,G} = 0. Alpha set to 100% (no opacity).
+    /// Create a new instance of color using single vector. If any value is outside of byte range (0-255), the default
+    /// color is returned, which is {A,R,G,B} = 0. Alpha set to 100% (no opacity).
     /// </summary>
     /// <param name="vector">Vector to create a color using X = R, Y = G, Z = B</param>
     public static Color from_vec3(Vector3 vector) {
@@ -110,8 +108,8 @@ public struct Color {
     }
 
     /// <summary>
-    /// Create a new instance of color using single vector. Values outside of byte range (0-255) will return default color,
-    /// which is {A,R,B,G} = 0.
+    /// Create a new instance of color using single vector. If any value is outside of byte range (0-255), the default
+    /// color is returned, which is {A,R,G,B} = 0.
     /// </summary>
     /// <param name="vector">Vector to create a color using W = A, X = R, Y = G, Z = B</param>
     public static Color from_vec4(Vector4 vector) {
@@ -119,8 +117,8 @@ public struct Color {
     }
 
     /// <summary>
-    /// Create a new instance of a color using single packed value. Values outside of byte range (0-255) will return default color,
-    /// which is {A,R,B,G} = 0.
+    /// Create a new instance of a color using single packed value in 0xAABBGGRR layout (red in the lowest byte),
+    /// the layout ImGui and the rest of the GUI code use. This is the inverse of <see cref="as_hex"/>.
     /// </summary>
     /// <param name="value">Packed value to convert.</param>
     public static Color from_uint(uint value) {
@@ -133,17 +131,17 @@ public struct Color {
     }
 
     /// <summary>
-    /// Creates an RGBA vector from AHSL color values.
+    /// Creates a Color from AHSL (alpha, hue, saturation, lightness) values.
     /// </summary>
-    /// <remarks>Input saturation, lightness, and alpha values outside 0 through 1 are clamped.</remarks>
+    /// <remarks>
+    ///     Input saturation, lightness, and alpha values outside 0 through 1 are clamped.
+    ///     Source of the formula: https://www.w3.org/TR/css-color-4/#hsl-to-rgb
+    /// </remarks>
     /// <param name="a">The alpha component, in the range from 0 to 1.</param>
     /// <param name="h">The hue in degrees, normalized to 0 through 360.</param>
     /// <param name="s">The saturation, clamped to the range from 0 to 1.</param>
     /// <param name="l">The lightness, clamped to the range from 0 to 1.</param>
-    /// <returns>A Color containing the red, green, blue, and alpha components.</returns>
-    /// <remarks>
-    ///     Source of the formula: https://www.w3.org/TR/css-color-4/#hsl-to-rgb
-    /// </remarks>
+    /// <returns>A Color containing the alpha, red, green and blue components as bytes (0-255).</returns>
     public static Color from_ahsl(float a, float h, float s, float l) {
         // Normalize inputs
         h = ((h % 360f) + 360f) % 360f;
@@ -169,14 +167,14 @@ public struct Color {
 
 
     /// <summary>
-    /// Creates an RGBA vector from vector representing AHSL color values.
+    /// Creates a Color from a vector representing AHSL color values.
     /// </summary>
     /// <remarks>Input saturation, lightness, and alpha values outside 0 through 1 are clamped.</remarks>
-    /// <param name="a">The alpha component, in the range from 0 to 1.</param>
-    /// <param name="h">The hue in degrees, normalized to 0 through 360.</param>
-    /// <param name="s">The saturation, clamped to the range from 0 to 1.</param>
-    /// <param name="l">The lightness, clamped to the range from 0 to 1.</param>
-    /// <returns>A Color containing the red, green, blue, and alpha components.</returns>
+    /// <param name="vector">
+    ///     W = alpha (0 to 1), X = hue in degrees (normalized to 0 through 360),
+    ///     Y = saturation (0 to 1), Z = lightness (0 to 1).
+    /// </param>
+    /// <returns>A Color containing the alpha, red, green and blue components as bytes (0-255).</returns>
     public static Color from_ahsl(Vector4 vector) {
         return from_ahsl(vector.W, vector.X, vector.Y, vector.Z);
     }
@@ -201,7 +199,7 @@ public struct Color {
         // - Per-Channel additions (r1+r2, g1+g2, b1+b2)
         // - Mixing or Blending, lerping between two colors.
         // - Alpha compositing (layering one color over another)
-        return new Color();
+        throw new NotImplementedException();
     }
 
     public Color multiply(Color color) {

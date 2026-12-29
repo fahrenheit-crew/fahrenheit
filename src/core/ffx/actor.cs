@@ -39,9 +39,9 @@ public unsafe struct Actor {
     [FieldOffset(0x428)] public float      chr_neck_rot_limit_h; // in deg
     [FieldOffset(0x42C)] public Matrix4x4  chr_neck_matrix_0; // battle only during targeting
     [FieldOffset(0x46C)] public Matrix4x4  chr_neck_matrix_1; // battle only during targeting
-    [FieldOffset(0x1D0)] public Matrix4x4  mat_1D0;
-    [FieldOffset(0x210)] public Matrix4x4  mat_210;
-    [FieldOffset(0x250)] public Matrix4x4  mat_250;
+    [FieldOffset(0x1D0)] public Matrix4x4  __0x1D0;
+    [FieldOffset(0x210)] public Matrix4x4  __0x210;
+    [FieldOffset(0x250)] public Matrix4x4  __0x250;
     // ? character sub-positions (limbs et al.)
     [FieldOffset(0x524)] public Vector4 optpos_origin;
     [FieldOffset(0x534)] public Vector4 optpos_top;
@@ -57,11 +57,11 @@ public unsafe struct Actor {
     [FieldOffset(0x5D4)] public Vector4 optpos_ctrl_eye_r;
     [FieldOffset(0x5E4)] public Vector4 optpos_ctrl_eye_l;
     [FieldOffset(0x5F4)] public Vector4 optpos_ctrl_mouth;
-    [FieldOffset(0x604)] public Vector4 optpos_wpn;
+    [FieldOffset(0x604)] public Vector4 optpos_weapon;
     [FieldOffset(0x614)] public Vector4 optpos_armor;
     [FieldOffset(0x624)] public Vector4 optpos_hit_phys;
     [FieldOffset(0x634)] public Vector4 optpos_hit_magic;
-    [FieldOffset(0x644)] public Vector4 optpos_0x12;
+    [FieldOffset(0x644)] public Vector4 optpos_0x12; // 末端
     [FieldOffset(0x654)] public Vector4 optpos_shoulder_r;
     [FieldOffset(0x664)] public Vector4 optpos_shoulder_l;
     [FieldOffset(0x674)] public Vector4 optpos_ctrl_eye_r_blink;

@@ -29,7 +29,7 @@
 
     <!-- PACKAGE REFERENCES -->
     <ItemGroup>
-        <PackageReference Include="System.CommandLine" Version="2.0.10" />
+        <PackageReference Include="System.CommandLine" Version="3.0.1" />
     </ItemGroup>
 
 </Project>

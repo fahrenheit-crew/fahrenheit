@@ -9,27 +9,27 @@ namespace Fahrenheit.Tools.STEP;
 ///     Represents a function identical in both games.
 /// </summary>
 internal struct FhCommonFuncDecl {
-    [Name("Source Namespace")]
+    [CsvColumn("Source Namespace")]
     public string SourceNamespace      { get; set; }
-    [Name("Source Label")]
+    [CsvColumn("Source Label")]
     public string SourceLabel          { get; set; }
-    [Name("Dest Namespace")]
+    [CsvColumn("Dest Namespace")]
     public string DestNamespace        { get; set; }
-    [Name("Dest Label")]
+    [CsvColumn("Dest Label")]
     public string DestLabel            { get; set; }
 
-    [Name         ("Source Address")]
-    [TypeConverter(typeof(AddressConverter))]
+    [CsvColumn("Source Address")]
+    [CsvConverter(typeof(AddressConverter))]
     public int    SourceAddress        { get; set; }
-    [Name         ("Dest Address")]
-    [TypeConverter(typeof(AddressConverter))]
+    [CsvColumn("Dest Address")]
+    [CsvConverter(typeof(AddressConverter))]
     public int    DestAddress          { get; set; }
 
-    [Name   ("Multiple Source Labels?")]
-    [Default(0)]
+    [CsvColumn("Multiple Source Labels?")]
+    [CsvDefault(0)]
     public int    SourceLabelCount     { get; set; }
-    [Name   ("Multiple Dest Labels?")]
-    [Default(0)]
+    [CsvColumn("Multiple Dest Labels?")]
+    [CsvDefault(0)]
     public int    DestLabelCount       { get; set; }
 }
 
@@ -38,17 +38,17 @@ internal struct FhCommonFuncDecl {
 /// </summary>
 internal struct FhFuncDecl {
     public string Name      { get; set; }
-    [TypeConverter(typeof(AddressConverter))]
+    [CsvConverter(typeof(AddressConverter))]
     public int    Location  { get; set; }
-    [Name("Function Signature")]
+    [CsvColumn("Function Signature")]
     public string Signature { get; set; }
-    [Name("Symbol Source")]
+    [CsvColumn("Symbol Source")]
     public string Source    { get; set; }
-    [Name("Symbol Type")]
+    [CsvColumn("Symbol Type")]
     public string Type      { get; set; }
-    [Name("Function Name")]
+    [CsvColumn("Function Name")]
     public string FuncName  { get; set; }
-    [Name("Function Calling Convention")]
+    [CsvColumn("Function Calling Convention")]
     public string CallConv  { get; set; }
     public string Namespace { get; set; }
 }
@@ -58,10 +58,10 @@ internal struct FhFuncDecl {
 /// </summary>
 internal struct FhDataLabelDecl {
     public string Name      { get; set; }
-    [TypeConverter(typeof(AddressConverter))]
+    [CsvConverter(typeof(AddressConverter))]
     public int    Location  { get; set; }
     public string Type      { get; set; }
-    [Name("Data Type")]
+    [CsvColumn("Data Type")]
     public string DataType  { get; set; }
     public string Namespace { get; set; }
     public string Source    { get; set; }
@@ -72,10 +72,12 @@ internal struct FhDataLabelDecl {
  * Thus we need to convert from hex and subtract the image base to obtain what we actually need, the offset from imagebase.
  */
 
-public class AddressConverter : DefaultTypeConverter {
-    public override object? ConvertFromString(string? text, IReaderRow row, MemberMapData memberMapData) {
-        return int.TryParse(text, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int i)
-            ? i
-            : base.ConvertFromString(text, row, memberMapData);
+public class AddressConverter : ICsvConverter<int> {
+    public int Read(CsvReader reader, int index) {
+        return int.Parse(reader.GetString(index), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture) - 0x400_000;
+    }
+
+    public void Write(CsvWriter writer, int value) {
+        throw new NotImplementedException();
     }
 }

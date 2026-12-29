@@ -28,15 +28,15 @@
 
     <!-- PACKAGE REFERENCES -->
     <ItemGroup>
-        <PackageReference Include="CsvHelper" Version="33.1.0" />
-        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
-        <PackageReference Include="System.CommandLine" Version="2.0.10" />
+        <PackageReference Include="CsvHelper" Version="34.1.0" />
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
+        <PackageReference Include="System.CommandLine" Version="3.0.1" />
     </ItemGroup>
 
     <!-- ASSET PACKAGING -->
     <ItemGroup>
         <None Include="data/*.common*.*" CopyToOutputDirectory="Always" />
-        <None Include="data/*.ffx*.*"    CopyToOutputDirectory="Always" />
+        <None Include="data/*.ffx*.*" CopyToOutputDirectory="Always" />
     </ItemGroup>
 
 </Project>

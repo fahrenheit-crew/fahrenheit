@@ -132,9 +132,9 @@ public struct Color {
     /// <param name="value">Packed value to convert.</param>
     public static Color from_uint(uint value) {
         byte a = (byte)((value >> 24) & 0xFF);
-        byte r = (byte)((value >> 16) & 0xFF);
+        byte b = (byte)((value >> 16) & 0xFF);
         byte g = (byte)((value >>  8) & 0xFF);
-        byte b = (byte)((value >>  0) & 0xFF);
+        byte r = (byte)((value >>  0) & 0xFF);
 
         return from_argb(a, r, g, b);
     }
@@ -196,8 +196,11 @@ public struct Color {
         return new Vector4 { X = red, Y = green, Z = blue, W = alpha };
     }
 
+    /// <summary>
+    /// Packs the color as 0xAABBGGRR (red in the lowest byte), the layout ImGui and the rest of the GUI code use.
+    /// </summary>
     public uint as_hex() {
-        return (uint) ((alpha << 24) | (red << 16) | (green << 8) | blue);
+        return (uint) ((alpha << 24) | (blue << 16) | (green << 8) | red);
     }
 
     public Color add(Color color) {

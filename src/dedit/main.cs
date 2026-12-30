@@ -192,6 +192,8 @@ internal static class Program {
     {
         Stopwatch perf = Stopwatch.StartNew();
 
+        _ = Directory.CreateDirectory(output_dir);
+
         foreach (FileInfo input_file in input_files) {
             string output_path = Path.Join(output_dir, $"{input_file.Name}.txt");
 
@@ -217,6 +219,8 @@ internal static class Program {
         FhGameId       game)
     {
         Stopwatch perf = Stopwatch.StartNew();
+
+        _ = Directory.CreateDirectory(output_dir);
 
         foreach (FileInfo input_file in input_files) {
             string output_path = Path.Join(output_dir, $"{input_file.Name}.txt");
@@ -247,6 +251,8 @@ internal static class Program {
         )
     {
         Stopwatch perf = Stopwatch.StartNew();
+
+        _ = Directory.CreateDirectory(output_dir);
 
         foreach (FileInfo input_file in input_files) {
             string output_path = Path.Join(output_dir, $"{Path.GetFileNameWithoutExtension(input_file.FullName)}");

@@ -5,6 +5,11 @@
 
 namespace Fahrenheit.Gui;
 
+// PERF: Test these things:
+// - Instead of storing values as properties, maybe use array for better cpu caching
+// - Calculate cost of the conversion from RGB to HSL in order to determine, if it is better
+//   to have cached values.
+// - ReadOnly strcut?
 public struct Color {
     private byte alpha, red, green, blue;
 
@@ -240,6 +245,84 @@ public struct Color {
 
     private static byte MixByte(byte a, byte b, float t) {
         return (byte) MathF.Round(a + (b - a) * Math.Clamp(t, 0f, 1f));
+    }
+
+    // CSS Color 4, hsl(): the hue is powerless when saturation <= 0.001 (reference range 0-100, so 0.00001 in 0-1).
+    private const float HSL_POWERLESS_EPSILON = 0.00001f;
+
+    /// <summary>
+    /// Mixes two colors in HSL space, following CSS Color Module Level 4 interpolation.
+    /// </summary>
+    /// <remarks>
+    /// Sources:
+    /// - https://www.w3.org/TR/css-color-4/#rgb-to-hsl,
+    /// - https://www.w3.org/TR/css-color-4/#interpolation-alpha,
+    /// - https://www.w3.org/TR/css-color-4/#hue-shorter
+    /// </remarks>
+    /// <param name="color">Color to mix towards.</param>
+    /// <param name="t">0.0 returns this color, 1.0 returns <paramref name="color"/>. Clamped to 0-1.</param>
+    public Color mix_hsl(Color color, float t) {
+        t = Math.Clamp(t, 0f, 1f);
+
+        // NOTE: This might be costly operation if we are doing this very often.
+        (float h1, float s1, float l1) = to_hsl();
+        (float h2, float s2, float l2) = color.to_hsl();
+        float a1 = a;
+        float a2 = color.a;
+
+        // Deal with the fact, that is some cases hue might be missing.
+        // If it is missing, use hue from either of colors. If both are missing,
+        // ignore hue completely.
+        bool h1_missing = s1 <= HSL_POWERLESS_EPSILON;
+        bool h2_missing = s2 <= HSL_POWERLESS_EPSILON;
+        if      (h1_missing && !h2_missing) h1 = h2;
+        else if (h2_missing && !h1_missing) h2 = h1;
+        else if (h1_missing && h2_missing)  h1 = h2 = 0f;
+
+        // Premultiply saturation and lightness (not hue).
+        s1 *= a1; l1 *= a1;
+        s2 *= a2; l2 *= a2;
+
+        // Hue fix-up for the "shorter" arc: make sure h2 - h1 is in [-180, 180].
+        float delta = h2 - h1;
+        if      (delta >  180f) h1 += 360f;
+        else if (delta < -180f) h2 += 360f;
+
+        float ra = a1 + (a2 - a1) * t;
+        float rh = h1 + (h2 - h1) * t;
+        float rs = s1 + (s2 - s1) * t;
+        float rl = l1 + (l2 - l1) * t;
+
+        // Undo premultiplication. If the interpolated alpha is zero the premultiplied values
+        // are used as they are.
+        if (ra != 0f) {
+            rs /= ra;
+            rl /= ra;
+        }
+
+        return from_ahsl(ra, rh, rs, rl);
+    }
+
+    /// <summary>Converts this color to HSL: hue in degrees (0-360), saturation and lightness 0-1.</summary>
+    /// <remarks>Source: https://www.w3.org/TR/css-color-4/#rgb-to-hsl</remarks>
+    private (float h, float s, float l) to_hsl() {
+        float rf = r, gf = g, bf = b;
+
+        float max = MathF.Max(rf, MathF.Max(gf, bf));
+        float min = MathF.Min(rf, MathF.Min(gf, bf));
+        float d   = max - min;
+
+        float l = (max + min) / 2f;
+        float s = d == 0f ? 0f : d / (1f - MathF.Abs(2f * l - 1f));
+
+        float h;
+        if      (d == 0f)   h = 0f;
+        else if (max == rf) h = 60f * (((gf - bf) / d) % 6f);
+        else if (max == gf) h = 60f * (((bf - rf) / d) + 2f);
+        else                h = 60f * (((rf - gf) / d) + 4f);
+
+        if (h < 0f) h += 360f;
+        return (h, s, l);
     }
 
     public Color invert() {

@@ -17557,16 +17557,6 @@ public static unsafe partial class FhCall {
 
     public static FhCallHandle<Fahrenheit.FhCall.d_UnknownFn> FUN_00224020_006B3950 => new( new FhCallLocation(0x224020, 0x6B3950) );
 
-    // Fused unannotated identical entry: unknown undefined FUN_002240e0()
-    // at (FFX.exe+2240E0, FFX-2.exe+6B3A10)
-
-    public static FhCallHandle<Fahrenheit.FhCall.d_UnknownFn> FUN_002240E0_006B3A10 => new( new FhCallLocation(0x2240E0, 0x6B3A10) );
-
-    // Fused unannotated identical entry: unknown undefined FUN_00224350()
-    // at (FFX.exe+224350, FFX-2.exe+6B3C80)
-
-    public static FhCallHandle<Fahrenheit.FhCall.d_UnknownFn> FUN_00224350_006B3C80 => new( new FhCallLocation(0x224350, 0x6B3C80) );
-
     // Fused unannotated identical entry: unknown undefined FUN_00224410()
     // at (FFX.exe+224410, FFX-2.exe+6B3D40)
 
@@ -17576,11 +17566,6 @@ public static unsafe partial class FhCall {
     // at (FFX.exe+2244A0, FFX-2.exe+6B3DD0)
 
     public static FhCallHandle<Fahrenheit.FhCall.d_UnknownFn> FUN_002244A0_006B3DD0 => new( new FhCallLocation(0x2244A0, 0x6B3DD0) );
-
-    // Fused unannotated identical entry: unknown undefined FUN_002244f0()
-    // at (FFX.exe+2244F0, FFX-2.exe+6B3E20)
-
-    public static FhCallHandle<Fahrenheit.FhCall.d_UnknownFn> FUN_002244F0_006B3E20 => new( new FhCallLocation(0x2244F0, 0x6B3E20) );
 
     // Fused unannotated identical entry: unknown undefined FUN_00224890()
     // at (FFX.exe+224890, FFX-2.exe+6B41C0)

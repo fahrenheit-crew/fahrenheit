@@ -448,18 +448,6 @@ public static unsafe partial class FhCall {
 
     // RT - ImGui
 
-    /* [fkelava 6/10/24 01:54]
-     * See src/core/native/Windows.Win32.IDXGISwapChain.g.cs for swapchain method signatures.
-     */
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)]
-    internal delegate nint d_DXGI_IDXGISwapChain_Present(
-        IDXGISwapChain* pSwapChain,
-        uint            SyncInterval,
-        uint            Flags);
-    internal static FhCallHandle<d_DXGI_IDXGISwapChain_Present> DXGI_IDXGISwapChain_Present
-        (IDXGISwapChain* ptr_swapchain)
-        => new( new FhCallLocation(ptr_swapchain->lpVtbl[8]) );
-
     [UnmanagedFunctionPointer(CallingConvention.StdCall)]
     internal delegate nint d_DXGI_IDXGISwapChain_ResizeBuffers(
         IDXGISwapChain* pSwapChain,
@@ -471,6 +459,26 @@ public static unsafe partial class FhCall {
     internal static FhCallHandle<d_DXGI_IDXGISwapChain_ResizeBuffers> DXGI_IDXGISwapChain_ResizeBuffers
         (IDXGISwapChain* ptr_swapchain)
         => new( new FhCallLocation(ptr_swapchain->lpVtbl[13]) );
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    internal delegate void d_FUN_002240E0_006B3A10(DIDEVICEINSTANCE* ptr_di);
+    internal static FhCallHandle<d_FUN_002240E0_006B3A10> FUN_002240E0_006B3A10
+        => new( new FhCallLocation(0x2240E0, 0x6B3A10) );
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    internal delegate void d_Phyre_PFramework_PInputWin32_Initialize();
+    internal static FhCallHandle<d_Phyre_PFramework_PInputWin32_Initialize> Phyre_PFramework_PInputWin32_Initialize
+        => new( new FhCallLocation(0x224350, 0x6B3C80) );
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    internal delegate uint d_FUN_002244F0_006B3E20(Guid* pGuidProductFromDirectInput);
+    internal static FhCallHandle<d_FUN_002244F0_006B3E20> FUN_002244F0_006B3E20
+        => new( new FhCallLocation(0x2244F0, 0x6B3E20) );
+
+    [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+    internal delegate void d_Virtuos_InputManager_updateInput(uint ptr_this);
+    internal static FhCallHandle<d_Virtuos_InputManager_updateInput> Virtuos_InputManager_updateInput
+        => new( new FhCallLocation(0x232A30, 0x3D710) );
 
     [UnmanagedFunctionPointer(CallingConvention.StdCall)]
     internal delegate int d_Phyre_PFramework_PInput_Update();

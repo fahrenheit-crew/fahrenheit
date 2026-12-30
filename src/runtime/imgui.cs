@@ -59,6 +59,7 @@ public unsafe sealed class FhImguiModule : FhModule, IFhPlatformUser {
         FhModuleHandle<FhResourceLoaderModule> rlm_handle = new(this);
 
         return rlm_handle.try_get_module(out _rlm)
+            && FhCall.Virtuos_InputManager_updateInput           .hook(this, h_uinput)
             && FhCall.Phyre_PRendering_PRenderInterfaceWin32_flip.hook(this, h_flip);
     }
 
@@ -71,7 +72,7 @@ public unsafe sealed class FhImguiModule : FhModule, IFhPlatformUser {
         _hWnd          = hWnd;
         _ptr_h_WndProc = Marshal.GetFunctionPointerForDelegate(_h_WndProc);
         _ptr_o_WndProc = Windows.GetWindowLongW(_hWnd, GWLP.GWLP_WNDPROC);
-        _              = Windows.SetWindowLongW(_hWnd, GWLP.GWLP_WNDPROC, (int)_ptr_h_WndProc);
+        _              = Windows.SetWindowLongW(_hWnd, GWLP.GWLP_WNDPROC, (int) _ptr_h_WndProc);
 
         _ptr_swapchain  = ptr_swapchain;
         _ptr_device     = ptr_device;
@@ -99,12 +100,12 @@ public unsafe sealed class FhImguiModule : FhModule, IFhPlatformUser {
 
         ImGui.StyleColorsDark();
 
-        HexaID3D11DevicePtr        hexa_p_device     = new((HexaID3D11Device*)       _ptr_device);
-        HexaID3D11DeviceContextPtr hexa_p_device_ctx = new((HexaID3D11DeviceContext*)_ptr_device_ctx);
+        HexaID3D11DevicePtr        hexa_p_device     = new((HexaID3D11Device*)        _ptr_device);
+        HexaID3D11DeviceContextPtr hexa_p_device_ctx = new((HexaID3D11DeviceContext*) _ptr_device_ctx);
 
         ImGuiImplWin32.SetCurrentContext(ctx);
         ImGuiImplD3D11.SetCurrentContext(ctx);
-        ImGuiImplWin32.Init((nint)_hWnd);
+        ImGuiImplWin32.Init((nint) _hWnd);
         ImGuiImplD3D11.Init(hexa_p_device, hexa_p_device_ctx);
 
         /* [fkelava 20/06/26 17:38]
@@ -130,7 +131,7 @@ public unsafe sealed class FhImguiModule : FhModule, IFhPlatformUser {
          * but this is not possible because PlatformSetWindowFocus is typed `void*` and CS8812 results.
          */
 
-        pio.PlatformSetWindowFocus = (void*)Marshal.GetFunctionPointerForDelegate
+        pio.PlatformSetWindowFocus = (void*) Marshal.GetFunctionPointerForDelegate
             <ImGui_ImplWin32_SetWindowFocus>(h_implw32_setwindowfocus);
 
         FhApi.Gui.init();
@@ -166,9 +167,9 @@ public unsafe sealed class FhImguiModule : FhModule, IFhPlatformUser {
             SWP.SWP_NOSIZE         |
             SWP.SWP_NOMOVE;
 
-        Windows.SetWindowPos       ((HWND)viewport.PlatformHandleRaw, HWND.HWND_TOP, 0, 0, 0, 0, flags);
-        Windows.SetForegroundWindow((HWND)viewport.PlatformHandleRaw);
-        Windows.SetFocus           ((HWND)viewport.PlatformHandleRaw);
+        Windows.SetWindowPos       ((HWND) viewport.PlatformHandleRaw, HWND.HWND_TOP, 0, 0, 0, 0, flags);
+        Windows.SetForegroundWindow((HWND) viewport.PlatformHandleRaw);
+        Windows.SetFocus           ((HWND) viewport.PlatformHandleRaw);
     }
 
     /// <summary>
@@ -179,23 +180,19 @@ public unsafe sealed class FhImguiModule : FhModule, IFhPlatformUser {
     private LRESULT h_wndproc(HWND hWnd, uint msg, WPARAM wParam, LPARAM lParam) {
         return ImGuiImplWin32.WndProcHandler(hWnd, msg, wParam, lParam) == 1
              ? new LRESULT(1)
-             : Windows.CallWindowProcW((delegate* unmanaged <HWND, uint, WPARAM, LPARAM, LRESULT>)_ptr_o_WndProc, hWnd, msg, wParam, lParam);
+             : Windows.CallWindowProcW((delegate* unmanaged <HWND, uint, WPARAM, LPARAM, LRESULT>) _ptr_o_WndProc, hWnd, msg, wParam, lParam);
     }
 
     /// <summary>
     ///     Allows interception of raw input from the game, redirecting it to ImGui if appropriate.
     /// </summary>
-    [UnmanagedCallConv(CallConvs = [ typeof(CallConvStdcall) ] )]
-    private int h_pinput() {
-        if (_hWnd           == 0    // if assign_devices has not yet run, bail
-         || _ptr_device     == null
-         || _ptr_device_ctx == null)
-            return FhCall.Phyre_PFramework_PInput_Update.chain_from(h_pinput).fnptr!();
-
+    [UnmanagedCallConv(CallConvs = [ typeof(CallConvThiscall) ] )]
+    private void h_uinput(uint ptr_this) {
         ImGuiIOPtr io = ImGui.GetIO();
-        return FhApi.Input.lock_get() || io.WantCaptureKeyboard || io.WantCaptureMouse
-            ? 0
-            : FhCall.Phyre_PFramework_PInput_Update.chain_from(h_pinput).fnptr!();
+        if (FhApi.Input.lock_get() || io.WantCaptureKeyboard || io.WantCaptureMouse)
+            return;
+
+        FhCall.Virtuos_InputManager_updateInput.chain_from(h_uinput).fnptr!(ptr_this);
     }
 
     /// <summary>

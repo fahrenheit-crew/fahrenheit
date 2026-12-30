@@ -94,9 +94,34 @@ public sealed class FhDataFixModule : FhModule {
     }
 
     /// <summary>
+    ///     Rewrites a portion of `.data`.
+    /// </summary>
+    /// <param name="offset">The offset from image base at which to rewrite.</param>
+    /// <param name="size">The size of the area to rewrite.</param>
+    /// <param name="replacement">The data to replace the former contents of that address with.</param>
+    private static unsafe void _rewrite_text(
+        nint               offset,
+        uint               size,
+        ReadOnlySpan<byte> replacement
+    ) {
+        byte*      ptr  = FhUtil.ptr_at<byte>(offset);
+        Span<byte> dest = new(ptr, int.CreateChecked(size));
+
+        using FhVirtualProtectScope<byte> scope = new(
+            ptr,
+            size,
+            PAGE.PAGE_READWRITE
+        );
+
+        replacement.CopyTo(dest);
+    }
+
+    /// <summary>
     ///     Fixes broken data constants in FF X.
     /// </summary>
     private static void _fix_ffx() {
+        _rewrite_text(0x22415B, 0x03, [ 0x83, 0xFB, 0x00 ]); // 0062415b | CMP EBX, 0x12 -> CMP EBX, 0x00
+
         _rewrite_rdata_str(0x744D60, 0x0C, FhDataStringType.ASCII, "/");
         _rewrite_rdata_str(0x744D6C, 0x0C, FhDataStringType.ASCII, "/");
         _rewrite_rdata_str(0x8446A0, 0x80, FhDataStringType.ASCII, "/ffx_ps2/ffx/proj/map/masaki/camtest");
@@ -108,6 +133,8 @@ public sealed class FhDataFixModule : FhModule {
     ///     Fixes broken data constants in FF X-2.
     /// </summary>
     private static void _fix_ffx2() {
+        _rewrite_text(0x6B3A8B, 0x03, [ 0x83, 0xFB, 0x00 ]); // 00ab3a8b | CMP EBX, 0x12 -> CMP EBX, 0x00
+
         _rewrite_rdata_str(0x828918, 0x60, FhDataStringType.ASCII, "/FFX-2_Data/GameData/PS3Data/magic/magic_0426/tex/GL/13760_19_0_0_512_128.dds.phyre");
         _rewrite_rdata_str(0x828978, 0x5C, FhDataStringType.ASCII, "/FFX-2_Data/GameData/PS3Data/magic/magic_0427/tex/GL/13760_19_0_0_512_512.dds.phyre");
         _rewrite_rdata_str(0x82DE08, 0x0C, FhDataStringType.ASCII, "/");

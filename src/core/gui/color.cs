@@ -8,10 +8,10 @@ namespace Fahrenheit.Gui;
 public struct Color {
     private byte alpha, red, green, blue;
 
-    public float A => alpha;
-    public float R => red;
-    public float G => green;
-    public float B => blue;
+    public float a => alpha;
+    public float r => red;
+    public float g => green;
+    public float b => blue;
 
     public byte a8 => alpha;
     public byte r8 => red;

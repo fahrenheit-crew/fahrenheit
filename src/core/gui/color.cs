@@ -227,19 +227,19 @@ public struct Color {
 
     public Color multiply(Color color) {
         return new Color {
-            alpha = (byte) (alpha * color.alpha / 255),
-            red = (byte) (red * color.red / 255),
-            green = (byte) (green * color.green / 255),
-            blue = (byte) (blue * color.blue / 255),
+            alpha = unit_to_byte(a * color.a),
+            red   = unit_to_byte(r * color.r),
+            green = unit_to_byte(g * color.g),
+            blue  = unit_to_byte(b * color.b),
         };
     }
 
     public Color mix(Color color, float t) {
         return new Color {
             alpha = MixByte(alpha, color.alpha, t),
-            red = MixByte(red, color.red, t),
+            red   = MixByte(red, color.red, t),
             green = MixByte(green, color.green, t),
-            blue = MixByte(blue, color.blue, t),
+            blue  = MixByte(blue, color.blue, t),
         };
     }
 

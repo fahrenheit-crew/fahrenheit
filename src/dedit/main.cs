@@ -312,7 +312,7 @@ internal static class Program {
 
             ReadOnlySpan<byte> section_bytes = macro_dict_bytes[ section_offset .. ];
 
-            int   index_end      = FhEncoding.read_index(section_bytes, FhTextIndexType.I16_X2, out int in_section_offset);
+            int   index_end      = FhEncoding.read_index(section_bytes, FhTextIndexType.U16_X2, out int in_section_offset);
             int   indices_length = index_end / in_section_offset;
             int[] indices        = new int[indices_length + 1];
 
@@ -320,7 +320,7 @@ internal static class Program {
             indices[^1] = _next_non_null_macro_section(macro_dict_sections.AsSpan()[ (i + 1) .. ]);
 
             for (int j = 1; j < indices_length; j++) { // fill indices array
-                indices[j] = FhEncoding.read_index(section_bytes[ in_section_offset .. ], FhTextIndexType.I16_X2, out int consumed) + section_offset;
+                indices[j] = FhEncoding.read_index(section_bytes[ in_section_offset .. ], FhTextIndexType.U16_X2, out int consumed) + section_offset;
                 in_section_offset += consumed;
             }
 

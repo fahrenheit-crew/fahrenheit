@@ -151,8 +151,8 @@ public struct Color {
     /// </summary>
     /// <remarks>
     ///     Input saturation, lightness, and alpha values outside 0 through 1 are clamped.
-    ///     If any input is NaN (or the hue is infinite), the default color is returned,
-    ///     which is {A,R,G,B} = 0.
+    ///     If any input is NaN (or the hue is infinite or too large to reduce to a single turn, around
+    ///     1e8 degrees), the default color is returned, which is {A,R,G,B} = 0.
     ///     Source of the formula: https://www.w3.org/TR/css-color-4/#hsl-to-rgb
     /// </remarks>
     /// <param name="a">The alpha component, in the range from 0 to 1.</param>
@@ -163,11 +163,19 @@ public struct Color {
     public static Color from_ahsl(float a, float h, float s, float l) {
         if (float.IsNaN(a) || float.IsNaN(h) || float.IsNaN(s) || float.IsNaN(l)) return new Color();
 
-        // Normalize inputs
-        h = ((h % 360f) + 360f) % 360f;
+        // Normalize the hue to 0..360. Hues that are already in range (the common case, and always
+        // the case for mix_hsl) skip this. No float % here: it compiles to a slow fmod call.
+        if (h < 0f || h >= 360f) {
+            h -= 360f * MathF.Floor(h / 360f);
 
-        // An infinite hue becomes NaN in the modulo above and has no meaningful value.
-        if (float.IsNaN(h)) return new Color();
+            // The division is off by at most one turn, fix that. Result may be exactly 360, which is fine.
+            if (h < 0f) h += 360f;
+            else if (h > 360f) h -= 360f;
+
+            // Infinite hues become NaN above. Hues so large that float cannot hold a fraction of a turn
+            // (around 1e8 degrees and up) are still out of range here. Neither has a meaningful value.
+            if (!(h >= 0f && h <= 360f)) return new Color();
+        }
 
         s = Math.Clamp(s, 0f, 1f);
         l = Math.Clamp(l, 0f, 1f);
@@ -176,7 +184,9 @@ public struct Color {
         float amplitude = s * MathF.Min(l, 1f - l);
 
         float F(float n) {
-            float k = (n + h / 30f) % 12f;
+            // h is 0..360 here, so k is 0..24 and one subtraction is the same as k % 12.
+            float k = n + h / 30f;
+            if (k >= 12f) k -= 12f;
             return l - amplitude * MathF.Max(-1f, MathF.Min(MathF.Min(k - 3f, 9f - k), 1f));
         }
 
@@ -340,7 +350,8 @@ public struct Color {
 
         float h;
         if      (d == 0f)   h = 0f;
-        else if (max == rf) h = 60f * (((gf - bf) / d) % 6f);
+        // Red is the maximum, so (g - b) / d is already within -1..1: no % 6 needed.
+        else if (max == rf) h = 60f * ((gf - bf) / d);
         else if (max == gf) h = 60f * (((bf - rf) / d) + 2f);
         else                h = 60f * (((rf - gf) / d) + 4f);
 

@@ -69,7 +69,6 @@ public struct Color {
     public static Color from_rgb(float r, float g, float b) {
         // Values outside of 0-1 (inclusive) do not produce color. Instead default value is returned.
         // Written as negated "in range" checks so NaN is rejected too.
-        // TODO: Should we allow to return null values?
         if (!(r >= 0f && r <= 1f)) return new Color();
         if (!(g >= 0f && g <= 1f)) return new Color();
         if (!(b >= 0f && b <= 1f)) return new Color();
@@ -110,7 +109,7 @@ public struct Color {
 
     /// <summary>Converts a value in range 0.0-1.0 to a byte (0-255), rounding to nearest.</summary>
     private static byte unit_to_byte(float value) {
-        return (byte) MathF.Round(value * 255f);
+        return (byte)MathF.Round(value * 255f);
     }
 
     /// <summary>
@@ -192,10 +191,10 @@ public struct Color {
 
         // A, R, G, B. F() and a are in 0..1, so scale to bytes (clamped in case of float error).
         return new Color {
-            alpha = (byte) Math.Clamp(MathF.Round(a * 255f), 0f, 255f),
-            red   = (byte) Math.Clamp(MathF.Round(F(0f) * 255f), 0f, 255f),
-            green = (byte) Math.Clamp(MathF.Round(F(8f) * 255f), 0f, 255f),
-            blue  = (byte) Math.Clamp(MathF.Round(F(4f) * 255f), 0f, 255f),
+            alpha = (byte)Math.Clamp(MathF.Round(a     * 255f), 0f, 255f),
+            red   = (byte)Math.Clamp(MathF.Round(F(0f) * 255f), 0f, 255f),
+            green = (byte)Math.Clamp(MathF.Round(F(8f) * 255f), 0f, 255f),
+            blue  = (byte)Math.Clamp(MathF.Round(F(4f) * 255f), 0f, 255f),
         };
     }
 
@@ -232,7 +231,7 @@ public struct Color {
     /// rest of the GUI code use.
     /// </summary>
     public uint as_hex() {
-        return (uint) ((alpha << 24) | (blue << 16) | (green << 8) | red);
+        return (uint)((alpha << 24) | (blue << 16) | (green << 8) | red);
     }
 
     /// <summary>
@@ -263,14 +262,17 @@ public struct Color {
 
         return new Color {
             alpha = MixByte(alpha, color.alpha, t),
-            red   = MixByte(red, color.red, t),
+            red   = MixByte(red,   color.red,   t),
             green = MixByte(green, color.green, t),
-            blue  = MixByte(blue, color.blue, t),
+            blue  = MixByte(blue,  color.blue,  t),
         };
     }
 
+    /// <summary>
+    /// Interpolates value from a to b using step t.
+    /// </summary>
     private static byte MixByte(byte a, byte b, float t) {
-        return (byte) MathF.Round(a + (b - a) * Math.Clamp(t, 0f, 1f));
+        return (byte)MathF.Round(a + (b - a) * Math.Clamp(t, 0f, 1f));
     }
 
     // CSS Color 4, hsl(): the hue is powerless when saturation <= 0.001 (reference range 0-100, so 0.00001 in 0-1).
@@ -297,7 +299,6 @@ public struct Color {
 
         t = Math.Clamp(t, 0f, 1f);
 
-        // NOTE: This might be costly operation if we are doing this very often.
         (float h1, float s1, float l1) = to_hsl();
         (float h2, float s2, float l2) = color.to_hsl();
         float a1 = a;
@@ -359,12 +360,13 @@ public struct Color {
         return (h, s, l);
     }
 
+    /// <summary>Inverts a colors using RGB color space</sumamry>
     public Color invert() {
         return new Color {
             alpha = alpha,
-            red   = (byte) (255 - red),
-            green = (byte) (255 - green),
-            blue  = (byte) (255 - blue),
+            red   = (byte)(255 - red),
+            green = (byte)(255 - green),
+            blue  = (byte)(255 - blue),
         };
     }
 }

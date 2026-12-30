@@ -19,7 +19,7 @@ public class FhEncodingTests {
     [TestCase(FhLangId.JP,   FhGameId.FFX)]
     [TestCase(FhLangId.KR,   FhGameId.FFX)]
     [TestCase(FhLangId.US,   FhGameId.FFX2)]
-    [TestCase(FhLangId.CH_T, FhGameId.FFX2, Ignore = "Traditional Chinese encoding for FF X-2 is not yet supported.")]
+    [TestCase(FhLangId.CH_T, FhGameId.FFX2)]
     [TestCase(FhLangId.JP,   FhGameId.FFX2)]
     [TestCase(FhLangId.KR,   FhGameId.FFX2)]
     public void roundtrip_shift_jis_tables(FhLangId lang, FhGameId game) {
@@ -66,7 +66,7 @@ public class FhEncodingRegressionTests {
     [TestCase("Amulet x 90", FhLangId.CH_T, FhGameId.FFX)]
     [TestCase("Amulet x 90", FhLangId.JP,   FhGameId.FFX)]
     [TestCase("Amulet x 90", FhLangId.KR,   FhGameId.FFX)]
-    [TestCase("Amulet x 90", FhLangId.CH_T, FhGameId.FFX2, Ignore = "Traditional Chinese encoding for FF X-2 is not yet supported.")]
+    [TestCase("Amulet x 90", FhLangId.CH_T, FhGameId.FFX2)]
     [TestCase("Amulet x 90", FhLangId.JP,   FhGameId.FFX2)]
     [TestCase("Amulet x 90", FhLangId.KR,   FhGameId.FFX2)]
     public void cjk_extension(string input, FhLangId lang, FhGameId game) {

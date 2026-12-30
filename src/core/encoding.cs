@@ -239,7 +239,7 @@ public static class FhEncoding {
     ) {
         int i = 0;
 
-        if (index >= 0x410) {
+        while (index >= 0x410) {
             index -= 0x410;
             dest[i++] = 0x04;
         }
@@ -305,9 +305,14 @@ public static class FhEncoding {
         string sjistbl     = FhLanguage.get_lang_sjistbl(lang, game);
         int    sjistbl_idx = 0; // iVar4
 
-        byte e0 = src[0];             // bVar2
-        int  i  = e0 == 0x04 ? 1 : 0; // simulates increment of `src` pointer
-        byte e1 = src[i];             // bVar1
+        int i     = 0;
+        int banks = 0;
+        while (src[i] == 0x04) {
+            i++;
+            banks++;
+        }
+
+        byte e1 = src[i]; // bVar1
 
         /* [fkelava 30/10/25 19:19]
          * This function has three nonstandard behaviors compared to the game:
@@ -327,10 +332,7 @@ public static class FhEncoding {
 
         byte e2 = src[i];
         sjistbl_idx += (e2 - 0x30);
-
-        if (e0 == 0x04) {
-            sjistbl_idx += 0x410;
-        }
+        sjistbl_idx += banks * 0x410;
 
         Rune rune = Rune.GetRuneAt(sjistbl, sjistbl_idx);
         return rune.EncodeToUtf8(dest);

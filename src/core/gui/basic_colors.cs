@@ -13,25 +13,27 @@ namespace Fahrenheit.Gui;
 ///     Note: These are the values the web standards took from the Windows 16-color palette.
 /// </remarks>
 public static class BasicColors {
-    public static readonly Color Black   = Color.from_rgb(  0,   0,   0);
-    public static readonly Color Silver  = Color.from_rgb(192, 192, 192);
-    public static readonly Color Gray    = Color.from_rgb(128, 128, 128);
-    public static readonly Color White   = Color.from_rgb(255, 255, 255);
-    public static readonly Color Maroon  = Color.from_rgb(128,   0,   0);
-    public static readonly Color Red     = Color.from_rgb(255,   0,   0);
-    public static readonly Color Purple  = Color.from_rgb(128,   0, 128);
-    public static readonly Color Fuchsia = Color.from_rgb(255,   0, 255);
-    public static readonly Color Green   = Color.from_rgb(  0, 128,   0);
-    public static readonly Color Lime    = Color.from_rgb(  0, 255,   0);
-    public static readonly Color Olive   = Color.from_rgb(128, 128,   0);
-    public static readonly Color Yellow  = Color.from_rgb(255, 255,   0);
-    public static readonly Color Navy    = Color.from_rgb(  0,   0, 128);
-    public static readonly Color Blue    = Color.from_rgb(  0,   0, 255);
-    public static readonly Color Teal    = Color.from_rgb(  0, 128, 128);
-    public static readonly Color Aqua    = Color.from_rgb(  0, 255, 255);
+    public static readonly Color Transparent = Color.from_argb( 0, 255,  255, 255);
+    public static readonly Color Black       = Color.from_rgb(  0,   0,   0);
+    public static readonly Color Silver      = Color.from_rgb(192, 192, 192);
+    public static readonly Color Gray        = Color.from_rgb(128, 128, 128);
+    public static readonly Color White       = Color.from_rgb(255, 255, 255);
+    public static readonly Color Maroon      = Color.from_rgb(128,   0,   0);
+    public static readonly Color Red         = Color.from_rgb(255,   0,   0);
+    public static readonly Color Purple      = Color.from_rgb(128,   0, 128);
+    public static readonly Color Fuchsia     = Color.from_rgb(255,   0, 255);
+    public static readonly Color Green       = Color.from_rgb(  0, 128,   0);
+    public static readonly Color Lime        = Color.from_rgb(  0, 255,   0);
+    public static readonly Color Olive       = Color.from_rgb(128, 128,   0);
+    public static readonly Color Yellow      = Color.from_rgb(255, 255,   0);
+    public static readonly Color Navy        = Color.from_rgb(  0,   0, 128);
+    public static readonly Color Blue        = Color.from_rgb(  0,   0, 255);
+    public static readonly Color Teal        = Color.from_rgb(  0, 128, 128);
+    public static readonly Color Aqua        = Color.from_rgb(  0, 255, 255);
 
     /// <summary>All 16 colors with their names, in standard order.</summary>
     public static readonly (string name, Color color)[] All = [
+        ("transparent", Transparent),
         ("black",   Black),
         ("silver",  Silver),
         ("gray",    Gray),

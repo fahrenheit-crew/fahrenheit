@@ -264,7 +264,7 @@ public struct Color {
     }
 
     // CSS Color 4, hsl(): the hue is powerless when saturation <= 0.001 (reference range 0-100, so 0.00001 in 0-1).
-    private const float HSL_POWERLESS_EPSILON = 0.00001f;
+    private const float EPSILON = 0.00001f;
 
     /// <summary>
     /// Mixes two colors in HSL space, following CSS Color Module Level 4 interpolation.
@@ -296,8 +296,8 @@ public struct Color {
         // Deal with the fact, that is some cases hue might be missing.
         // If it is missing, use hue from either of colors. If both are missing,
         // ignore hue completely.
-        bool h1_missing = s1 <= HSL_POWERLESS_EPSILON;
-        bool h2_missing = s2 <= HSL_POWERLESS_EPSILON;
+        bool h1_missing = s1 <= EPSILON;
+        bool h2_missing = s2 <= EPSILON;
         if      (h1_missing && !h2_missing) h1 = h2;
         else if (h2_missing && !h1_missing) h2 = h1;
         else if (h1_missing && h2_missing)  h1 = h2 = 0f;
@@ -351,9 +351,9 @@ public struct Color {
     public Color invert() {
         return new Color {
             alpha = alpha,
-            red = (byte) (255 - red),
+            red   = (byte) (255 - red),
             green = (byte) (255 - green),
-            blue = (byte) (255 - blue),
+            blue  = (byte) (255 - blue),
         };
     }
 }

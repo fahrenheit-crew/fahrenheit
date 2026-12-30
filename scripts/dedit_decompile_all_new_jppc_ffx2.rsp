@@ -2,11 +2,11 @@ decompile
 -e
 GAME
 -o
-.\ffx_jp\txt\
+.\ffx2_jp\txt\
 -l
 JP
 -g
-FFX
+FFX2
 -it
 COM_X2
 -i

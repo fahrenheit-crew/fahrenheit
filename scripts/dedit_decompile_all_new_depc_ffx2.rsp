@@ -2,11 +2,11 @@ decompile
 -e
 GAME
 -o
-.\ffx_de\txt\
+.\ffx2_de\txt\
 -l
 DE
 -g
-FFX
+FFX2
 -it
 COM_X2
 -i

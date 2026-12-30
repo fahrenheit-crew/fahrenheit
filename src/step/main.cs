@@ -182,7 +182,7 @@ internal static class Program {
     /// </summary>
     private static FuncData _load_fn(string file_path) {
         using StreamReader function_reader = new StreamReader(file_path);
-        using CsvReader    function_csv    = new CsvReader   (function_reader, CultureInfo.InvariantCulture);
+        using CsvReader    function_csv    = CsvReader.Create(function_reader);
 
         Span<FhFuncDecl> data  = [ .. function_csv.GetRecords<FhFuncDecl>() ];
         FuncData         funcs = [];
@@ -207,7 +207,7 @@ internal static class Program {
     /// </summary>
     private static CommonData _load_fn_common(string file_path) {
         using StreamReader common_function_reader = new StreamReader(file_path);
-        using CsvReader    common_function_csv    = new CsvReader   (common_function_reader, CultureInfo.InvariantCulture);
+        using CsvReader    common_function_csv    = CsvReader.Create(common_function_reader);
 
         FhCommonFuncDecl[] data   = [ .. common_function_csv.GetRecords<FhCommonFuncDecl>() ];
         CommonData         common = [];
@@ -231,7 +231,7 @@ internal static class Program {
     /// </summary>
     private static GlobalData _load_globals(string file_path) {
         using StreamReader global_reader = new StreamReader(file_path);
-        using CsvReader    global_csv    = new CsvReader   (global_reader, CultureInfo.InvariantCulture);
+        using CsvReader    global_csv    = CsvReader.Create(global_reader);
 
         Span<FhDataLabelDecl> data    = [ .. global_csv.GetRecords<FhDataLabelDecl>() ];
         GlobalData            globals = [];

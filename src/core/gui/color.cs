@@ -151,6 +151,8 @@ public struct Color {
     /// </summary>
     /// <remarks>
     ///     Input saturation, lightness, and alpha values outside 0 through 1 are clamped.
+    ///     If any input is NaN (or the hue is infinite), the default color is returned,
+    ///     which is {A,R,G,B} = 0.
     ///     Source of the formula: https://www.w3.org/TR/css-color-4/#hsl-to-rgb
     /// </remarks>
     /// <param name="a">The alpha component, in the range from 0 to 1.</param>
@@ -159,8 +161,14 @@ public struct Color {
     /// <param name="l">The lightness, clamped to the range from 0 to 1.</param>
     /// <returns>A Color containing the alpha, red, green and blue components as bytes (0-255).</returns>
     public static Color from_ahsl(float a, float h, float s, float l) {
+        if (float.IsNaN(a) || float.IsNaN(h) || float.IsNaN(s) || float.IsNaN(l)) return new Color();
+
         // Normalize inputs
         h = ((h % 360f) + 360f) % 360f;
+
+        // An infinite hue becomes NaN in the modulo above and has no meaningful value.
+        if (float.IsNaN(h)) return new Color();
+
         s = Math.Clamp(s, 0f, 1f);
         l = Math.Clamp(l, 0f, 1f);
         a = Math.Clamp(a, 0f, 1f);
@@ -235,6 +243,9 @@ public struct Color {
     }
 
     public Color mix(Color color, float t) {
+        // Edge case when t is NaN. Return self.
+        if (float.IsNaN(t)) return this;
+
         return new Color {
             alpha = MixByte(alpha, color.alpha, t),
             red   = MixByte(red, color.red, t),
@@ -262,6 +273,13 @@ public struct Color {
     /// <param name="color">Color to mix towards.</param>
     /// <param name="t">0.0 returns this color, 1.0 returns <paramref name="color"/>. Clamped to 0-1.</param>
     public Color mix_hsl(Color color, float t) {
+        // Edge case when t is NaN. Return self.
+        if (float.IsNaN(t)) return this;
+
+        // When t is outside 0..1, return proper color immediately.
+        if (t <= 0f) return this;
+        if (t >= 1f) return color;
+
         t = Math.Clamp(t, 0f, 1f);
 
         // NOTE: This might be costly operation if we are doing this very often.

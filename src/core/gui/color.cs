@@ -225,12 +225,17 @@ public struct Color {
         return (uint) ((alpha << 24) | (blue << 16) | (green << 8) | red);
     }
 
+    /// <summary>
+    /// Per-channel additions of colors (a1+a2, r1+r2, g1+g2, b1+b2). Values clamped between 0 and 255.
+    /// </summary>
+    /// <param name="color">Color to add.</param>
     public Color add(Color color) {
-        // TODO: Define what adding color is expected. Possible options:
-        // - Per-Channel additions (r1+r2, g1+g2, b1+b2)
-        // - Mixing or Blending, lerping between two colors.
-        // - Alpha compositing (layering one color over another)
-        throw new NotImplementedException();
+        return new Color {
+            alpha = (byte)Math.Clamp(a8 + color.a8, 0, 255),
+            red   = (byte)Math.Clamp(r8 + color.r8, 0, 255),
+            green = (byte)Math.Clamp(g8 + color.g8, 0, 255),
+            blue  = (byte)Math.Clamp(b8 + color.b8, 0, 255),
+        };
     }
 
     public Color multiply(Color color) {

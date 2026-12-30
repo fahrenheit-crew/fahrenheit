@@ -8,10 +8,11 @@ namespace Fahrenheit.Gui;
 public struct Color {
     private byte alpha, red, green, blue;
 
-    public float a => alpha;
-    public float r => red;
-    public float g => green;
-    public float b => blue;
+    // Normalized channel values in range 0..1.
+    public float a => alpha / 255f;
+    public float r => red   / 255f;
+    public float g => green / 255f;
+    public float b => blue  / 255f;
 
     public byte a8 => alpha;
     public byte r8 => red;
@@ -50,78 +51,88 @@ public struct Color {
     }
 
     /// <summary>
-    /// Create a new instance of color using floats. If any value is outside of byte range (0-255), the default color
-    /// is returned, which is {A,R,G,B} = 0. Alpha set to 100% (no opacity).
+    /// Create a new instance of color using normalized floats (0.0-1.0). If any
+    /// value is outside of the 0-1 range (or NaN), the default color is returned,
+    /// which is {A,R,G,B} = 0. Alpha set to 100% (no opacity).
     /// </summary>
-    /// <param name="r">Red</param>
-    /// <param name="g">Green</param>
-    /// <param name="b">Blue</param>
+    /// <remarks>
+    ///     Use float literals (<c>from_rgb(1f, 0f, 0f)</c>).
+    /// </remarks>
+    /// <param name="r">Red, 0.0-1.0</param>
+    /// <param name="g">Green, 0.0-1.0</param>
+    /// <param name="b">Blue, 0.0-1.0</param>
     public static Color from_rgb(float r, float g, float b) {
-        // Values outside of the 0-255 (inclusive) do not produce color. Instead default value is returned.
+        // Values outside of 0-1 (inclusive) do not produce color. Instead default value is returned.
+        // Written as negated "in range" checks so NaN is rejected too.
         // TODO: Should we allow to return null values?
-        if (r < 0 || r > 255) return new Color();
-        if (g < 0 || g > 255) return new Color();
-        if (b < 0 || b > 255) return new Color();
+        if (!(r >= 0f && r <= 1f)) return new Color();
+        if (!(g >= 0f && g <= 1f)) return new Color();
+        if (!(b >= 0f && b <= 1f)) return new Color();
 
-        // TODO: Should values be rounded up or down?
-        // Example: using cast to byte, value 245.9, will be rounded to 245.
-        // To round up, we can use Math.Clamp(MathF.Round(245.9), 0f, 225f) which would produce 246.
-        // TODO: Are we accepting values from 0..255 or 0.0..1.0?
-        // TODO: Update code such that it can deal with NaN.
         return new Color {
             alpha = 255,
-            red = (byte) r,
-            green = (byte) g,
-            blue = (byte) b,
+            red   = unit_to_byte(r),
+            green = unit_to_byte(g),
+            blue  = unit_to_byte(b),
         };
     }
 
     /// <summary>
-    /// Create a new instance of color using floats. If any value is outside of byte range (0-255), the default color
-    /// is returned, which is {A,R,G,B} = 0.
+    /// Create a new instance of color using normalized floats (0.0-1.0). If any
+    /// value is outside of the 0-1 range
+    /// (or NaN), the default color is returned, which is {A,R,G,B} = 0.
     /// </summary>
-    /// <param name="a">Alpha</param>
-    /// <param name="r">Red</param>
-    /// <param name="g">Green</param>
-    /// <param name="b">Blue</param>
+    /// <remarks>
+    ///     Use float literals (<c>from_argb(1f, 1f, 0f, 0f)</c>).
+    /// </remarks>
+    /// <param name="a">Alpha, 0.0-1.0</param>
+    /// <param name="r">Red, 0.0-1.0</param>
+    /// <param name="g">Green, 0.0-1.0</param>
+    /// <param name="b">Blue, 0.0-1.0</param>
     public static Color from_argb(float a, float r, float g, float b) {
-        if (a < 0 || a > 255) return new Color();
-        if (r < 0 || r > 255) return new Color();
-        if (g < 0 || g > 255) return new Color();
-        if (b < 0 || b > 255) return new Color();
+        if (!(a >= 0f && a <= 1f)) return new Color();
+        if (!(r >= 0f && r <= 1f)) return new Color();
+        if (!(g >= 0f && g <= 1f)) return new Color();
+        if (!(b >= 0f && b <= 1f)) return new Color();
 
         return new Color {
-            alpha = (byte) a,
-            red = (byte) r,
-            green = (byte) g,
-            blue = (byte) b,
+            alpha = unit_to_byte(a),
+            red   = unit_to_byte(r),
+            green = unit_to_byte(g),
+            blue  = unit_to_byte(b),
         };
     }
 
+    /// <summary>Converts a value in range 0.0-1.0 to a byte (0-255), rounding to nearest.</summary>
+    private static byte unit_to_byte(float value) {
+        return (byte) MathF.Round(value * 255f);
+    }
+
     /// <summary>
-    /// Create a new instance of color using single vector. If any value is outside of byte range (0-255), the default
-    /// color is returned, which is {A,R,G,B} = 0. Alpha set to 100% (no opacity).
+    /// Create a new instance of color using single vector of normalized values (0.0-1.0). If any
+    /// value is outside of that range, the default color is returned, which is {A,R,G,B} = 0.
+    /// Alpha set to 100% (no opacity).
     /// </summary>
-    /// <param name="vector">Vector to create a color using X = R, Y = G, Z = B</param>
+    /// <param name="vector">Vector to create a color using X = R, Y = G, Z = B, each 0.0-1.0</param>
     public static Color from_vec3(Vector3 vector) {
         return from_rgb(vector.X, vector.Y, vector.Z);
     }
 
     /// <summary>
-    /// Create a new instance of color using single vector. If any value is outside of byte range (0-255), the default
-    /// color is returned, which is {A,R,G,B} = 0.
+    /// Create a new instance of color using single vector of normalized values (0.0-1.0). If any
+    /// value is outside of that range, the default color is returned, which is {A,R,G,B} = 0.
     /// </summary>
-    /// <param name="vector">Vector to create a color using W = A, X = R, Y = G, Z = B</param>
+    /// <param name="vector">Vector to create a color using W = A, X = R, Y = G, Z = B, each 0.0-1.0</param>
     public static Color from_vec4(Vector4 vector) {
         return from_argb(vector.W, vector.X, vector.Y, vector.Z);
     }
 
     /// <summary>
-    /// Create a new instance of a color using single packed value in 0xAABBGGRR layout (red in the lowest byte),
-    /// the layout ImGui and the rest of the GUI code use. This is the inverse of <see cref="as_hex"/>.
+    /// Create a new instance of a color using single packed value in 0xAABBGGRR
+    /// layout (red in the lowest byte), the layout ImGui and the rest of the GUI code use.
     /// </summary>
-    /// <param name="value">Packed value to convert.</param>
-    public static Color from_uint(uint value) {
+    /// <param name="value">Packed value to convert (ABGR).</param>
+    public static Color from_hex(uint value) {
         byte a = (byte)((value >> 24) & 0xFF);
         byte b = (byte)((value >> 16) & 0xFF);
         byte g = (byte)((value >>  8) & 0xFF);
@@ -179,16 +190,23 @@ public struct Color {
         return from_ahsl(vector.W, vector.X, vector.Y, vector.Z);
     }
 
+    /// <summary>
+    /// Returns the color as a vector of normalized values: X = R, Y = G, Z = B, each 0.0-1.0.
+    /// </summary>
     public Vector3 as_rgb() {
-        return new Vector3 { X = red, Y = green, Z = blue };
-    }
-
-    public Vector4 as_rgba() {
-        return new Vector4 { X = red, Y = green, Z = blue, W = alpha };
+        return new Vector3(r, g, b);
     }
 
     /// <summary>
-    /// Packs the color as 0xAABBGGRR (red in the lowest byte), the layout ImGui and the rest of the GUI code use.
+    /// Returns the color as a vector of normalized values: X = R, Y = G, Z = B, W = A, each 0.0-1.0.
+    /// </summary>
+    public Vector4 as_rgba() {
+        return new Vector4(r, g, b, a);
+    }
+
+    /// <summary>
+    /// Packs the color as 0xAABBGGRR (red in the lowest byte), the layout ImGui and the
+    /// rest of the GUI code use.
     /// </summary>
     public uint as_hex() {
         return (uint) ((alpha << 24) | (blue << 16) | (green << 8) | red);

@@ -59,7 +59,6 @@ public unsafe sealed class FhImguiModule : FhModule, IFhPlatformUser {
         FhModuleHandle<FhResourceLoaderModule> rlm_handle = new(this);
 
         return rlm_handle.try_get_module(out _rlm)
-            && FhCall.Virtuos_InputManager_updateInput           .hook(this, h_uinput)
             && FhCall.Phyre_PRendering_PRenderInterfaceWin32_flip.hook(this, h_flip);
     }
 
@@ -174,25 +173,13 @@ public unsafe sealed class FhImguiModule : FhModule, IFhPlatformUser {
 
     /// <summary>
     ///     Allows ImGui to intercept window messages sent to the game,
-    ///     enabling mouse and keyboard input to be directed to it.
+    ///     enabling events of interest to be directed to it.
     /// </summary>
     [UnmanagedCallConv( CallConvs = [ typeof(CallConvStdcall) ] )]
     private LRESULT h_wndproc(HWND hWnd, uint msg, WPARAM wParam, LPARAM lParam) {
         return ImGuiImplWin32.WndProcHandler(hWnd, msg, wParam, lParam) == 1
              ? new LRESULT(1)
              : Windows.CallWindowProcW((delegate* unmanaged <HWND, uint, WPARAM, LPARAM, LRESULT>) _ptr_o_WndProc, hWnd, msg, wParam, lParam);
-    }
-
-    /// <summary>
-    ///     Allows interception of raw input from the game, redirecting it to ImGui if appropriate.
-    /// </summary>
-    [UnmanagedCallConv(CallConvs = [ typeof(CallConvThiscall) ] )]
-    private void h_uinput(uint ptr_this) {
-        ImGuiIOPtr io = ImGui.GetIO();
-        if (FhApi.Input.lock_get() || io.WantCaptureKeyboard || io.WantCaptureMouse)
-            return;
-
-        FhCall.Virtuos_InputManager_updateInput.chain_from(h_uinput).fnptr!(ptr_this);
     }
 
     /// <summary>

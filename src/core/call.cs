@@ -476,6 +476,26 @@ public static unsafe partial class FhCall {
         => new( new FhCallLocation(0x2244F0, 0x6B3E20) );
 
     [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+    internal delegate void d_Phyre_PFramework_PInputDevicePadKeyboard_read(uint ptr_this);
+    internal static FhCallHandle<d_Phyre_PFramework_PInputDevicePadKeyboard_read> Phyre_PFramework_PInputDevicePadKeyboard_read
+        => new( new FhCallLocation(0x22D5C0, 0x6BCEA0) );
+
+    [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+    internal delegate void d_Phyre_PFramework_PInputDevicePadMouse_read(uint ptr_this);
+    internal static FhCallHandle<d_Phyre_PFramework_PInputDevicePadMouse_read> Phyre_PFramework_PInputDevicePadMouse_read
+        => new( new FhCallLocation(0x22D6F0, 0x6BCFD0) );
+
+    [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+    internal delegate void d_Phyre_PFramework_PInputDevicePadXInput_read(uint ptr_this);
+    internal static FhCallHandle<d_Phyre_PFramework_PInputDevicePadXInput_read> Phyre_PFramework_PInputDevicePadXInput_read
+        => new( new FhCallLocation(0x22DBA0, 0x6BD480) );
+
+    [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+    internal delegate void d_Phyre_PFramework_PInputDevicePadDirectInput_read(uint ptr_this);
+    internal static FhCallHandle<d_Phyre_PFramework_PInputDevicePadDirectInput_read> Phyre_PFramework_PInputDevicePadDirectInput_read
+        => new( new FhCallLocation(0x22D9D0, 0x6BD2B0) );
+
+    [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
     internal delegate void d_Virtuos_InputManager_updateInput(uint ptr_this);
     internal static FhCallHandle<d_Virtuos_InputManager_updateInput> Virtuos_InputManager_updateInput
         => new( new FhCallLocation(0x232A30, 0x3D710) );

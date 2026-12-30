@@ -1,14 +1,14 @@
 compile
 -m
-"..\env\ffx_ps2\ffx\master\new_frpc\menu\macrodic.dcp"
+"..\env\ffx_ps2\ffx2\master\new_frpc\menu\macrodic.dcp"
 -e
 GAME
 -o
-.\ffx_fr\bin\
+.\ffx2_fr\bin\
 -l
 FR
 -g
-FFX
+FFX2
 -it
 COM_X2
 -i

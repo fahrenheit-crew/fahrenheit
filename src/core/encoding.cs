@@ -43,9 +43,9 @@ public enum FhTextIndexFlags {
 public enum FhTextIndexType {
     COM_X2 = 1, // composite: u16 offset, u8 flags, u8 option_count
     COM_X1 = 2,
-    I16_X2 = 3,
-    I16_X1 = 4,
-    I32_X1 = 5
+    U16_X2 = 3,
+    U16_X1 = 4,
+    U32_X1 = 5
 }
 
 /* [fkelava 16/10/25 20:13]
@@ -239,7 +239,7 @@ public static class FhEncoding {
     ) {
         int i = 0;
 
-        if (index >= 0x410) {
+        while (index >= 0x410) {
             index -= 0x410;
             dest[i++] = 0x04;
         }
@@ -305,9 +305,14 @@ public static class FhEncoding {
         string sjistbl     = FhLanguage.get_lang_sjistbl(lang, game);
         int    sjistbl_idx = 0; // iVar4
 
-        byte e0 = src[0];             // bVar2
-        int  i  = e0 == 0x04 ? 1 : 0; // simulates increment of `src` pointer
-        byte e1 = src[i];             // bVar1
+        int i     = 0;
+        int banks = 0;
+        while (src[i] == 0x04) {
+            i++;
+            banks++;
+        }
+
+        byte e1 = src[i]; // bVar1
 
         /* [fkelava 30/10/25 19:19]
          * This function has three nonstandard behaviors compared to the game:
@@ -327,10 +332,7 @@ public static class FhEncoding {
 
         byte e2 = src[i];
         sjistbl_idx += (e2 - 0x30);
-
-        if (e0 == 0x04) {
-            sjistbl_idx += 0x410;
-        }
+        sjistbl_idx += banks * 0x410;
 
         Rune rune = Rune.GetRuneAt(sjistbl, sjistbl_idx);
         return rune.EncodeToUtf8(dest);
@@ -385,8 +387,8 @@ public static class FhEncoding {
             size += index_type switch {
                 FhTextIndexType.COM_X2 => 8,
                 FhTextIndexType.COM_X1 => 4,
-                FhTextIndexType.I16_X2 => 4,
-                FhTextIndexType.I16_X1 => 2,
+                FhTextIndexType.U16_X2 => 4,
+                FhTextIndexType.U16_X1 => 2,
                 _                      => throw new NotImplementedException($"Unknown index type {index_type}"),
             };
         }
@@ -440,21 +442,21 @@ public static class FhEncoding {
         consumed = index_type switch {
             FhTextIndexType.COM_X2 => 8,
             FhTextIndexType.COM_X1 or
-            FhTextIndexType.I32_X1 or
-            FhTextIndexType.I16_X2 => 4,
-            FhTextIndexType.I16_X1 => 2,
+            FhTextIndexType.U32_X1 or
+            FhTextIndexType.U16_X2 => 4,
+            FhTextIndexType.U16_X1 => 2,
             _                      => throw new Exception("UNREACHABLE")
         };
 
-        if (index_type is FhTextIndexType.I32_X1) {
+        if (index_type is FhTextIndexType.U32_X1) {
             return BinaryPrimitives.ReadInt32LittleEndian(src);
         }
 
         ushort e0 = index_type switch {
             FhTextIndexType.COM_X2 or
             FhTextIndexType.COM_X1 => BinaryPrimitives.ReadUInt16LittleEndian(src),
-            FhTextIndexType.I16_X2 or
-            FhTextIndexType.I16_X1 => BinaryPrimitives.ReadUInt16LittleEndian(src),
+            FhTextIndexType.U16_X2 or
+            FhTextIndexType.U16_X1 => BinaryPrimitives.ReadUInt16LittleEndian(src),
             _                      => throw new Exception("UNREACHABLE")
         };
 
@@ -465,8 +467,8 @@ public static class FhEncoding {
         ushort e1 = index_type switch {
             FhTextIndexType.COM_X2 => BinaryPrimitives.ReadUInt16LittleEndian(src[sizeof(int)   .. ]),
             FhTextIndexType.COM_X1 => e0,
-            FhTextIndexType.I16_X2 => BinaryPrimitives.ReadUInt16LittleEndian(src[sizeof(short) .. ]),
-            FhTextIndexType.I16_X1 => e0,
+            FhTextIndexType.U16_X2 => BinaryPrimitives.ReadUInt16LittleEndian(src[sizeof(short) .. ]),
+            FhTextIndexType.U16_X1 => e0,
             _                      => throw new Exception("UNREACHABLE")
         };
 
@@ -485,20 +487,20 @@ public static class FhEncoding {
         int             option_count,
         FhTextIndexType index_type
     ) {
-        if (index_type is FhTextIndexType.I32_X1) {
-            BinaryPrimitives.WriteInt32LittleEndian(dest, value);
+        if (index_type is FhTextIndexType.U32_X1) {
+            BinaryPrimitives.WriteUInt32LittleEndian(dest, uint.CreateChecked(value));
             return 4;
         }
 
-        short index = short.CreateChecked(value);
+        ushort index = ushort.CreateChecked(value);
 
-        BinaryPrimitives.WriteInt16LittleEndian(dest, index);
-        if (index_type is FhTextIndexType.I16_X1) {
+        BinaryPrimitives.WriteUInt16LittleEndian(dest, index);
+        if (index_type is FhTextIndexType.U16_X1) {
             return 2;
         }
 
-        if (index_type is FhTextIndexType.I16_X2) {
-            BinaryPrimitives.WriteInt16LittleEndian(dest, index);
+        if (index_type is FhTextIndexType.U16_X2) {
+            BinaryPrimitives.WriteUInt16LittleEndian(dest, index);
             return 4;
         }
 

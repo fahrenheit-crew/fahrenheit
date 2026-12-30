@@ -2,9 +2,9 @@ decompile
 -e
 GAME
 -o
-.
+.\ffx_sp\txt\
 -l
-Spanish
+SP
 -g
 FFX
 -it

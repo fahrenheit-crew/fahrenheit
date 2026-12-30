@@ -192,6 +192,8 @@ internal static class Program {
     {
         Stopwatch perf = Stopwatch.StartNew();
 
+        _ = Directory.CreateDirectory(output_dir);
+
         foreach (FileInfo input_file in input_files) {
             string output_path = Path.Join(output_dir, $"{input_file.Name}.txt");
 
@@ -217,6 +219,8 @@ internal static class Program {
         FhGameId       game)
     {
         Stopwatch perf = Stopwatch.StartNew();
+
+        _ = Directory.CreateDirectory(output_dir);
 
         foreach (FileInfo input_file in input_files) {
             string output_path = Path.Join(output_dir, $"{input_file.Name}.txt");
@@ -247,6 +251,8 @@ internal static class Program {
         )
     {
         Stopwatch perf = Stopwatch.StartNew();
+
+        _ = Directory.CreateDirectory(output_dir);
 
         foreach (FileInfo input_file in input_files) {
             string output_path = Path.Join(output_dir, $"{Path.GetFileNameWithoutExtension(input_file.FullName)}");
@@ -306,7 +312,7 @@ internal static class Program {
 
             ReadOnlySpan<byte> section_bytes = macro_dict_bytes[ section_offset .. ];
 
-            int   index_end      = FhEncoding.read_index(section_bytes, FhTextIndexType.I16_X2, out int in_section_offset);
+            int   index_end      = FhEncoding.read_index(section_bytes, FhTextIndexType.U16_X2, out int in_section_offset);
             int   indices_length = index_end / in_section_offset;
             int[] indices        = new int[indices_length + 1];
 
@@ -314,7 +320,7 @@ internal static class Program {
             indices[^1] = _next_non_null_macro_section(macro_dict_sections.AsSpan()[ (i + 1) .. ]);
 
             for (int j = 1; j < indices_length; j++) { // fill indices array
-                indices[j] = FhEncoding.read_index(section_bytes[ in_section_offset .. ], FhTextIndexType.I16_X2, out int consumed) + section_offset;
+                indices[j] = FhEncoding.read_index(section_bytes[ in_section_offset .. ], FhTextIndexType.U16_X2, out int consumed) + section_offset;
                 in_section_offset += consumed;
             }
 
@@ -414,7 +420,11 @@ internal static class Program {
         FhTextIndexType index_type,
         FhGameId        game)
     {
-        _decompile_macro(macro_dict_file, lang, game);
+        /* [fkelava 30/12/26 19:52]
+         * Macro effects are suppressed until we can figure out index type heuristics/autodetection.
+         */
+
+        // _decompile_macro(macro_dict_file, lang, game);
 
         Span<byte> input_bytes = new byte[input_file.Length];
         input_file.ReadExactly(input_bytes);

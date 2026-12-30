@@ -49,7 +49,8 @@ public sealed class FhInputControlModule : FhModule {
     /// </summary>
     [UnmanagedCallConv(CallConvs = [ typeof(CallConvThiscall) ] )]
     private void h_input_gx(uint ptr_this) {
-        if (FhApi.Input.lock_get())
+        ImGuiIOPtr io = ImGui.GetIO();
+        if (FhApi.Input.lock_get() || io.WantCaptureKeyboard)
             return;
 
         FhCall.Phyre_PFramework_PInputDevicePadXInput_read.chain_from(h_input_gx).fnptr!(ptr_this);
@@ -60,7 +61,8 @@ public sealed class FhInputControlModule : FhModule {
     /// </summary>
     [UnmanagedCallConv(CallConvs = [ typeof(CallConvThiscall) ] )]
     private void h_input_gd(uint ptr_this) {
-        if (FhApi.Input.lock_get())
+        ImGuiIOPtr io = ImGui.GetIO();
+        if (FhApi.Input.lock_get() || io.WantCaptureKeyboard)
             return;
 
         FhCall.Phyre_PFramework_PInputDevicePadDirectInput_read.chain_from(h_input_gd).fnptr!(ptr_this);

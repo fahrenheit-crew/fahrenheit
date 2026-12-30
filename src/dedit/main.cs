@@ -420,7 +420,11 @@ internal static class Program {
         FhTextIndexType index_type,
         FhGameId        game)
     {
-        _decompile_macro(macro_dict_file, lang, game);
+        /* [fkelava 30/12/26 19:52]
+         * Macro effects are suppressed until we can figure out index type heuristics/autodetection.
+         */
+
+        // _decompile_macro(macro_dict_file, lang, game);
 
         Span<byte> input_bytes = new byte[input_file.Length];
         input_file.ReadExactly(input_bytes);

@@ -6,7 +6,7 @@ GAME
 -o
 .\ffx_ch\bin\
 -l
-CH
+CH_T
 -g
 FFX
 -it

@@ -2,9 +2,9 @@ decompile
 -e
 GAME
 -o
-.
+.\ffx_ch\txt\
 -l
-Chinese
+CH_T
 -g
 FFX
 -it

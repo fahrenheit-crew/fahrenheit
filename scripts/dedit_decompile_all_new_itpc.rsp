@@ -2,9 +2,9 @@ decompile
 -e
 GAME
 -o
-.
+.\ffx_it\txt\
 -l
-Italian
+IT
 -g
 FFX
 -it

@@ -2,9 +2,9 @@ decompile
 -e
 GAME
 -o
-.
+.\ffx_kr\txt\
 -l
-Korean
+KR
 -g
 FFX
 -it

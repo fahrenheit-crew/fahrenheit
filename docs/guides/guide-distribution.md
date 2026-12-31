@@ -41,10 +41,7 @@ The intended structure is:
 {MOD_ID}.zip
 └─ {MOD_ID}
     ├── `efl`
-    │   ├─ `x`
-    │   │   └─ (...)
-    │   └─ `x2`
-    │       └─ (...)
+    │   └─ (...)
     └─ {MOD_ID}.manifest.json
 ```
 

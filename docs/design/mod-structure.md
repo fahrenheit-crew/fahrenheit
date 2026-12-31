@@ -48,15 +48,11 @@ These do not belong to Fahrenheit, but are still required.
 ## Mod subfolders
 
 ### `efl`
-Keeps data files which will override the base game. Fahrenheit will load them with its built-in external file loader.
+Stores data files which will override the base game. Fahrenheit will load them with its built-in external file loader.
 
-It can have two subfolders:
-- `x`, for FF X (`FFX_Data.vbf`)
-- `x2`, for FF X-2/X-2 LM (`FFX2_Data.vbf`)
-
-Each of these is taken as the root of their respective VBF. From them, mirror the folder and file paths of the VBF. For example: 
-- `ffx_ps2\ffx\master\jppc\battle\kernel\takara.bin` -> `efl\x\ffx_ps2\ffx\master\jppc\battle\kernel\takara.bin`
-- `ffx_ps2\ffx2\master\new_uspc\menu\menutb.bin` -> `efl\x2\ffx_ps2\ffx2\master\new_uspc\menu\menutb.bin`
+It is taken as the root of the VBF archives. From it, mirror the folder and file paths of the VBF. For example: 
+- `ffx_ps2\ffx\master\jppc\battle\kernel\takara.bin` -> `efl\ffx_ps2\ffx\master\jppc\battle\kernel\takara.bin`
+- `ffx_ps2\ffx2\master\new_uspc\menu\menutb.bin` -> `efl\ffx_ps2\ffx2\master\new_uspc\menu\menutb.bin`
 
 ### `lang`
 Keeps localization data for your mod, to be used with Fahrenheit's localization API.

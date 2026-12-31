@@ -88,11 +88,7 @@ public unsafe sealed class FhFileLoaderModule : FhModule {
     /// </remarks>
     private void _init_index() {
         foreach (FhModContext mod in FhApi.Mods.get_mods()) {
-            string path_efl_subdir_primary   = Path.Join(mod.Paths.EflDir.FullName, FhUtil.select("x" , "x2", "x2"));
-            string path_efl_subdir_secondary = Path.Join(mod.Paths.EflDir.FullName, FhUtil.select("x2", "x" , "x" ));
-
-            _index_dir(mod, path_efl_subdir_secondary);
-            _index_dir(mod, path_efl_subdir_primary);
+            _index_dir(mod, mod.Paths.EflDir.FullName);
         }
     }
 

@@ -37,8 +37,11 @@
 
     <!-- ASSETS: EXTERNAL FILE LOADER -->
     <ItemGroup>
-        <None Remove="efl/**" />
-        <None Include="efl/x/**/*;efl/x2/**/*" CopyToOutputDirectory="Always" />
+        <None Include="efl/ffx_data/**/*"        CopyToOutputDirectory="Always" />
+        <None Include="efl/ffx_ps2/**/*"         CopyToOutputDirectory="Always" />
+        <None Include="efl/ffx-2_data/**/*;"     CopyToOutputDirectory="Always" />
+        <None Include="efl/metamenu/**/*;"       CopyToOutputDirectory="Always" />
+        <None Include="efl/version_config/**/*;" CopyToOutputDirectory="Always" />
     </ItemGroup>
 
     <!-- ASSETS: GENERIC -->

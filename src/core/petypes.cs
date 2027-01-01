@@ -629,3 +629,59 @@ public struct PMapPair {
     public uint _0x0C;
     public uint _0x10;
 }
+
+/* [fkelava 29/12/26 02:25]
+ * Obtained from PRenderThread::handleNonRenderInstanceCommand -> +214C60
+ */
+
+internal enum PRenderCommandType {
+    SET_VIEWPORT                    = 0x4,
+    SET_SCISSOR                     = 0x5,
+    SET_CLEAR_COLOR_VF4             = 0x6,
+    SET_CLEAR_COLOR_U4              = 0x7,
+    SET_CLEAR_COLOR_U8              = 0x8,
+    SET_CLEAR_DEPTH                 = 0x9,
+    SET_CLEAR_STENCIL               = 0xA,
+    SET_COLOR_TARGET                = 0xB,
+    SET_DEPTH_STENCIL_TARGET        = 0xC,
+    COPY_VIEWPORT_IMAGE             = 0xD,
+    STRETCH_BLIT                    = 0xE,
+    CLEAR_STRUCTURED_BUFFER         = 0x10,
+    RESET_STRUCTURED_BUFFER_COUNTER = 0x11,
+    COPY_STRUCTURE_COUNT            = 0x12,
+    BEGIN_SCENE                     = 0x13,
+    CLEAR_SCENE                     = 0x14,
+    END_SCENE                       = 0x15,
+    FLIP                            = 0x16, // reserved
+    FLIP_EYE                        = 0x17, // no-op
+    SET_BLENDING                    = 0x18,
+    SET_BLENDING_SEPARATE           = 0x19,
+    SET_BLEND_COLOR                 = 0x1A,
+    SET_ALPHA                       = 0x1B,
+    SET_ALPHA_TO_DITHER             = 0x1C,
+    SET_BLEND_EQUATION              = 0x1D,
+    SET_DEPTH                       = 0x1E,
+    SET_DEPTH_MASK                  = 0x1F,
+    SET_CULL_FACE                   = 0x20,
+    SET_POLYGON_FILL                = 0x21,
+    SET_POLYGON_OFFSET              = 0x22,
+    SET_COLOR_MASK                  = 0x23,
+    SET_POINT_SIZE                  = 0x24,
+    SET_LINE_WIDTH                  = 0x25,
+    SET_POINT_TEX_COORD_MASK        = 0x26,
+    SET_TWO_SIDED_STENCIL           = 0x27,
+    SET_DEPTH_BOUNDS                = 0x28,
+    MARKER_SET                      = 0x29,
+    MARKER_PUSH                     = 0x2A,
+    MARKER_POP                      = 0x2B,
+}
+
+/* [fkelava 29/12/26 02:40]
+ * This struct is at least 0x44 in size. The contents past and including +0x08
+ * are opaquely reinterpreted as whatever arguments are needed for a given render command.
+ */
+
+[ExtendedLayout(ExtendedLayoutKind.CStruct)]
+internal struct PRenderCommand {
+    public PRenderCommandType type;
+}
